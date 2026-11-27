@@ -9,7 +9,7 @@ Trust levels (what an AI agent should do with the text):
 from dataclasses import dataclass, field
 
 from .engines import PageInfo
-from .signals import T, Signals, measure
+from .signals import CLEAN_COVERAGE, T, Signals, measure
 
 LEVELS = ["none", "low", "medium", "high"]
 
@@ -44,6 +44,9 @@ def issues_from(s: Signals) -> list[Issue]:
 
     add("lost_glyphs", m.get("junk_per_k", 0) >= T.junk, "severe", m.get("junk_per_k", 0),
         "Glyphs the extractor could not map (NUL/U+FFFD/private-use): characters are missing.", repairable=False)
+    add("symbol_garble", m.get("symbol_share", 0) >= 0.3 and m.get("symbols", 0) >= 20, "severe",
+        m.get("symbol_share", 0), "Symbols (dingbats, private-use codes) where letters should be: broken font.",
+        repairable=False)
     add("presentation_forms", m.get("presentation_share", 0) >= T.presentation, "severe",
         m.get("presentation_share", 0), "Arabic/Hebrew glyph codes instead of letters: search and quotes fail.")
     add("orphan_marks", m.get("orphan_mark_share", 0) >= T.orphan_marks,
@@ -72,14 +75,37 @@ def issues_from(s: Signals) -> list[Issue]:
     gain = m.get("lexicon_validity_reversed", 0) - m.get("lexicon_validity", 0)
     add("reversed_rtl", "lexicon_validity_reversed" in m and gain >= T.rtl_reversed, "severe", gain,
         "Right-to-left lines extracted in reverse (visual) order.")
+    add("ligatures", m.get("ligatures_per_k", 0) >= T.ligatures, "moderate", m.get("ligatures_per_k", 0),
+        "Ligature characters (ﬁ ﬂ ﬀ) instead of letters: searching for 'financial' misses 'ﬁnancial'.")
+    add("hidden_chars", m.get("hidden_chars_per_k", 0) >= T.hidden_chars, "moderate",
+        m.get("hidden_chars_per_k", 0), "Invisible characters (soft hyphens, zero-width spaces) inside words.")
+    add("hyphen_breaks", m.get("hyphen_break_rate", 0) >= T.hyphen_breaks, "moderate",
+        m.get("hyphen_break_rate", 0), "Words still hyphenated across line breaks ('infor- mation').")
+    add("glued_words", m.get("glued_word_rate", 0) >= T.glued_words,
+        "severe" if m.get("glued_word_rate", 0) >= 10 * T.glued_words else "moderate",
+        m.get("glued_word_rate", 0), "Words run together without spaces ('Thequickbrownfox').")
+    add("letter_spaced", m.get("letter_spaced_rate", 0) >= T.letter_spaced, "moderate",
+        m.get("letter_spaced_rate", 0), "Letter-spaced words ('S U M M A R Y') that indexes cannot match.")
+    if "lexicon_validity" in m and s.lang and m.get("letters", 0) >= 200:  # too noisy on a few words
+        rel = m["lexicon_validity"] / CLEAN_COVERAGE.get(s.lang, 0.9)
+        add("few_known_words", rel < T.known_words[1], "severe" if rel < T.known_words[0] else "moderate", rel,
+            f"Far fewer real {s.lang} words than correct text has: likely garbled or the wrong OCR model.",
+            repairable=False)
+    if "ocr_confidence" in m:
+        c = m["ocr_confidence"]
+        add("ocr_low_confidence", c < T.ocr_confidence[1], "severe" if c < T.ocr_confidence[0] else "moderate",
+            c, f"OCR is unsure of what it read (mean word confidence {c:.0f}/100).", repairable=False)
     return out
 
 
-def assess(text: str, page: PageInfo | None = None, lang: str | None = None, *, lasting: list | None = None
-           ) -> Assessment:
-    """Assess one page of extracted text. `lasting` carries unrepairable issues found before repair."""
+def assess(text: str, page: PageInfo | None = None, lang: str | None = None, *, lasting: list | None = None,
+           ocr_confidence: float | None = None) -> Assessment:
+    """Assess one page of extracted text. `lasting` carries unrepairable issues found before repair;
+    `ocr_confidence` is Tesseract's mean word confidence when the text came from OCR."""
     s = measure(text, page, lang)
     m = s.metrics
+    if ocr_confidence is not None:
+        m["ocr_confidence"] = round(ocr_confidence, 1)
     issues = issues_from(s) + [i for i in (lasting or []) if not i.repairable]
     # dedupe by code, keep the worst
     seen = {}
@@ -114,5 +140,7 @@ def quality(m: dict, issues: list) -> float:
            + max(0.0, m.get("lexicon_validity_reversed", 0) - m.get("lexicon_validity", 0)) * 2)
     q = max(0.0, 1.0 - pen)
     if "lexicon_validity" in m:
-        q *= 0.5 + 0.5 * m["lexicon_validity"]
+        q *= 0.5 + 0.5 * min(1.0, m["lexicon_validity"] / CLEAN_COVERAGE.get(m.get("lang_used", ""), 0.9))
+    if "ocr_confidence" in m:
+        q *= 0.5 + 0.5 * m["ocr_confidence"] / 100
     return round(q, 4)

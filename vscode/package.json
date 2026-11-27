@@ -1,0 +1,63 @@
+{
+  "name": "trueglyph",
+  "displayName": "TrueGlyph: trustworthy PDF text for AI agents",
+  "description": "Checks whether text extracted from a PDF can be trusted, in every script (Hindi, Tamil, Thai, Arabic, Urdu, Hebrew, vertical Japanese...), repairs it, falls back to OCR, and gives Copilot agent mode the same tools over MCP.",
+  "version": "0.1.0",
+  "publisher": "trueglyph",
+  "license": "MIT",
+  "engines": { "vscode": "^1.101.0" },
+  "categories": ["AI", "Other"],
+  "keywords": ["pdf", "ocr", "rag", "mcp", "multilingual", "indic", "arabic", "cjk", "text extraction"],
+  "icon": "media/icon.png",
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "trueglyph.checkPdf", "title": "TrueGlyph: Check PDF" },
+      { "command": "trueglyph.checkSelection", "title": "TrueGlyph: Check Selected Text" }
+    ],
+    "menus": {
+      "explorer/context": [
+        { "command": "trueglyph.checkPdf", "when": "resourceExtname == .pdf", "group": "navigation" }
+      ],
+      "editor/context": [
+        { "command": "trueglyph.checkSelection", "when": "editorHasSelection", "group": "navigation" }
+      ]
+    },
+    "mcpServerDefinitionProviders": [
+      { "id": "trueglyph", "label": "TrueGlyph" }
+    ],
+    "configuration": {
+      "title": "TrueGlyph",
+      "properties": {
+        "trueglyph.cli": {
+          "type": "string", "default": "trueglyph",
+          "description": "The trueglyph command (install with: pip install trueglyph). Use a full path if it is not on PATH."
+        },
+        "trueglyph.mcpCommand": {
+          "type": "string", "default": "trueglyph-mcp",
+          "description": "Command that starts the TrueGlyph MCP server for Copilot agent mode."
+        },
+        "trueglyph.ocr": {
+          "type": "boolean", "default": true,
+          "description": "Run OCR (Tesseract) for pages without a usable text layer."
+        },
+        "trueglyph.lang": {
+          "type": "string", "default": "",
+          "description": "Optional ISO 639-1 language hint, e.g. hi, ta, th, ar, ja."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.101.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.6.0"
+  },
+  "repository": { "type": "git", "url": "https://github.com/trueglyph/trueglyph" }
+}

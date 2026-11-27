@@ -31,6 +31,32 @@ def tokens(text: str) -> list[str]:
     return TOKEN.findall(text)
 
 
+COMPOUNDING = {"de", "nl", "sv", "da", "nb", "no", "fi", "is", "hu", "et", "af", "lb"}
+
+
+@lru_cache(maxsize=100_000)
+def compound_known(word: str, lang: str) -> bool:
+    """In compounding languages a long word missing from the list is normal: accept it if it decomposes into known
+    parts of 3+ letters, allowing a linking 's' or 'e(n)' between parts (Donau|dampf|schiff|fahrt|s|gesellschaft)."""
+    if lang not in COMPOUNDING or len(word) < 8:
+        return False
+    w = word.lower()
+    ok = [True] + [False] * len(w)
+    for i in range(1, len(w) + 1):
+        for j in range(max(0, i - 20), i - 2):
+            if ok[j] and zipf(w[j:i], lang) >= 2.0:
+                ok[i] = True
+                for link in ("s", "es", "e", "en", "n"):
+                    if w.startswith(link, i) and i + len(link) <= len(w):
+                        ok[i + len(link)] = True
+                break
+    return ok[len(w)]
+
+
+def known(word: str, lang: str) -> bool:
+    return zipf(word.lower(), lang) >= 1.0 or compound_known(word, lang)
+
+
 def validity(text: str, lang: str) -> float | None:
     """Share of letters that sit in known words (tokens of 2+ characters). None when the language is unsupported."""
     if not supported(lang):
@@ -39,7 +65,7 @@ def validity(text: str, lang: str) -> float | None:
     total = sum(len(t) for t in toks)
     if not total:
         return None
-    return sum(len(t) for t in toks if zipf(t.lower(), lang) >= 1.0) / total
+    return sum(len(t) for t in toks if known(t, lang)) / total
 
 
 def best_language(text: str, candidates) -> tuple[str | None, float | None]:

@@ -1,0 +1,22 @@
+{
+  "name": "trueglyph",
+  "version": "0.1.0",
+  "description": "Faithful PDF text in every script for Claude Code: per-page trust levels, repairs and OCR fallback (MCP server + skill).",
+  "license": "MIT",
+  "keywords": [
+    "pdf",
+    "ocr",
+    "multilingual",
+    "rag",
+    "mcp"
+  ],
+  "mcpServers": {
+    "trueglyph": {
+      "command": "trueglyph-mcp"
+    }
+  },
+  "skills": "./skills",
+  "author": {
+    "name": "TrueGlyph contributors"
+  }
+}

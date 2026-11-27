@@ -1,0 +1,14 @@
+{
+  "name": "trueglyph",
+  "description": "TrueGlyph: faithful PDF text in every script for AI agents.",
+  "owner": {
+    "name": "TrueGlyph"
+  },
+  "plugins": [
+    {
+      "name": "trueglyph",
+      "source": "./",
+      "description": "Faithful PDF text in every script: per-page trust levels, repairs and OCR fallback."
+    }
+  ]
+}

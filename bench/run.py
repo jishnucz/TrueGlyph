@@ -31,13 +31,15 @@ def cache_ocr(reader):
     folder = HERE / "results" / "raw" / "ocr"
     folder.mkdir(parents=True, exist_ok=True)
 
-    def page(path, index, langs, vertical=False):
-        key = folder / f"{Path(path).stem}__p{index}__{langs.replace('+', '_')}{'__v' if vertical else ''}.txt"
+    def page(path, index, langs, vertical=False, dpi=None, clip=None):
+        tag = f"{'__v' if vertical else ''}{f'__dpi{dpi}' if dpi else ''}{'__clip' if clip else ''}"
+        key = folder / f"{Path(path).stem}__p{index}__{langs.replace('+', '_')}{tag}.json"
         if key.exists():
-            return key.read_text(encoding="utf-8")
-        text = original(path, index, langs, vertical)
-        key.write_text(text, encoding="utf-8")
-        return text
+            text, conf = json.loads(key.read_text(encoding="utf-8"))
+            return text, conf
+        text, conf = original(path, index, langs, vertical, dpi=dpi, clip=clip)
+        key.write_text(json.dumps([text, conf], ensure_ascii=False), encoding="utf-8")
+        return text, conf
     reader.tess.page = page
 
 

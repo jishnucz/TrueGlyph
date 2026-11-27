@@ -120,3 +120,45 @@ def test_cli_json(two_page_pdf):
                          capture_output=True, timeout=120)
     data = json.loads(out.stdout.decode("utf-8"))
     assert data["trust"] == "none" and [p["trust"] for p in data["pages"]] == ["high", "none"]
+
+
+def test_confident_garbage_is_never_trusted():
+    """Regression: a Sinhala scan OCR'd with the Arabic model produced nonsense Arabic that was rated 'high'."""
+    garbage = ("جعاعبعص ت5 قشددمدہ لصدموةلمصارتقف وق رہ 5و دک 3ٹ قضرق لصم ونا تدقف سره دم وی عو تيع ھچ جرف "
+               "آدت ادے اصفة هت مقت ") * 4
+    a = assess(garbage, ocr_confidence=18.0)
+    codes = {i.code for i in a.issues}
+    assert a.trust == "low" and {"few_known_words", "ocr_low_confidence"} <= codes
+
+
+def test_pdfminer_cid_placeholders_are_lost_glyphs():
+    """Regression: pdfminer writes '(cid:79)' for unmapped glyphs; the letters c-i-d once passed as Latin text."""
+    text = "V(cid:79)(cid:86)E(cid:68)Zc(cid:80)E(cid:87)Fc (cid:79)PV(cid:87)PUc(cid:92)P(cid:85)Gc " * 5
+    a = assess(text)
+    assert a.trust == "low" and "lost_glyphs" in {i.code for i in a.issues}
+    assert "(cid:" not in repair(text).text
+
+
+# ---------------------------------------------------------------- Latin-script (English, French...) defects
+
+def test_english_extraction_defects_are_found_and_fixed():
+    text = ("The ﬁnancial infor-\nmation in this re-\nport is S U M M A R Y and the Thequickbrownfox jumped "
+            "over the lazy dog. ") * 3
+    a = assess(text, lang="en")
+    assert {"ligatures", "hyphen_breaks", "glued_words", "letter_spaced"} <= {i.code for i in a.issues}
+    fixed = repair(text, "en").text
+    assert "The financial information in this report is SUMMARY and the The quick brown fox" in fixed
+    assert assess(fixed, lang="en").trust == "high"
+
+
+def test_compounds_are_never_split_or_flagged():
+    german = "Die Donaudampfschifffahrtsgesellschaft und die Bundesverfassungsgerichtsentscheidung. " * 3
+    assert assess(german, lang="de").trust == "high"
+    assert repair(german, "de").text == german
+
+
+def test_real_hyphenated_words_survive():
+    text = ("A well-\nknown state-of-the-art method. " * 5)
+    fixed = repair(text, "en").text
+    assert "well-known" in fixed or "well-\nknown" in fixed  # never 'wellknown'
+    assert "wellknown" not in fixed

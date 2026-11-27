@@ -9,8 +9,12 @@ from .engines import PageInfo
 from .scripts import SCRIPTS, ScriptProfile, is_consonant, profile, script_of
 
 PRESENTATION = re.compile("[יִ-﷿ﹰ-﻿]")          # Arabic/Hebrew presentation forms
-JUNK = re.compile("[�-\x00-\x08\x0b\x0c\x0e-\x1f]|/gid\\d+|GLYPH<")
+JUNK = re.compile(r"[�-\x00-\x08\x0b\x0c\x0e-\x1f]|/gid\d+|GLYPH<|\(cid:\d+\)")  # (cid:N): pdfminer
 CJK = "぀-ヿ㐀-䶿一-鿿豈-﫿"
+LIGATURE = re.compile(r"[ﬀ-ﬆ]")
+HIDDEN = re.compile(r"(?<=\w)[­​⁠﻿](?=\w)")
+HYPHEN_BREAK = re.compile(r"(\w+)-[ \t]*\n[ \t]*(\w+)")
+LETTER_RUN = re.compile(r"(?<!\S)(?:\w ){3,}\w(?!\S)")
 CJK_SPACED = re.compile(f"[{CJK}] (?=[{CJK}])")
 PUNCT_END = tuple(".,;:!?)]}\"'%»”’।॥။။。、，．！？」』）")
 
@@ -30,6 +34,21 @@ class T:
     wrap_breaks = 2.0          # line breaks inside words in scripts without spaces, per 1000 letters
     split_words = 0.02         # adjacent fragments that form a known word when joined
     rtl_reversed = 0.2         # word validity gain when lines are reversed
+    ligatures = 0.5            # ligature code points (ﬁ ﬂ ﬀ...) per 1000 letters
+    hidden_chars = 0.5         # soft hyphens / zero-width characters inside words, per 1000 letters
+    hyphen_breaks = 0.005      # words hyphenated across lines that are one known word, per token
+    glued_words = 0.003        # long unknown tokens that split into known words, per token
+    letter_spaced = 0.002      # letter-spaced words (S U M M A R Y) that are known words, per token
+    known_words = (0.5, 0.75)  # severe / moderate below these fractions of the language's clean-text coverage
+    ocr_confidence = (60, 75)  # severe / moderate below these mean OCR word confidences
+
+
+# Share of letters in known words on CLEAN text (UDHR), per language - measured, see README. Agglutinative
+# languages (Tamil, Hungarian, Turkish) have long word forms that word lists cover poorly.
+CLEAN_COVERAGE = {"en": 1.0, "de": 1.0, "fr": 1.0, "es": 1.0, "it": 1.0, "nl": .99, "pl": 1.0, "tr": .76, "id": .97,
+                  "vi": 1.0, "ru": 1.0, "uk": .98, "bg": .92, "el": .93, "he": .96, "ar": .99, "fa": .93, "ur": .95,
+                  "hi": .93, "bn": .95, "ta": .48, "mk": .99, "cs": .99, "hu": .73, "fi": .97, "sv": .98, "da": .86,
+                  "nb": .99, "ro": .95, "ca": 1.0, "lt": .87, "sk": .84, "sl": .94, "fil": .91, "is": .85}
 
 
 INDIC = {"Devanagari", "Bengali", "Gurmukhi", "Gujarati", "Oriya", "Tamil", "Telugu", "Kannada", "Malayalam",
@@ -91,6 +110,13 @@ def measure(text: str, page: PageInfo | None = None, lang: str | None = None) ->
     toks = text.split()
 
     m["junk_per_k"] = len(JUNK.findall(text)) * per_k
+    # dingbats / private-use / symbol codes where letters should be (an old Hebrew font came out as ✿✠✑✭)
+    visible = [c for c in text if not c.isspace()]
+    symbols = sum(1 for c in visible if unicodedata.category(c) in ("So", "Co"))
+    m["symbol_share"] = symbols / max(len(visible), 1)
+    m["symbols"] = symbols
+    m["ligatures_per_k"] = len(LIGATURE.findall(text)) * per_k
+    m["hidden_chars_per_k"] = len(HIDDEN.findall(text)) * per_k
     m["presentation_share"] = len(PRESENTATION.findall(text)) / max(prof.letters, 1)
 
     # tokens that begin with a combining mark: a mark always follows the letter it belongs to
@@ -147,11 +173,15 @@ def measure(text: str, page: PageInfo | None = None, lang: str | None = None) ->
     if lexicon.supported(lang):
         v = lexicon.validity(text, lang)
         if v is not None:
-            m["lexicon_validity"] = v
+            m["lexicon_validity"], m["lang_used"] = v, lang
             if s.rtl:  # visual-order extraction reverses each line; reversed text then has far fewer real words
                 rev = "\n".join(l[::-1] for l in text.splitlines())
                 m["lexicon_validity_reversed"] = lexicon.validity(rev, lang) or 0.0
             m["split_word_rate"] = _split_rate(text, lang)
+            n_tok = max(len(toks), 1)
+            m["hyphen_break_rate"] = len(hyphen_breaks(text, lang)) / n_tok
+            m["glued_word_rate"] = sum(1 for t in set(lexicon.tokens(text)) if split_glued(t, lang)) / n_tok
+            m["letter_spaced_rate"] = len(letter_spaced(text, lang)) / n_tok
     return Signals(prof, lang if lexicon.supported(lang) else None, m)
 
 
@@ -167,3 +197,67 @@ def _split_rate(text: str, lang: str) -> float:
         if min(za, zb) < 1.0 and lexicon.zipf((a + b).lower(), lang) >= 2.0:
             hits += 1
     return hits / max(pairs, 1)
+
+
+def hyphen_breaks(text: str, lang: str) -> list:
+    """Words hyphenated across a line break that are one known word when joined ('infor-' + 'mation')."""
+    out = []
+    for m in HYPHEN_BREAK.finditer(text):
+        a, b = m.group(1), m.group(2)
+        joined = (a + b).lower()
+        zj = lexicon.zipf(joined, lang)
+        # a common joined word decides (wordfreq scores 'ex-act' by its frequent parts); otherwise the joined form
+        # must beat the hyphenated one. Measured on 24 arXiv papers: sampled joins all correct.
+        if b[:1].islower() and (zj >= 3.0 or (zj >= 2.0 and zj > lexicon.zipf(f"{a}-{b}".lower(), lang))):
+            out.append(m)
+    return out
+
+
+# Languages that do not build long closed compounds. In German, Dutch, Finnish, Swedish, Hungarian, Turkish... a long
+# word missing from the word list is normal ('Donaudampfschifffahrt'), so glued-word detection would damage text.
+NO_COMPOUNDS = {"en", "fr", "es", "it", "pt", "ca", "ro", "id", "ms", "fil", "vi"}
+
+
+def split_glued(token: str, lang: str) -> list | None:
+    """Split an unknown token of 12+ letters into 2-4 known words (each zipf >= 3.5), e.g. 'thequickbrownfox'.
+    Returns the parts, or None. Prefers the split with the fewest, most frequent words."""
+    t = token
+    low = t.lower()
+    # Measured on arXiv: long unknown tokens are mostly names, terms and identifiers (Gilitschenski, backpropagate,
+    # FlashAttention). Real glued text is several everyday words including a function word ('Inthispaperwe...').
+    if lang not in NO_COMPOUNDS or len(low) < 15 or not low.isalpha() or lexicon.zipf(low, lang) > 0:
+        return None
+    if any(c.isupper() for c in t[1:]):  # CamelCase / ALLCAPS: identifiers and product names
+        return None
+    # Most probable segmentation (unigram model: log10 P(word) = zipf - 9), Viterbi over pieces of 1-20 letters.
+    best = [0.0] + [float("-inf")] * len(low)
+    back = [0] * (len(low) + 1)
+    for i in range(1, len(low) + 1):
+        for j in range(max(0, i - 20), i):
+            piece = low[j:i]
+            zp = lexicon.zipf(piece, lang)
+            if zp <= 0 or (len(piece) == 1 and piece not in ("a", "i")):
+                continue
+            score = best[j] + zp - 9
+            if score > best[i]:
+                best[i], back[i] = score, j
+    if best[-1] == float("-inf"):
+        return None
+    cuts, i = [], len(low)
+    while i > 0:
+        cuts.append((back[i], i))
+        i = back[i]
+    parts = [t[a:b] for a, b in reversed(cuts)]
+    func = lambda p: lexicon.zipf(p.lower(), lang) >= 5.5  # the, of, in, we, a, is...
+    if len(parts) < 3 or not any(func(p) for p in parts):
+        return None
+    if any(len(p) <= 2 and not func(p) for p in parts):  # 'st', 'ab', 'hi' fragments: not a real split
+        return None
+    if any(lexicon.zipf(p.lower(), lang) < 3.0 for p in parts):  # rare pieces: a name ('Adithya|vair|a|van')
+        return None
+    return parts
+
+
+def letter_spaced(text: str, lang: str) -> list:
+    """Runs like 'S U M M A R Y' that are a known word once the spaces are removed."""
+    return [m for m in LETTER_RUN.finditer(text) if lexicon.zipf(m.group().replace(" ", "").lower(), lang) >= 2.5]

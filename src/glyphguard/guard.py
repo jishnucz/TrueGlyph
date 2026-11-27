@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from . import lexicon
-from .assess import LEVELS, Assessment, assess
+from .assess import LEVELS, Assessment, Issue, assess
 from .engines import PageInfo, PyMuPDF, Tesseract, available_text_engines
 from .repair import repair
 from .scripts import SCRIPTS
@@ -19,6 +19,10 @@ OSD_SCRIPTS = {"Latin": "Latin", "Cyrillic": "Cyrillic", "Greek": "Greek", "Arab
                "Malayalam": "Malayalam", "Sinhala": "Sinhala", "Thai": "Thai", "Lao": "Lao", "Khmer": "Khmer",
                "Myanmar": "Myanmar", "Han": "Han", "Japanese": "Kana", "Hangul": "Hangul", "Korean": "Hangul",
                "Ethiopic": "Ethiopic", "Georgian": "Georgian", "Armenian": "Armenian"}
+# a text layer with these problems may not even be in the right script (legacy fonts map glyphs to Latin codes)
+GARBLE = {"lost_glyphs", "few_known_words", "mixed_script_garble", "vowel_clash", "symbol_garble"}
+CONTEST_ACCEPT = 0.35  # quality-weighted OCR score a detected script must reach to skip the contest
+OSD_TRUSTED = 5.0  # below this Tesseract's script detection is a guess (measured: Sinhala detected as Arabic, 2.4)
 SIMPLE_SCRIPTS = {"Latin", "Cyrillic", "Greek", "Armenian", "Georgian", "Hangul", "None"}
 LANG_TO_OCR = {"hi": "hin", "mr": "mar", "ne": "nep", "bn": "ben", "pa": "pan", "gu": "guj", "or": "ori",
                "ta": "tam", "te": "tel", "kn": "kan", "ml": "mal", "si": "sin", "th": "tha", "lo": "lao",
@@ -36,7 +40,10 @@ class Attempt:
 
     @property
     def rank(self):
-        return (LEVELS.index(self.trust), self.score)
+        # At equal USABLE trust prefer the PDF's own text (exact characters) over OCR (recognised characters).
+        # Between unusable readings (low/none) only the score counts: a garbled text layer must not beat OCR.
+        usable = self.trust in ("high", "medium")
+        return (LEVELS.index(self.trust), usable and not self.engine.startswith("tesseract"), self.score)
 
 
 @dataclass
@@ -103,10 +110,11 @@ class Reader:
                 self._cache[key] = []
         return self._cache[key]
 
-    def _evaluate(self, text: str, info: PageInfo | None) -> tuple[str, Assessment, dict]:
-        raw = assess(text, info, self.lang)
+    def _evaluate(self, text: str, info: PageInfo | None, ocr_conf: float | None = None
+                  ) -> tuple[str, Assessment, dict]:
+        raw = assess(text, info, self.lang, ocr_confidence=ocr_conf)
         fixed = repair(text, self.lang or raw.lang)
-        after = assess(fixed.text, info, self.lang or raw.lang, lasting=raw.issues)
+        after = assess(fixed.text, info, self.lang or raw.lang, lasting=raw.issues, ocr_confidence=ocr_conf)
         if LEVELS.index(after.trust) < LEVELS.index(raw.trust) or (after.trust == raw.trust and
                                                                     after.score < raw.score):
             return text, raw, {}  # never return a "repair" that scores worse than the original
@@ -123,11 +131,20 @@ class Reader:
                 continue
             best = None
             tried = []
+            # how much text does any engine see on this page? An engine that returns (almost) nothing while
+            # another one finds text has failed - it must not pass for a blank page.
+            seen = max((sum(c.isalpha() for c in t[i]) for t in
+                        (self._pages(e, path) for e in self.engines) if i < len(t)), default=0)
             for engine in self.engines:
                 texts = base if engine is primary else self._pages(engine, path)
                 if i >= len(texts):
                     continue
                 text, a, applied = self._evaluate(texts[i], info)
+                if a.letters < 20 and seen >= 50:
+                    a.trust, a.score = "none", 0.0
+                    a.issues.append(Issue("engine_returned_nothing", "severe", a.letters,
+                                          f"This extractor returned almost no text where another found {seen} "
+                                          "letters.", False))
                 att = Attempt(engine.name, a.trust, a.score, applied)
                 tried.append(att)
                 self.log(f"page {i + 1}: {engine.name} -> {a.trust} ({a.score:.3f})"
@@ -157,23 +174,86 @@ class Reader:
 
     # ---------------------------------------------------------------- OCR
     def _ocr(self, path, i, info, prior: Assessment | None):
-        script = prior.script if prior and prior.letters >= 20 else self._detect_script(path, i)
-        s = SCRIPTS.get(script or "", None)
-        langs = LANG_TO_OCR.get(self.lang or "", "") or (s.ocr if s else "") or "eng"
-        vertical = bool(prior and prior.metrics.get("cjk_short_line_share", 0) >= 0.3) or \
-            bool(prior and prior.metrics.get("cjk_spaced_per_k", 0) >= 200)
+        vertical = bool(prior and (prior.metrics.get("cjk_short_line_share", 0) >= 0.3 or
+                                   prior.metrics.get("cjk_spaced_per_k", 0) >= 200))
+        langs = self._ocr_models(path, i, prior)
+        s = next((x for x in SCRIPTS.values() if x.ocr and x.ocr == langs), None)
         if vertical and s and s.ocr_vertical:
             langs = s.ocr_vertical
         try:
-            text = self.tess.page(path, i, langs, vertical=vertical)
+            text, conf = self.tess.page(path, i, langs, vertical=vertical)
         except Exception as e:
             self.log(f"OCR failed: {e}")
             return None
-        text, a, applied = self._evaluate(text, None)
+        text, a, applied = self._evaluate(text, None, conf)
         return text, a, applied, f"tesseract:{langs}{':vertical' if vertical else ''}"
 
-    def _detect_script(self, path, i) -> str | None:
-        """Tesseract orientation-and-script detection on the rendered page."""
+    def _ocr_models(self, path, i, prior: Assessment | None) -> str:
+        """Which Tesseract models to use. Order: the caller's language hint; the script of the page's own (damaged)
+        text; Tesseract's script detection when it is confident; otherwise a contest - OCR a strip of the page
+        with every installed script model and keep the one Tesseract is most confident in. The result is reused
+        for the rest of the document."""
+        if self.lang and self.lang in LANG_TO_OCR:
+            return LANG_TO_OCR[self.lang]
+        if prior and prior.letters >= 20 and self._script_believable(prior):
+            return SCRIPTS[prior.script].ocr  # the text layer is damaged but its script is right
+        doc_key = ("ocr_models", path)
+        if doc_key in self._cache:
+            return self._cache[doc_key]
+        script, conf = self._detect_script(path, i)
+        models = None
+        if script and conf >= OSD_TRUSTED and SCRIPTS.get(script) and SCRIPTS[script].ocr:
+            # Detection can be confidently wrong (a Burmese page came back 'Arabic'): check what the model reads.
+            first = SCRIPTS[script].ocr.split("+")[0]
+            check = self._crop_score(path, i, first)
+            self.log(f"page {i + 1}: script detection says {script} ({conf:.1f}); {first} reads it at {check:.3f}")
+            if check >= CONTEST_ACCEPT:
+                models = SCRIPTS[script].ocr
+        if models is None:
+            self.log(f"page {i + 1}: script unclear ({script}, {conf:.1f}); trying every installed model")
+            models = self._model_contest(path, i)
+        self._cache[doc_key] = models
+        return models
+
+    @staticmethod
+    def _script_believable(prior: Assessment) -> bool:
+        """A damaged non-Latin text layer still shows the page's script (Kannada with mapping errors is Kannada).
+        A Latin-looking layer with garble is often a legacy font that stores other scripts as Latin codes
+        (Burmese, Khmer, Georgian, Amharic), so its 'script' says nothing."""
+        s = SCRIPTS.get(prior.script)
+        if not s or not s.ocr:
+            return False
+        codes = {i.code for i in prior.issues}
+        if codes & {"mixed_script_garble", "symbol_garble"}:
+            return False
+        return prior.script not in ("Latin", "Other") or not (codes & GARBLE)
+
+    def _crop_score(self, path, i, model) -> float:
+        try:
+            text, conf = self.tess.page(path, i, model, dpi=150, clip=(0.0, 0.15, 1.0, 0.55))
+        except Exception:
+            return 0.0
+        letters = sum(c.isalpha() for c in text)
+        return conf / 100 * assess(text, ocr_confidence=conf).score if letters >= 20 else 0.0
+
+    def _model_contest(self, path, i) -> str:
+        """OCR a strip of the page with each installed script model. Raw OCR confidence alone is biased (the Thai
+        model is confident on scripts it does not know), so each candidate is scored by confidence x TrueGlyph's
+        own quality score of what it read."""
+        have = self.tess.models()
+        best = ("eng", -1.0)
+        for s in SCRIPTS.values():
+            first = s.ocr.split("+")[0] if s.ocr else ""
+            if not first or first not in have:
+                continue
+            score = self._crop_score(path, i, first)
+            self.log(f"    {first:8} quality-weighted OCR score {score:.3f}")
+            if score > best[1]:
+                best = (s.ocr, score)
+        return best[0]
+
+    def _detect_script(self, path, i) -> tuple[str | None, float]:
+        """Tesseract orientation-and-script detection on the rendered page: (script, confidence)."""
         try:
             import pymupdf
             with pymupdf.open(path) as doc, tempfile.TemporaryDirectory() as tmp:
@@ -184,9 +264,10 @@ class Reader:
                     cmd += ["--tessdata-dir", str(self.tess.tessdata)]
                 out = subprocess.run(cmd, capture_output=True, timeout=120).stdout.decode("utf-8", "replace")
             m = re.search(r"Script:\s*(\w+)", out)
-            return OSD_SCRIPTS.get(m.group(1)) if m else None
+            c = re.search(r"Script confidence:\s*([\d.]+)", out)
+            return (OSD_SCRIPTS.get(m.group(1)) if m else None), (float(c.group(1)) if c else 0.0)
         except Exception:
-            return None
+            return None, 0.0
 
 
 def read(path: str, lang: str | None = None, ocr: bool = True, pages=None, log=None) -> DocumentResult:

@@ -132,21 +132,62 @@ class Tesseract(Engine):
         return bool(self.exe)
 
     def models(self) -> set[str]:
-        folder = self.tessdata or (Path(self.exe).parent / "tessdata" if self.exe else None)
-        return {p.stem for p in folder.glob("*.traineddata")} if folder and folder.exists() else set()
+        """Installed models: from the configured folder, else ask Tesseract (Linux/macOS packages install them
+        under /usr/share/tesseract-ocr/... which is not next to the executable)."""
+        if self.tessdata:
+            return {p.stem for p in Path(self.tessdata).glob("*.traineddata")}
+        if not hasattr(self, "_models"):
+            try:
+                out = subprocess.run([self.exe, "--list-langs"], capture_output=True, timeout=60)
+                lines = out.stdout.decode("utf-8", "replace").splitlines()
+                self._models = {l.strip() for l in lines[1:] if l.strip() and " " not in l.strip()}
+            except Exception:
+                self._models = set()
+        return self._models
 
-    def page(self, path: str, index: int, langs: str, vertical: bool = False) -> str:
+    def page(self, path: str, index: int, langs: str, vertical: bool = False, dpi: int | None = None,
+             clip: tuple | None = None) -> tuple[str, float]:
+        """OCR one page (or a clip of it, as fractions x0,y0,x1,y1). Returns (text, mean word confidence 0-100)."""
         import pymupdf
         have = self.models()
         langs = "+".join(l for l in langs.split("+") if l in have) or "eng"
         with pymupdf.open(path) as doc, tempfile.TemporaryDirectory() as tmp:
             img = Path(tmp) / "page.png"
-            doc[index].get_pixmap(dpi=self.DPI).save(img)
-            cmd = [self.exe, str(img), "stdout", "-l", langs, "--psm", "5" if vertical else "3"]
+            page = doc[index]
+            rect = None
+            if clip:
+                r = page.rect
+                rect = pymupdf.Rect(r.x0 + clip[0] * r.width, r.y0 + clip[1] * r.height,
+                                    r.x0 + clip[2] * r.width, r.y0 + clip[3] * r.height)
+            page.get_pixmap(dpi=dpi or self.DPI, clip=rect).save(img)
+            cmd = [self.exe, str(img), "stdout", "-l", langs, "--psm", "5" if vertical else "3",
+                   "-c", "tessedit_create_tsv=1"]
             if self.tessdata:
                 cmd += ["--tessdata-dir", str(self.tessdata)]
-            r = subprocess.run(cmd, capture_output=True, timeout=300)
-        return r.stdout.decode("utf-8", errors="replace")
+            out = subprocess.run(cmd, capture_output=True, timeout=300).stdout.decode("utf-8", errors="replace")
+        return tsv_text(out)
+
+
+def tsv_text(tsv: str) -> tuple[str, float]:
+    """Rebuild text from Tesseract TSV (lines and paragraphs kept) and the length-weighted mean word confidence."""
+    lines, cur, total, weight = [], None, 0.0, 0
+    for row in tsv.splitlines()[1:]:
+        f = row.split("\t")
+        if len(f) < 12 or f[0] != "5" or not f[11].strip():
+            continue
+        key = (f[2], f[3], f[4])  # block, paragraph, line
+        if key != cur:
+            if cur and key[:2] != cur[:2]:
+                lines.append("")
+            lines.append(f[11])
+            cur = key
+        else:
+            lines[-1] += " " + f[11]
+        conf = float(f[10])
+        if conf >= 0:
+            total += conf * len(f[11])
+            weight += len(f[11])
+    return "\n".join(lines), (total / weight if weight else 0.0)
 
     def pages(self, path):  # not used directly: OCR is chosen per page with a language
         raise NotImplementedError

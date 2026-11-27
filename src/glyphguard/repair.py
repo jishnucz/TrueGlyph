@@ -7,9 +7,10 @@ from dataclasses import dataclass, field
 
 from . import lexicon
 from .scripts import SCRIPTS, Script, is_consonant, profile, script_of
-from .signals import CJK, PUNCT_END, PRESENTATION, T, _is_mark, measure, repeated_marks
+from .signals import (CJK, HIDDEN, LIGATURE, PRESENTATION, PUNCT_END, T, _is_mark, hyphen_breaks, letter_spaced,
+                      measure, repeated_marks, split_glued)
 
-NUL_CTRL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f]")
+NUL_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]|\(cid:\d+\)")  # control chars; pdfminer (cid:N)
 MIRROR = str.maketrans("()[]{}<>«»", ")(][}{><»«")
 GAP = re.compile(r"(?<=(\S))[ \t\n]+(?=(\S))")              # whitespace between two characters
 LINE_BREAK = re.compile(r"(?<=(\S))[ \t]*\n[ \t]*(?=(\S))")  # a single line break between two characters
@@ -29,6 +30,62 @@ def remove_control(r: Repaired):
     text, n = NUL_CTRL.subn("", r.text)
     r.text = text
     r.note("removed_control_chars", n)
+
+
+def ligatures_and_hidden(r: Repaired):
+    """ﬁ ﬂ ﬀ ﬃ ﬄ ﬅ ﬆ -> letters; soft hyphens and zero-width characters inside words -> removed."""
+    n_lig = len(LIGATURE.findall(r.text))
+    if n_lig:
+        r.text = LIGATURE.sub(lambda m: unicodedata.normalize("NFKC", m.group()), r.text)
+    text, n_hid = HIDDEN.subn("", r.text)
+    r.text = text
+    r.note("expanded_ligatures", n_lig)
+    r.note("removed_hidden_chars", n_hid)
+
+
+def dehyphenate(r: Repaired, lang: str | None):
+    """Join 'infor-\\nmation' when the joined form is a known word (and more common than the hyphenated one)."""
+    if not lexicon.supported(lang):
+        return
+    hits = hyphen_breaks(r.text, lang)
+    for m in reversed(hits):
+        r.text = r.text[:m.start()] + m.group(1) + m.group(2) + r.text[m.end():]
+    r.note("joined_hyphenated_words", len(hits))
+
+
+def split_glued_words(r: Repaired, lang: str | None):
+    """'Thequickbrownfox' -> 'The quick brown fox' (only into known words; never in compounding languages)."""
+    if not lexicon.supported(lang):
+        return
+    n = 0
+
+    def fix(m):
+        nonlocal n
+        parts = split_glued(m.group(), lang)
+        if parts:
+            n += 1
+            return " ".join(parts)
+        return m.group()
+    r.text = re.sub(r"[^\W\d_]{12,}", fix, r.text)
+    r.note("split_glued_words", n)
+
+
+def join_letter_spaced(r: Repaired, lang: str | None):
+    """'S U M M A R Y' -> 'SUMMARY' when the joined form is a known word."""
+    if not lexicon.supported(lang):
+        return
+    hits = letter_spaced(r.text, lang)
+    for m in reversed(hits):
+        r.text = r.text[:m.start()] + m.group().replace(" ", "") + r.text[m.end():]
+    r.note("joined_letter_spaced_words", len(hits))
+
+
+def tamil_zwnj(r: Repaired):
+    """Tesseract emits a zero-width non-joiner after almost every Tamil pulli (virama). In Tamil it changes nothing
+    visible, but it breaks search and exact matching."""
+    text, n = re.subn("(?<=்)‌", "", r.text)
+    r.text = text
+    r.note("removed_tamil_zwnj", n)
 
 
 def presentation_forms(r: Repaired):
@@ -177,6 +234,8 @@ def repair(text: str, lang: str | None = None) -> Repaired:
     r = Repaired(unicodedata.normalize("NFC", text))
     remove_control(r)
     presentation_forms(r)
+    ligatures_and_hidden(r)
+    tamil_zwnj(r)
     sig = measure(r.text, lang=lang)
     m, prof = sig.metrics, sig.profile
     s = SCRIPTS.get(prof.main, SCRIPTS["Other"])
@@ -193,5 +252,12 @@ def repair(text: str, lang: str | None = None) -> Repaired:
     if s.rtl:
         reverse_rtl(r, lang)
     merge_split_words(r, lang)
+    # Latin/Cyrillic/Greek defects (word-list verified, so they only fire where a list exists)
+    if m.get("hyphen_break_rate", 0) >= T.hyphen_breaks:
+        dehyphenate(r, lang)
+    if m.get("glued_word_rate", 0) >= T.glued_words:
+        split_glued_words(r, lang)
+    if m.get("letter_spaced_rate", 0) >= T.letter_spaced:
+        join_letter_spaced(r, lang)
     r.text = unicodedata.normalize("NFC", r.text)
     return r
