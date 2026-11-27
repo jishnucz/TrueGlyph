@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glyphguard"
+version = "0.1.0"
+description = "Tells AI agents when text extracted from a PDF cannot be trusted - for every script, not just Latin - and repairs it."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["pymupdf>=1.24"]
+
+[project.optional-dependencies]
+engines = ["pypdf>=5", "pdfminer.six>=20240706", "docling-parse>=4"]
+lexicon = ["wordfreq>=3.1"]
+mcp = ["mcp>=1.2"]
+all = ["glyphguard[engines,lexicon,mcp]"]
+dev = ["glyphguard[all]", "pytest>=8"]
+
+[project.scripts]
+glyphguard = "glyphguard.cli:main"
+glyphguard-mcp = "glyphguard.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

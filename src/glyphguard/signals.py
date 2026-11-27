@@ -1,0 +1,169 @@
+"""Reference-free signals that extracted text is damaged. Each signal counts something that correctly encoded text
+in that script does not (or almost never) contain, so it needs no copy of the original."""
+import re
+import unicodedata
+from dataclasses import dataclass, field
+
+from . import lexicon
+from .engines import PageInfo
+from .scripts import SCRIPTS, ScriptProfile, is_consonant, profile, script_of
+
+PRESENTATION = re.compile("[יִ-﷿ﹰ-﻿]")          # Arabic/Hebrew presentation forms
+JUNK = re.compile("[�-\x00-\x08\x0b\x0c\x0e-\x1f]|/gid\\d+|GLYPH<")
+CJK = "぀-ヿ㐀-䶿一-鿿豈-﫿"
+CJK_SPACED = re.compile(f"[{CJK}] (?=[{CJK}])")
+PUNCT_END = tuple(".,;:!?)]}\"'%»”’।॥။။。、，．！？」』）")
+
+
+class T:
+    """Thresholds. Calibration (bench/calibrate.py): on clean UDHR text in 388 languages every structural signal is
+    0 except rare legitimate patterns (Tamil pre-base after non-consonant: max 2.3/k, from source-text errors)."""
+    junk = 0.5                 # NUL / U+FFFD / private-use / unmapped-glyph markers per 1000 letters
+    presentation = 0.01        # share of letters that are presentation-form glyph codes
+    orphan_marks = 0.01        # share of tokens starting with a combining mark
+    doubled_signs = 1.0        # identical dependent vowel signs in a row, per 1000 letters
+    vowel_clash = 1.0          # two different dependent vowels on one consonant (Indic), per 1000 letters
+    prebase_misorder = 5.0     # pre-base vowel sign not after a consonant, per 1000 letters
+    mixed_script = 0.02        # share of tokens mixing Latin letters into a non-Latin script
+    cjk_short_lines = 0.3      # share of CJK lines with <= 2 characters
+    cjk_spaced = 20.0          # spaces between two CJK characters, per 1000 letters
+    wrap_breaks = 2.0          # line breaks inside words in scripts without spaces, per 1000 letters
+    split_words = 0.02         # adjacent fragments that form a known word when joined
+    rtl_reversed = 0.2         # word validity gain when lines are reversed
+
+
+INDIC = {"Devanagari", "Bengali", "Gurmukhi", "Gujarati", "Oriya", "Tamil", "Telugu", "Kannada", "Malayalam",
+         "Sinhala"}
+
+
+MARK_SCRIPTS = INDIC | {"Thai", "Lao", "Khmer", "Myanmar"}
+
+
+def repeated_marks(text: str):
+    """Yield (start, length) of a mark sequence that is immediately repeated within one letter's marks, in scripts
+    where that cannot happen (a consonant takes one vowel sign, one anusvara...)."""
+    i, n = 0, len(text)
+    while i < n:
+        if _is_mark(text[i]):
+            j = i
+            while j < n and _is_mark(text[j]):
+                j += 1
+            run = text[i:j]
+            if script_of(run[0]) in MARK_SCRIPTS:
+                for size in range(1, len(run) // 2 + 1):
+                    k = next((k for k in range(len(run) - 2 * size + 1)
+                              if run[k:k + size] == run[k + size:k + 2 * size]), None)
+                    if k is not None:
+                        yield i + k, size
+                        break
+            i = j
+        else:
+            i += 1
+
+
+def _is_mark(ch: str) -> bool:
+    return unicodedata.category(ch) in ("Mn", "Mc", "Me")
+
+
+def _dependent_vowel(ch: str) -> bool:
+    """Indic/Southeast-Asian dependent vowel sign (a mark that is not a virama, nukta or nasal sign)."""
+    if not _is_mark(ch):
+        return False
+    name = unicodedata.name(ch, "")
+    return "VOWEL SIGN" in name or "AU LENGTH MARK" in name
+
+
+@dataclass
+class Signals:
+    profile: ScriptProfile
+    lang: str | None = None
+    metrics: dict = field(default_factory=dict)
+
+
+def measure(text: str, page: PageInfo | None = None, lang: str | None = None) -> Signals:
+    text = unicodedata.normalize("NFC", text)
+    prof = profile(text)
+    s = SCRIPTS.get(prof.main, SCRIPTS["Other"])
+    m: dict = {"letters": prof.letters, "main_script": prof.main, "script_share": round(prof.share, 3)}
+    if page is not None:
+        m["page_images"], m["page_drawings"] = page.images, page.drawings
+    per_k = 1000 / max(prof.letters, 1)
+    toks = text.split()
+
+    m["junk_per_k"] = len(JUNK.findall(text)) * per_k
+    m["presentation_share"] = len(PRESENTATION.findall(text)) / max(prof.letters, 1)
+
+    # tokens that begin with a combining mark: a mark always follows the letter it belongs to
+    starts = [t for t in toks if t and _is_mark(t[0]) and script_of(t[0]) not in (None, "Latin", "Greek",
+                                                                                  "Cyrillic", "Other")]
+    m["orphan_mark_share"] = len(starts) / max(len(toks), 1)
+
+    # a letter's marks repeated (ാാ, ംം, ുംും): never in correct text; two different vowel signs on one consonant
+    doubled = sum(1 for _ in repeated_marks(text))
+    mixed = 0
+    for a, b in zip(text, text[1:]):
+        if a != b and _dependent_vowel(a) and _dependent_vowel(b) and script_of(a) == script_of(b) in INDIC \
+                and unicodedata.normalize("NFC", a + b) == a + b:  # pairs that compose (two-part vowels) are fine
+            mixed += 1
+    m["doubled_sign_per_k"] = doubled * per_k
+    m["vowel_clash_per_k"] = mixed * per_k
+
+    # a pre-base vowel sign (e.g. Devanagari ि) is stored after its consonant; after anything else it is misordered
+    if s.prebase:
+        bad = 0
+        for i, ch in enumerate(text):
+            if ch in s.prebase:
+                j = i - 1
+                while j >= 0 and unicodedata.name(text[j], "").endswith("NUKTA"):
+                    j -= 1
+                if j < 0 or not is_consonant(text[j], s):
+                    bad += 1
+        m["prebase_misorder_per_k"] = bad * per_k
+
+    # tokens mixing Latin letters with the page's non-Latin script: typical of broken legacy-font mappings
+    if prof.main not in ("Latin", "Cyrillic", "Greek", "Armenian", "Georgian", "None", "Other"):
+        mixed_tok = [t for t in toks if any(script_of(c) == "Latin" for c in t) and
+                     any(script_of(c) == prof.main for c in t)]
+        m["mixed_script_token_share"] = len(mixed_tok) / max(len(toks), 1)
+
+    # CJK split one character per line, or a space between every character (vertical text, docling)
+    if prof.cjk:
+        lines = [l.strip() for l in text.splitlines() if l.strip()]
+        m["cjk_short_line_share"] = sum(1 for l in lines if len(l) <= 2) / max(len(lines), 1)
+        m["cjk_spaced_per_k"] = len(CJK_SPACED.findall(text)) * per_k
+
+    # scripts without spaces: a line break between two letters splits a word for any downstream tokenizer
+    if not s.spaced or prof.cjk:
+        breaks = 0
+        for match in re.finditer(r"\S(\n)\S", text):
+            a, b = text[match.start()], text[match.end() - 1]
+            if script_of(a) == prof.main and script_of(b) == prof.main and not a.endswith(PUNCT_END):
+                breaks += 1
+        m["wrap_breaks_per_k"] = breaks * per_k
+
+    # word-list checks (only where a list exists for the language)
+    if lang is None and s.languages:
+        lang, _ = lexicon.best_language(text, s.languages)
+    if lexicon.supported(lang):
+        v = lexicon.validity(text, lang)
+        if v is not None:
+            m["lexicon_validity"] = v
+            if s.rtl:  # visual-order extraction reverses each line; reversed text then has far fewer real words
+                rev = "\n".join(l[::-1] for l in text.splitlines())
+                m["lexicon_validity_reversed"] = lexicon.validity(rev, lang) or 0.0
+            m["split_word_rate"] = _split_rate(text, lang)
+    return Signals(prof, lang if lexicon.supported(lang) else None, m)
+
+
+def _split_rate(text: str, lang: str) -> float:
+    """Share of adjacent token pairs where one part is not a word but the two joined are a known word."""
+    toks = [t for t in text.split() if t]
+    pairs = hits = 0
+    for a, b in zip(toks, toks[1:]):
+        if not (a[-1:].isalpha() or _is_mark(a[-1:] or " ")) or not (b[:1].isalpha() or _is_mark(b[:1] or " ")):
+            continue
+        pairs += 1
+        za, zb = lexicon.zipf(a.lower(), lang), lexicon.zipf(b.lower(), lang)
+        if min(za, zb) < 1.0 and lexicon.zipf((a + b).lower(), lang) >= 2.0:
+            hits += 1
+    return hits / max(pairs, 1)

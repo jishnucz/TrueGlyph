@@ -1,0 +1,6 @@
+.venv/
+.tessdata/
+bench/data/
+bench/results/raw/
+__pycache__/
+*.egg-info/
