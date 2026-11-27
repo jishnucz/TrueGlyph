@@ -10,7 +10,9 @@ from .scripts import SCRIPTS, ScriptProfile, is_consonant, profile, script_of
 
 PRESENTATION = re.compile("[יִ-﷿ﹰ-﻿]")          # Arabic/Hebrew presentation forms
 JUNK = re.compile(r"[�-\x00-\x08\x0b\x0c\x0e-\x1f]|/gid\d+|GLYPH<|\(cid:\d+\)")  # (cid:N): pdfminer
-CJK = "぀-ヿ㐀-䶿一-鿿豈-﫿"
+CJK = "\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef"  # incl. punctuation
+# Kangxi radicals and vertical/compatibility forms look like 文 人 、 but are other code points (pypdf, vertical)
+CJK_COMPAT = re.compile(r"[\u2f00-\u2fdf\ufe10-\ufe1f\ufe30-\ufe4f]")
 LIGATURE = re.compile(r"[ﬀ-ﬆ]")
 HIDDEN = re.compile(r"(?<=\w)[­​⁠﻿](?=\w)")
 HYPHEN_BREAK = re.compile(r"(\w+)-[ \t]*\n[ \t]*(\w+)")
@@ -116,6 +118,7 @@ def measure(text: str, page: PageInfo | None = None, lang: str | None = None) ->
     m["symbol_share"] = symbols / max(len(visible), 1)
     m["symbols"] = symbols
     m["ligatures_per_k"] = len(LIGATURE.findall(text)) * per_k
+    m["cjk_compat_per_k"] = len(CJK_COMPAT.findall(text)) * per_k
     m["hidden_chars_per_k"] = len(HIDDEN.findall(text)) * per_k
     m["presentation_share"] = len(PRESENTATION.findall(text)) / max(prof.letters, 1)
 

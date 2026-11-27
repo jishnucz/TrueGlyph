@@ -54,6 +54,27 @@ def cmd_check(args):
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
+def cmd_demo(args):
+    """Show the problem and the fix on a bundled 4-page PDF (Hindi, Urdu, Thai, vertical Japanese)."""
+    from importlib.resources import files
+    from .engines import PyMuPDF, PyPDF
+    pdf = str(files("glyphguard") / "data" / "demo.pdf")
+    plain_name, plain_engine = ("pypdf", PyPDF()) if PyPDF().available() else ("pymupdf", PyMuPDF())
+    plain = plain_engine.pages(pdf)
+    result = Reader(ocr=not args.no_ocr).read(pdf)
+    names = ["Hindi", "Urdu", "Thai", "Japanese (vertical)"]
+    short = lambda t: " ".join(t.split())[:72] or "(no text)"
+    print("The same declaration, four scripts. Left: what a common extractor returns. Right: TrueGlyph.\n")
+    for p, name in zip(result.pages, names):
+        before = assess(plain[p.page - 1]).trust
+        print(f"{name}")
+        print(f"  {plain_name:8} [{ICON[before].strip():4}] {short(plain[p.page - 1]).replace(chr(0), chr(0x2400))}")
+        print(f"  {'TrueGlyph':8} [{ICON[p.trust].strip():4}] {short(p.text)}")
+        fixes = ", ".join(k.replace("_", " ") for k in p.repairs) or ("switched to " + p.engine)
+        print(f"  {'':8}        fixed: {fixes}\n")
+    print("Try it on your own files:  glyphguard read your.pdf   |   echo TEXT | glyphguard check --repair")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="glyphguard", description="Can this PDF text be trusted? Checks and repairs "
                                  "extracted text in every script, and falls back to OCR.")
@@ -74,6 +95,9 @@ def main(argv=None):
     c.add_argument("--lang")
     c.add_argument("--repair", action="store_true", help="also return repaired text")
     c.set_defaults(func=cmd_check)
+    d = sub.add_parser("demo", help="see the problem and the fix on a bundled 4-script PDF (no files needed)")
+    d.add_argument("--no-ocr", action="store_true")
+    d.set_defaults(func=cmd_demo)
     args = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

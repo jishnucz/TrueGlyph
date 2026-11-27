@@ -20,6 +20,30 @@ GlyphGuard reads a PDF page by page and, for each page:
 
 It runs locally and free: no API keys, no cloud, no LLM needed.
 
+**See it in ten seconds** — `glyphguard demo` (no files needed):
+
+```text
+Hindi
+  pypdf    [BAD ] इसी घोषणा का सरकारी पाठ संयुक्त रा␀␀ों की इन पांच भाषाओं म␀ प्राप्य हैः—
+  TrueGlyph [WARN] इसी घोषणा का सरकारी पाठ संयुक्त राष्ट्रों की इन पांच भाषाओं में प्राप्य
+Urdu
+  pypdf    [BAD ] ﺗﻣﮩﯾد ﭼوﻧﮑہ ﮨر اﻧﺳﺎن ﮐﯽ ذاﺗﯽ ﻋزت اور ﺣرﻣت      <- glyph codes, not letters
+  TrueGlyph [OK  ] تمہید چونکہ ہر انسان کی ذاتی عزت اور حرمت
+Thai
+  pypdf    [BAD ] โดยที␀การยอมรับนับถือเกียรติศักดิ␀ประจําตัว   <- tone marks lost
+  TrueGlyph [WARN] โดยที่การยอมรับนับถือเกียรติศักดิ์ประจำตัว
+Japanese (vertical)
+  pypdf    [BAD ] ︿ 前 ⽂ ﹀ ⼈ 類 社 会 の す べ て       <- radicals (⼈ is not 人), one char at a time
+  TrueGlyph [OK  ] 〈前文〉人類社会のすべての構成員の固有の尊厳と平等で
+```
+
+**Not just non-Latin scripts.** On 24 recent arXiv papers, *every* paper reached the extractor's output with words
+split by line-break hyphenation (≈119 per paper: `imple- mentation`, `be- tween`), and PyMuPDF/pdfminer left
+placeholders for unmapped symbols in 21–22 of them. TrueGlyph joins hyphenated words only when the joined form is a
+real word (sampled joins: all correct; `well-known`, `feed-forward`, `k-means` stay hyphenated), splits glued words
+(`Achainofthought` → `A chain of thought`) with a precision of 1/1 on the corpus, expands ligatures, removes
+invisible characters — and never splits compounds in German, Dutch or Finnish.
+
 ## Why this exists
 
 | Evidence | Source |
@@ -110,6 +134,18 @@ for page in doc.pages:
 assess(chunk_from_my_rag_pipeline).trust     # 'high' | 'medium' | 'low' | 'none'
 ```
 
+### Use it wherever you work
+
+| Where | How |
+|---|---|
+| **Any MCP agent** (Claude Code, Claude Desktop, Cursor, Copilot agent mode, OpenClaw...) | `glyphguard-mcp` — tools `read_pdf`, `check_text` |
+| **Claude Code plugin** | `/plugin marketplace add OWNER/trueglyph`, then `/plugin install trueglyph` (MCP server + skill) |
+| **VS Code** | the extension in `vscode/`: right-click a PDF → *Check PDF*; select text → *Check Selected Text*; registers the MCP server for Copilot agent mode |
+| **LangChain** | `GlyphGuardLoader("file.pdf", min_trust="medium").load()` — one document per page, trust in metadata |
+| **LlamaIndex** | `GlyphGuardReader(min_trust="medium").load_data("file.pdf")` |
+| **Agent skill** (Claude, OpenClaw/ClawHub, Codex) | `skills/read-pdf-faithfully/SKILL.md` — tells an agent when to use TrueGlyph and how to act on trust levels |
+| **Browser demo** | `space/` — a Hugging Face Space: drop a PDF, compare plain extraction with TrueGlyph |
+
 ### For AI agents (MCP)
 
 GlyphGuard is an MCP server with two tools: `read_pdf` and `check_text`.
@@ -140,7 +176,12 @@ The server tells the agent what each trust level means: **high** use it; **mediu
 | `cjk_fragmented` — one character per line, or a space between characters | all engines on vertical text | rejoin |
 | `wrap_breaks` — line breaks inside words in scripts without spaces | all engines | join full-width lines only |
 | `split_words` — fragments that only form a word when joined | docling-parse | join (only if the result is a known word) |
-| `mixed_script_garble`, `vowel_clash` — broken font mappings | legacy fonts | none possible: engine switch or OCR |
+| `mixed_script_garble`, `vowel_clash`, `symbol_garble` — broken font mappings (Latin codes or dingbats for letters) | legacy fonts | none possible: engine switch or OCR |
+| `cjk_lookalikes` — Kangxi radicals / vertical forms (⼈ for 人, ︿ for 〈) | pypdf, vertical text | map to the standard characters |
+| `ligatures`, `hidden_chars` — ﬁ ﬂ, soft hyphens, zero-width characters inside words | many tools | expand / remove |
+| `hyphen_breaks` — `infor-` + `mation` across lines | all engines | join, only into a known word |
+| `glued_words`, `letter_spaced` — `Achainofthought`, `S U M M A R Y` | pypdf and others | split / join, only into known words; never in compounding languages |
+| `engine_returned_nothing` — one extractor returns nothing where another finds text | pdfminer, pymupdf | use another engine |
 | `few_known_words`, `ocr_low_confidence` — garbled text or the wrong OCR model | OCR | try other models; report |
 | `no_text_layer` — a page with visible content and no text | scans, outlined text | OCR |
 
@@ -160,6 +201,13 @@ stay at zero, except rare legitimate patterns that sit below the thresholds.
 - Real-world scores include headers, page numbers and translation differences, so compare readers with each other,
   not with 1.0.
 - Trust levels are calibrated heuristics, not probabilities.
+- Old Burmese PDFs in pre-Unicode fonts (e.g. Win Innwa) are flagged but not recovered: Tesseract's Burmese model
+  reads them poorly, so the page stays `low`.
+- Speed: text-layer pages take well under a second. OCR with Tesseract's "best" models takes seconds to minutes per
+  page; pages run in parallel, and choosing the OCR model by contest (only when script detection is unsure) adds a
+  one-off cost per document. Tesseract's "fast" models trade accuracy for speed.
+- Script detection by Tesseract is sometimes confidently wrong (Burmese, Georgian and Khmer pages were "detected"
+  as Arabic or Latin); TrueGlyph therefore checks every detected script by what its model actually reads.
 
 ## Reproduce the benchmark
 

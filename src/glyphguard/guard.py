@@ -1,12 +1,13 @@
 """The GlyphGuard agent: read a PDF page by page, decide whether each page's text can be trusted, and fix it
 (repair, switch extractor, or OCR) until it can - or say plainly that it cannot."""
+import os
 import re
 import subprocess
 import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import lexicon
+
 from .assess import LEVELS, Assessment, Issue, assess
 from .engines import PageInfo, PyMuPDF, Tesseract, available_text_engines
 from .repair import repair
@@ -125,45 +126,23 @@ class Reader:
         infos = PyMuPDF.info(path)
         primary = self.engines[0]
         base = self._pages(primary, path)
-        results = []
+        # pass 1: every page through the text-layer engines (fast)
+        work = {}
         for i, info in enumerate(infos):
             if pages and (i + 1) not in pages:
                 continue
-            best = None
-            tried = []
-            # how much text does any engine see on this page? An engine that returns (almost) nothing while
-            # another one finds text has failed - it must not pass for a blank page.
-            seen = max((sum(c.isalpha() for c in t[i]) for t in
-                        (self._pages(e, path) for e in self.engines) if i < len(t)), default=0)
-            for engine in self.engines:
-                texts = base if engine is primary else self._pages(engine, path)
-                if i >= len(texts):
-                    continue
-                text, a, applied = self._evaluate(texts[i], info)
-                if a.letters < 20 and seen >= 50:
-                    a.trust, a.score = "none", 0.0
-                    a.issues.append(Issue("engine_returned_nothing", "severe", a.letters,
-                                          f"This extractor returned almost no text where another found {seen} "
-                                          "letters.", False))
-                att = Attempt(engine.name, a.trust, a.score, applied)
-                tried.append(att)
-                self.log(f"page {i + 1}: {engine.name} -> {a.trust} ({a.score:.3f})"
-                         f"{' after ' + ', '.join(applied) if applied else ''}")
-                if best is None or att.rank > best[0].rank:
-                    best = (att, text, a)
-                # Latin-family text: every engine agrees, stop at the first clean reading. Other scripts: engines
-                # differ a lot, so compare them all and keep the best.
-                if a.trust == "high" and a.script in SIMPLE_SCRIPTS:
-                    break
-            if self.ocr and (best is None or best[0].trust in ("none", "low")):
-                ocr = self._ocr(path, i, info, best[2] if best else None)
-                if ocr:
-                    text, a, applied, label = ocr
-                    att = Attempt(label, a.trust, a.score, applied)
-                    tried.append(att)
-                    self.log(f"page {i + 1}: {label} -> {a.trust} ({a.score:.3f})")
-                    if best is None or att.rank > best[0].rank:
-                        best = (att, text, a)
+            work[i] = self._read_text_layer(path, i, info, base, primary)
+        # pass 2: OCR the pages that need it. The first one settles the OCR model for the document (script check
+        # or contest, at most once); the rest run in parallel - Tesseract is a separate process per page.
+        need = [i for i, (best, _) in work.items() if self.ocr and (best is None or best[0].trust in ("none", "low"))]
+        if need:
+            self._ocr_into(work, path, need[0], infos)
+            if len(need) > 1:
+                from concurrent.futures import ThreadPoolExecutor
+                with ThreadPoolExecutor(max_workers=max(1, min(4, (os.cpu_count() or 2) // 2))) as pool:
+                    list(pool.map(lambda i: self._ocr_into(work, path, i, infos), need[1:]))
+        results = []
+        for i, (best, tried) in work.items():
             att, text, a = best if best else (Attempt("none", "none", 0.0, {}), "", None)
             results.append(PageResult(
                 page=i + 1, text=text, trust=att.trust, engine=att.engine,
@@ -171,6 +150,46 @@ class Reader:
                 repairs=att.repairs, issues=[asdict(x) for x in (a.issues if a else [])],
                 attempts=[asdict(t) for t in tried]))
         return DocumentResult(path, results)
+
+    def _ocr_into(self, work, path, i, infos):
+        best, tried = work[i]
+        ocr = self._ocr(path, i, infos[i], best[2] if best else None)
+        if ocr:
+            text, a, applied, label = ocr
+            att = Attempt(label, a.trust, a.score, applied)
+            tried.append(att)
+            self.log(f"page {i + 1}: {label} -> {a.trust} ({a.score:.3f})")
+            if best is None or att.rank > best[0].rank:
+                work[i] = ((att, text, a), tried)
+
+    def _read_text_layer(self, path, i, info, base, primary):
+        """Best reading of page i from the PDF's own text layer, trying the engines in turn."""
+        best, tried = None, []
+        # how much text does any engine see on this page? An engine that returns (almost) nothing while
+        # another one finds text has failed - it must not pass for a blank page.
+        seen = max((sum(c.isalpha() for c in t[i]) for t in
+                    (self._pages(e, path) for e in self.engines) if i < len(t)), default=0)
+        for engine in self.engines:
+            texts = base if engine is primary else self._pages(engine, path)
+            if i >= len(texts):
+                continue
+            text, a, applied = self._evaluate(texts[i], info)
+            if a.letters < 20 and seen >= 50:
+                a.trust, a.score = "none", 0.0
+                a.issues.append(Issue("engine_returned_nothing", "severe", a.letters,
+                                      f"This extractor returned almost no text where another found {seen} "
+                                      "letters.", False))
+            att = Attempt(engine.name, a.trust, a.score, applied)
+            tried.append(att)
+            self.log(f"page {i + 1}: {engine.name} -> {a.trust} ({a.score:.3f})"
+                     f"{' after ' + ', '.join(applied) if applied else ''}")
+            if best is None or att.rank > best[0].rank:
+                best = (att, text, a)
+            # Latin-family text: every engine agrees, stop at the first clean reading. Other scripts: engines
+            # differ a lot, so compare them all and keep the best.
+            if a.trust == "high" and a.script in SIMPLE_SCRIPTS:
+                break
+        return best, tried
 
     # ---------------------------------------------------------------- OCR
     def _ocr(self, path, i, info, prior: Assessment | None):

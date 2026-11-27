@@ -75,6 +75,9 @@ def issues_from(s: Signals) -> list[Issue]:
     gain = m.get("lexicon_validity_reversed", 0) - m.get("lexicon_validity", 0)
     add("reversed_rtl", "lexicon_validity_reversed" in m and gain >= T.rtl_reversed, "severe", gain,
         "Right-to-left lines extracted in reverse (visual) order.")
+    add("cjk_lookalikes", m.get("cjk_compat_per_k", 0) >= T.ligatures,
+        "severe" if m.get("cjk_compat_per_k", 0) >= 20 else "moderate", m.get("cjk_compat_per_k", 0),
+        "Kangxi radicals or vertical forms instead of normal characters (⼈ for 人): search and matching fail.")
     add("ligatures", m.get("ligatures_per_k", 0) >= T.ligatures, "moderate", m.get("ligatures_per_k", 0),
         "Ligature characters (ﬁ ﬂ ﬀ) instead of letters: searching for 'financial' misses 'ﬁnancial'.")
     add("hidden_chars", m.get("hidden_chars_per_k", 0) >= T.hidden_chars, "moderate",

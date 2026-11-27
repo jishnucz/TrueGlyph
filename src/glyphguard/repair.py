@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from . import lexicon
 from .scripts import SCRIPTS, Script, is_consonant, profile, script_of
-from .signals import (CJK, HIDDEN, LIGATURE, PRESENTATION, PUNCT_END, T, _is_mark, hyphen_breaks, letter_spaced,
+from .signals import (CJK, CJK_COMPAT, HIDDEN, LIGATURE, PRESENTATION, PUNCT_END, T, _is_mark, hyphen_breaks, letter_spaced,
                       measure, repeated_marks, split_glued)
 
 NUL_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]|\(cid:\d+\)")  # control chars; pdfminer (cid:N)
@@ -37,6 +37,10 @@ def ligatures_and_hidden(r: Repaired):
     n_lig = len(LIGATURE.findall(r.text))
     if n_lig:
         r.text = LIGATURE.sub(lambda m: unicodedata.normalize("NFKC", m.group()), r.text)
+    n_cjk = len(CJK_COMPAT.findall(r.text))
+    if n_cjk:  # ⼈ -> 人, ︿ -> 〈, ︑ -> 、
+        r.text = CJK_COMPAT.sub(lambda m: unicodedata.normalize("NFKC", m.group()), r.text)
+    r.note("normalised_cjk_lookalikes", n_cjk)
     text, n_hid = HIDDEN.subn("", r.text)
     r.text = text
     r.note("expanded_ligatures", n_lig)

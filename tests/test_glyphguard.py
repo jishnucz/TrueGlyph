@@ -162,3 +162,25 @@ def test_real_hyphenated_words_survive():
     fixed = repair(text, "en").text
     assert "well-known" in fixed or "well-\nknown" in fixed  # never 'wellknown'
     assert "wellknown" not in fixed
+
+
+def test_scanned_pages_are_read_with_ocr(tmp_path):
+    """Image-only pages (a 'scan'): OCR settles the model on the first page, the rest run in parallel."""
+    from glyphguard.engines import Tesseract
+    if not Tesseract().available():
+        pytest.skip("Tesseract not installed")
+    text_pdf = pymupdf.open()
+    for n in range(3):
+        text_pdf.new_page().insert_text((72, 100), f"Page {n + 1}: everyone has the right to education.",
+                                        fontsize=20)
+    scan = pymupdf.open()
+    for page in text_pdf:  # rasterise: the new PDF has no text layer at all
+        pix = page.get_pixmap(dpi=200)
+        p = scan.new_page(width=page.rect.width, height=page.rect.height)
+        p.insert_image(p.rect, pixmap=pix)
+    path = tmp_path / "scan.pdf"
+    scan.save(path)
+    result = read(str(path), lang="en")
+    assert [p.engine.startswith("tesseract") for p in result.pages] == [True, True, True]
+    assert all("right to education" in p.text for p in result.pages)
+    assert all(p.trust in ("high", "medium") for p in result.pages)
