@@ -23,6 +23,7 @@ OSD_SCRIPTS = {"Latin": "Latin", "Cyrillic": "Cyrillic", "Greek": "Greek", "Arab
 # a text layer with these problems may not even be in the right script (legacy fonts map glyphs to Latin codes)
 GARBLE = {"lost_glyphs", "few_known_words", "mixed_script_garble", "vowel_clash", "symbol_garble"}
 CONTEST_ACCEPT = 0.35  # quality-weighted OCR score a detected script must reach to skip the contest
+SHREDDED = 0.5  # share of fragment lines above which a page is re-read as one block
 OSD_TRUSTED = 5.0  # below this Tesseract's script detection is a guess (measured: Sinhala detected as Arabic, 2.4)
 SIMPLE_SCRIPTS = {"Latin", "Cyrillic", "Greek", "Armenian", "Georgian", "Hangul", "None"}
 LANG_TO_OCR = {"hi": "hin", "mr": "mar", "ne": "nep", "bn": "ben", "pa": "pan", "gu": "guj", "or": "ori",
@@ -135,15 +136,21 @@ class Reader:
             work[i] = self._read_text_layer(path, i, info, base, primary)
         # pass 2: OCR the pages that need it. One page settles the OCR model for the document (script check or
         # contest, at most once) - a middle one, since covers are often pictures; the rest run in parallel.
-        need = [i for i, (best, _) in work.items() if self.ocr and (best is None or best[0].trust in ("none", "low"))]
+        # Also OCR (a) a page with an image under a short text layer - a scanned body below a typed header (measured:
+        # Bengali, 40 letters of English title over a scanned page) - and (b) every page when the text layer is
+        # broken on at least half of them: the same font is then broken where no signal fired (measured: Kannada).
+        textful = [i for i, (b, _) in work.items() if _letters(b) >= 20]
+        doubt = len(textful) >= 3 and 2 * sum(work[i][0][0].trust in ("none", "low") for i in textful) >= len(textful)
+        need = [i for i, (b, _) in work.items() if self.ocr and (
+            b is None or b[0].trust in ("none", "low") or doubt or (infos[i].images and _letters(b) < 200))]
         if need:
             first = need[len(need) // 2]
-            self._ocr_into(work, path, first, infos)
+            self._ocr_into(work, path, first, infos, doubt)
             rest = [i for i in need if i != first]
             if rest:
                 from concurrent.futures import ThreadPoolExecutor
                 with ThreadPoolExecutor(max_workers=max(1, min(4, (os.cpu_count() or 2) // 2))) as pool:
-                    list(pool.map(lambda i: self._ocr_into(work, path, i, infos), rest))
+                    list(pool.map(lambda i: self._ocr_into(work, path, i, infos, doubt), rest))
         results = []
         for i, (best, tried) in work.items():
             att, text, a = best if best else (Attempt("none", "none", 0.0, {}), "", None)
@@ -154,7 +161,7 @@ class Reader:
                 attempts=[asdict(t) for t in tried]))
         return DocumentResult(path, results)
 
-    def _ocr_into(self, work, path, i, infos):
+    def _ocr_into(self, work, path, i, infos, doubt=False):
         best, tried = work[i]
         ocr = self._ocr(path, i, infos[i], best[2] if best else None)
         if ocr:
@@ -162,7 +169,8 @@ class Reader:
             att = Attempt(label, a.trust, a.score, applied)
             tried.append(att)
             self.log(f"page {i + 1}: {label} -> {a.trust} ({a.score:.3f})")
-            if best is None or att.rank > best[0].rank:
+            usable = att.trust in ("high", "medium")
+            if best is None or att.rank > best[0].rank                     or (usable and a.letters >= 3 * _letters(best) + 100)                     or (doubt and LEVELS.index(att.trust) >= LEVELS.index(best[0].trust)):  # layer's score means little here
                 work[i] = ((att, text, a), tried)
 
     def _read_text_layer(self, path, i, info, base, primary):
@@ -203,7 +211,7 @@ class Reader:
         if vertical and s and s.ocr_vertical:
             langs = s.ocr_vertical
         try:
-            text, conf = self.tess.page(path, i, langs, vertical=vertical)
+            text, conf = self._tesseract(path, i, langs, vertical=vertical)
         except Exception as e:
             self.log(f"OCR failed: {e}")
             return None
@@ -217,7 +225,7 @@ class Reader:
         for the rest of the document."""
         if self.lang and self.lang in LANG_TO_OCR:
             return LANG_TO_OCR[self.lang]
-        if prior and prior.letters >= 20 and self._script_believable(prior):
+        if prior and prior.letters >= 20 and prior.trust in ("low", "none") and self._script_believable(prior):
             return SCRIPTS[prior.script].ocr  # the text layer is damaged but its script is right
         doc_key = ("ocr_models", path)
         if doc_key in self._cache:
@@ -258,9 +266,22 @@ class Reader:
             return False
         return prior.script not in ("Latin", "Other") or not (codes & GARBLE)
 
+    def _tesseract(self, path, i, langs, vertical=False, dpi=None, clip=None) -> tuple[str, float]:
+        """Tesseract with automatic layout; if that shreds the page into fragments (measured: Burmese, whose
+        stacked glyphs break layout analysis - 56-80% of lines with <= 3 letters, every other real document <= 30%
+        on average), read it again as one block of text and keep the better reading."""
+        text, conf = self.tess.page(path, i, langs, vertical=vertical, dpi=dpi, clip=clip)
+        if vertical or _shredded(text) < SHREDDED:
+            return text, conf
+        text2, conf2 = self.tess.page(path, i, langs, dpi=dpi, clip=clip, psm="6")
+        if conf2 * assess(text2, ocr_confidence=conf2).score > conf * assess(text, ocr_confidence=conf).score:
+            self.log(f"page {i + 1}: layout analysis shredded the page; read as one block instead")
+            return text2, conf2
+        return text, conf
+
     def _crop_score(self, path, i, model) -> float:
         try:
-            text, conf = self.tess.page(path, i, model, dpi=150, clip=(0.0, 0.15, 1.0, 0.55))
+            text, conf = self._tesseract(path, i, model, dpi=150, clip=(0.0, 0.15, 1.0, 0.55))
         except Exception:
             return 0.0
         letters = sum(c.isalpha() for c in text)
@@ -311,6 +332,18 @@ class Reader:
             return (OSD_SCRIPTS.get(m.group(1)) if m else None), (float(c.group(1)) if c else 0.0)
         except Exception:
             return None, 0.0
+
+
+def _letters(best) -> int:
+    return best[2].letters if best and best[2] else 0
+
+
+def _shredded(text: str) -> float:
+    """Share of a page's lines with at most 3 letters (pages with fewer than 5 lines: 0)."""
+    lines = [l for l in text.splitlines() if l.strip()]
+    if len(lines) < 5:
+        return 0.0
+    return sum(1 for l in lines if sum(c.isalpha() for c in l) <= 3) / len(lines)
 
 
 def read(path: str, lang: str | None = None, ocr: bool = True, pages=None, log=None) -> DocumentResult:

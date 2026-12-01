@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 
 from .engines import PageInfo
 from .signals import CLEAN_COVERAGE, T, Signals, measure
+from . import lexicon
+from .scripts import SCRIPTS
 
 LEVELS = ["none", "low", "medium", "high"]
 
@@ -95,9 +97,15 @@ def issues_from(s: Signals) -> list[Issue]:
         m.get("letter_spaced_rate", 0), "Letter-spaced words ('S U M M A R Y') that indexes cannot match.")
     if "lexicon_validity" in m and s.lang and m.get("letters", 0) >= 200:  # too noisy on a few words
         rel = m["lexicon_validity"] / CLEAN_COVERAGE.get(s.lang, 0.9)
-        add("few_known_words", rel < T.known_words[1], "severe" if rel < T.known_words[0] else "moderate", rel,
-            f"Far fewer real {s.lang} words than correct text has: likely garbled or the wrong OCR model.",
-            repairable=False)
+        # Confident OCR in a script that also writes languages without a word list (Marathi and Nepali next to
+        # Hindi) may simply be another language: measured, Marathi OCR at confidence 94 scored 0.31-0.39 as Hindi.
+        script = SCRIPTS.get(s.profile.main)
+        other_lang = script and any(not lexicon.supported(l) for l in script.languages)
+        sure_ocr = m.get("ocr_confidence", 0) >= T.ocr_confidence[1]
+        add("few_known_words", rel < T.known_words[1],
+            "severe" if rel < T.known_words[0] and not (other_lang and sure_ocr) else "moderate", rel,
+            f"Far fewer real {s.lang} words than correct text has: garbled, the wrong OCR model, or a language "
+            "without a word list.", repairable=False)
     if "ocr_confidence" in m:
         c = m["ocr_confidence"]
         add("ocr_low_confidence", c < T.ocr_confidence[1], "severe" if c < T.ocr_confidence[0] else "moderate",

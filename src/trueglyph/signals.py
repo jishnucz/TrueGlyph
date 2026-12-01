@@ -174,8 +174,9 @@ def measure(text: str, page: PageInfo | None = None, lang: str | None = None) ->
     if prof.main in ("Thai", "Lao"):
         m["cluster_errors_per_k"] = cluster_errors(text) * per_k
 
-    # tokens mixing Latin letters with the page's non-Latin script: typical of broken legacy-font mappings
-    if prof.main not in ("Latin", "Cyrillic", "Greek", "Armenian", "Georgian", "None", "Other"):
+    # tokens mixing Latin letters with the page's non-Latin script: typical of broken legacy-font mappings. Not in
+    # CJK/Korean, where Latin inside words is normal ('第217A(III)号', 'UN의') and unspaced text makes long tokens.
+    if prof.main not in ("Latin", "Cyrillic", "Greek", "Armenian", "Georgian", "None", "Other", "Hangul")             and not prof.cjk:
         mixed_tok = [t for t in toks if any(script_of(c) == "Latin" for c in t) and
                      any(script_of(c) == prof.main for c in t)]
         m["mixed_script_token_share"] = len(mixed_tok) / max(len(toks), 1)

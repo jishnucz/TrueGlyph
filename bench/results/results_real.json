@@ -15,7 +15,7 @@
    "trueglyph_engines": [
     "tesseract:amh"
    ],
-   "seconds": 115.1
+   "seconds": 34.7
   },
   {
    "doc": "ohchr_arm",
@@ -32,7 +32,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 3.0
+   "seconds": 3.1
   },
   {
    "doc": "ohchr_bms",
@@ -44,13 +44,12 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "trueglyph": 0.0,
+   "trueglyph": 0.7494,
    "trueglyph_trust": "low",
    "trueglyph_engines": [
-    "docling-parse",
-    "tesseract:ara+urd+fas"
+    "tesseract:mya"
    ],
-   "seconds": 70.6
+   "seconds": 13.7
   },
   {
    "doc": "ohchr_bng",
@@ -62,13 +61,12 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "trueglyph": 0.7537,
+   "trueglyph": 0.7948,
    "trueglyph_trust": "high",
    "trueglyph_engines": [
-    "pymupdf",
     "tesseract:ben+asm"
    ],
-   "seconds": 31.3
+   "seconds": 6.2
   },
   {
    "doc": "ohchr_chn",
@@ -81,11 +79,11 @@
    "pypdf": 0.1553,
    "pypdf+repair": 0.9791,
    "trueglyph": 0.9791,
-   "trueglyph_trust": "low",
+   "trueglyph_trust": "high",
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 81.7
+   "seconds": 0.1
   },
   {
    "doc": "ohchr_eng",
@@ -102,7 +100,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 1.7
+   "seconds": 2.3
   },
   {
    "doc": "ohchr_frn",
@@ -119,7 +117,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 2.3
+   "seconds": 2.6
   },
   {
    "doc": "ohchr_geo",
@@ -136,7 +134,7 @@
    "trueglyph_engines": [
     "tesseract:kat"
    ],
-   "seconds": 147.3
+   "seconds": 23.2
   },
   {
    "doc": "ohchr_ger",
@@ -153,7 +151,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 3.7
+   "seconds": 5.7
   },
   {
    "doc": "ohchr_gjr",
@@ -165,13 +163,12 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "trueglyph": 0.6646,
+   "trueglyph": 0.6528,
    "trueglyph_trust": "medium",
    "trueglyph_engines": [
-    "pymupdf",
     "tesseract:guj"
    ],
-   "seconds": 73.6
+   "seconds": 13.1
   },
   {
    "doc": "ohchr_grk",
@@ -188,7 +185,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 1.8
+   "seconds": 2.4
   },
   {
    "doc": "ohchr_hbr",
@@ -205,7 +202,7 @@
    "trueglyph_engines": [
     "tesseract:heb"
    ],
-   "seconds": 7.8
+   "seconds": 2.8
   },
   {
    "doc": "ohchr_hnd",
@@ -222,7 +219,7 @@
    "trueglyph_engines": [
     "tesseract:hin+mar+nep"
    ],
-   "seconds": 68.3
+   "seconds": 4.7
   },
   {
    "doc": "ohchr_jpn",
@@ -252,13 +249,12 @@
    "docling-parse+repair": 0.0002,
    "pypdf": 0.0002,
    "pypdf+repair": 0.0002,
-   "trueglyph": 0.8307,
+   "trueglyph": 0.8372,
    "trueglyph_trust": "low",
    "trueglyph_engines": [
-    "pymupdf",
     "tesseract:khm"
    ],
-   "seconds": 5.7
+   "seconds": 9.8
   },
   {
    "doc": "ohchr_kjv",
@@ -270,13 +266,13 @@
    "docling-parse+repair": 0.1828,
    "pypdf": 0.1828,
    "pypdf+repair": 0.1828,
-   "trueglyph": 0.5555,
+   "trueglyph": 0.5723,
    "trueglyph_trust": "low",
    "trueglyph_engines": [
     "pymupdf",
     "tesseract:kan"
    ],
-   "seconds": 11.6
+   "seconds": 3.1
   },
   {
    "doc": "ohchr_kkn",
@@ -311,7 +307,7 @@
     "pymupdf",
     "tesseract:mal"
    ],
-   "seconds": 85.7
+   "seconds": 23.3
   },
   {
    "doc": "ohchr_mrt",
@@ -324,11 +320,11 @@
    "pypdf": 0.5068,
    "pypdf+repair": 0.5187,
    "trueglyph": 0.9448,
-   "trueglyph_trust": "low",
+   "trueglyph_trust": "medium",
    "trueglyph_engines": [
     "tesseract:hin+mar+nep"
    ],
-   "seconds": 35.0
+   "seconds": 2.4
   },
   {
    "doc": "ohchr_nep",
@@ -345,7 +341,7 @@
    "trueglyph_engines": [
     "tesseract:hin+mar+nep"
    ],
-   "seconds": 50.5
+   "seconds": 4.1
   },
   {
    "doc": "ohchr_nol",
@@ -362,7 +358,7 @@
    "trueglyph_engines": [
     "tesseract:lao"
    ],
-   "seconds": 15.4
+   "seconds": 2.2
   },
   {
    "doc": "ohchr_pnj1",
@@ -379,7 +375,7 @@
    "trueglyph_engines": [
     "tesseract:pan"
    ],
-   "seconds": 81.9
+   "seconds": 3.6
   },
   {
    "doc": "ohchr_prs",
@@ -397,7 +393,7 @@
     "pymupdf",
     "tesseract:ara+urd+fas"
    ],
-   "seconds": 27.5
+   "seconds": 3.1
   },
   {
    "doc": "ohchr_rus",
@@ -414,7 +410,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 2.0
+   "seconds": 1.8
   },
   {
    "doc": "ohchr_spn",
@@ -431,7 +427,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 2.6
+   "seconds": 2.4
   },
   {
    "doc": "ohchr_tam",
@@ -448,7 +444,7 @@
    "trueglyph_engines": [
     "tesseract:tam"
    ],
-   "seconds": 7.9
+   "seconds": 8.5
   },
   {
    "doc": "ohchr_thj",
@@ -460,13 +456,12 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "trueglyph": 0.7423,
+   "trueglyph": 0.778,
    "trueglyph_trust": "medium",
    "trueglyph_engines": [
-    "pymupdf",
     "tesseract:tha"
    ],
-   "seconds": 2.4
+   "seconds": 5.3
   },
   {
    "doc": "ohchr_urd",
@@ -483,7 +478,7 @@
    "trueglyph_engines": [
     "tesseract:ara+urd+fas"
    ],
-   "seconds": 24.8
+   "seconds": 20.3
   },
   {
    "doc": "ohchr_vie",
@@ -500,7 +495,7 @@
    "trueglyph_engines": [
     "tesseract:vie"
    ],
-   "seconds": 2.7
+   "seconds": 3.1
   }
  ],
  "detection": [

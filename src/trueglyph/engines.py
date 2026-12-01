@@ -146,11 +146,12 @@ class Tesseract(Engine):
         return self._models
 
     def page(self, path: str, index: int, langs: str, vertical: bool = False, dpi: int | None = None,
-             clip: tuple | None = None) -> tuple[str, float]:
-        """OCR one page (or a clip of it, as fractions x0,y0,x1,y1). Returns (text, mean word confidence 0-100)."""
-        return tsv_text(self.tsv(path, index, langs, vertical, dpi, clip))
+             clip: tuple | None = None, psm: str | None = None) -> tuple[str, float]:
+        """OCR one page (or a clip of it, as fractions x0,y0,x1,y1). Returns (text, mean word confidence 0-100).
+        psm: Tesseract page segmentation mode (default 3, automatic; 5 for vertical text)."""
+        return tsv_text(self.tsv(path, index, langs, vertical, dpi, clip, psm))
 
-    def tsv(self, path, index, langs, vertical=False, dpi=None, clip=None) -> str:
+    def tsv(self, path, index, langs, vertical=False, dpi=None, clip=None, psm=None) -> str:
         """Tesseract's raw TSV output (word boxes and confidences) for one page or clip."""
         import pymupdf
         have = self.models()
@@ -164,7 +165,7 @@ class Tesseract(Engine):
                 rect = pymupdf.Rect(r.x0 + clip[0] * r.width, r.y0 + clip[1] * r.height,
                                     r.x0 + clip[2] * r.width, r.y0 + clip[3] * r.height)
             page.get_pixmap(dpi=dpi or self.DPI, clip=rect).save(img)
-            cmd = [self.exe, str(img), "stdout", "-l", langs, "--psm", "5" if vertical else "3",
+            cmd = [self.exe, str(img), "stdout", "-l", langs, "--psm", psm or ("5" if vertical else "3"),
                    "-c", "tessedit_create_tsv=1"]
             if self.tessdata:
                 cmd += ["--tessdata-dir", str(self.tessdata)]

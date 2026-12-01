@@ -134,7 +134,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.0
   },
   {
    "doc": "guj",
@@ -202,7 +202,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "doc": "jpn",
@@ -219,7 +219,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "doc": "jpn_vert",
@@ -272,7 +272,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "doc": "khm",
@@ -442,7 +442,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "doc": "tam",

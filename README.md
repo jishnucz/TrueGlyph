@@ -14,7 +14,8 @@ TrueGlyph reads a PDF page by page and, for each page:
 2. **repairs** what is repairable (only what was detected), and never hides what is lost;
 3. **compares** the available extractors and keeps the most faithful reading;
 4. **falls back to OCR** (Tesseract) with the right script model when the text layer is missing or unusable —
-   choosing the model by a confidence contest when script detection is unsure;
+   choosing the model by a confidence contest when script detection is unsure — and OCRs pages whose text layer
+   is only a typed header over a scan, or whose font the rest of the document has shown to be broken;
 5. **reports a trust level** (`high` / `medium` / `low` / `none`) with the issues found and the repairs made, so the
    calling agent knows what it may quote, what to verify, and what to skip.
 
@@ -109,7 +110,7 @@ fonts. This is what real document collections look like.
 |---|---|---|
 | pypdf / pdfminer / docling-parse / PyMuPDF | 0.34–0.35 | 8/29 |
 | the same + TrueGlyph's repairs only | 0.37–0.38 | 9/29 |
-| **TrueGlyph** (repair + engine choice + OCR) | **0.752** | **14/29** |
+| **TrueGlyph** (repair + engine choice + OCR) | **0.781** | **14/29** |
 
 | Document | Best plain extractor | **TrueGlyph** | Trust | How |
 |---|---|---|---|---|
@@ -117,11 +118,13 @@ fonts. This is what real document collections look like.
 | Hebrew (dingbat font) | 0.000 | **0.976** | high | OCR |
 | Georgian (legacy font) | 0.002 | **0.958** | high | OCR |
 | Hindi | 0.000 | **0.957** | high | OCR |
-| Marathi | 0.549 | **0.945** | low | OCR (reported low: OCR confidence) |
-| Khmer (legacy font) | 0.000 | **0.831** | low | OCR, Khmer model chosen by contest |
-| Bengali | 0.000 | **0.754** | high | text layer + OCR |
+| Chinese (spaces between all characters) | 0.155 | **0.979** | high | text layer, spaces removed |
+| Marathi | 0.549 | **0.945** | medium | OCR (no Marathi word list, so not `high`) |
+| Khmer (legacy font) | 0.000 | **0.837** | low | OCR, Khmer model chosen by contest |
+| Bengali (typed title over a scanned page) | 0.000 | **0.795** | high | OCR under the title |
+| Thai (scan) | 0.000 | **0.778** | medium | OCR |
+| Burmese (pre-Unicode font) | 0.000 | **0.749** | low | OCR, page re-read as one block (layout analysis shreds Burmese) |
 | Punjabi | 0.015 | **0.749** | low | OCR |
-| Thai (scan) | 0.000 | **0.742** | medium | OCR |
 | Amharic | 0.000 | **0.705** | high | OCR |
 | English, French, German, Spanish, Russian, Greek, Japanese, Korean | 0.94–0.99 | unchanged | high | text layer, untouched |
 
@@ -129,9 +132,8 @@ Where it does **not** recover the text (reported, never hidden):
 
 | Document | TrueGlyph | Trust | Why |
 |---|---|---|---|
-| Burmese (Win Innwa font, 2000s) | 0.000 | low | pre-Unicode font; no OCR model reads the page well |
 | Urdu (Nastaliq scan) | 0.083 | low | Tesseract cannot read Nastaliq at this quality |
-| Malayalam | 0.259 | low | poor scan; OCR low confidence |
+| Malayalam | 0.259 | low | scanned at ~60 dpi in the old Malayalam script; OCR low confidence |
 | Tamil | 0.327 | high | the OCR text is clean; the reference is a different Tamil translation |
 | Armenian | 0.640 | high | same text for every reader; the reference is a different translation |
 
@@ -241,8 +243,6 @@ stay at zero, except rare legitimate patterns that sit below the thresholds.
 - Real-world scores include headers, page numbers and translation differences, so compare readers with each other,
   not with 1.0.
 - Trust levels are calibrated heuristics, not probabilities.
-- Old Burmese PDFs in pre-Unicode fonts (e.g. Win Innwa) are flagged but not recovered: Tesseract's Burmese model
-  reads them poorly, so the page stays `low`.
 - Speed: text-layer pages take well under a second. OCR with Tesseract's "best" models takes seconds to minutes per
   page; pages run in parallel, and choosing the OCR model by contest (only when script detection is unsure) adds a
   one-off cost per document. Tesseract's "fast" models trade accuracy for speed.
@@ -262,7 +262,7 @@ python bench/extract_all.py && python bench/extract_all.py real
 python bench/run.py            # synthetic -> bench/results/RESULTS_synthetic.md
 python bench/run.py real --ocr # real      -> bench/results/RESULTS_real.md
 python bench/calibrate.py      # signal behaviour on clean text in 388 languages
-pytest                         # 36 tests incl. an end-to-end MCP session
+pytest                         # 39 tests incl. an end-to-end MCP session
 ```
 
 ## How this project was chosen

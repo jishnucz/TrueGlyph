@@ -1,32 +1,40 @@
-ohchr_amh      0.000 0.000 0.000 0.000 | glyphguard 0.705 high   tesseract:amh
-ohchr_arm      0.640 0.640 0.640 0.640 | glyphguard 0.640 high   pymupdf
-ohchr_bms      0.000 0.000 0.000 0.000 | glyphguard 0.000 low    docling-parse,tesseract:ara+urd+fas
-ohchr_bng      0.000 0.000 0.000 0.000 | glyphguard 0.754 high   pymupdf,tesseract:ben+asm
-ohchr_chn      0.155 0.155 0.154 0.155 | glyphguard 0.979 low    pymupdf
-ohchr_eng      0.988 0.988 0.988 0.988 | glyphguard 0.988 high   pymupdf
-ohchr_frn      0.939 0.939 0.939 0.939 | glyphguard 0.939 high   pymupdf
-ohchr_geo      0.002 0.002 0.002 0.002 | glyphguard 0.958 high   tesseract:kat
-ohchr_ger      0.977 0.977 0.977 0.977 | glyphguard 0.977 high   pymupdf
-ohchr_gjr      0.000 0.000 0.000 0.000 | glyphguard 0.665 medium pymupdf,tesseract:guj
-ohchr_grk      0.991 0.991 0.991 0.991 | glyphguard 0.991 high   pymupdf
-ohchr_hbr      0.000 0.000 0.000 0.000 | glyphguard 0.976 high   tesseract:heb
-ohchr_hnd      0.000 0.000 0.000 0.000 | glyphguard 0.957 high   tesseract:hin+mar+nep
-ohchr_jpn      0.985 0.985 0.985 0.985 | glyphguard 0.989 high   docling-parse,pymupdf
-ohchr_khm      0.000 0.000 0.000 0.000 | glyphguard 0.831 low    pymupdf,tesseract:khm
-ohchr_kjv      0.183 0.183 0.183 0.183 | glyphguard 0.555 low    pymupdf,tesseract:kan
-ohchr_kkn      0.986 0.986 0.986 0.986 | glyphguard 0.986 high   pymupdf
-ohchr_mjs      0.000 0.000 0.000 0.000 | glyphguard 0.259 low    pymupdf,tesseract:mal
-ohchr_mrt      0.549 0.505 0.374 0.507 | glyphguard 0.945 low    tesseract:hin+mar+nep
-ohchr_nep      0.000 0.000 0.000 0.000 | glyphguard 0.585 low    tesseract:hin+mar+nep
-ohchr_nol      0.742 0.749 0.653 0.742 | glyphguard 0.733 medium tesseract:lao
-ohchr_pnj1     0.015 0.015 0.015 0.015 | glyphguard 0.749 low    tesseract:pan
-ohchr_prs      0.000 0.000 0.000 0.000 | glyphguard 0.525 medium pymupdf,tesseract:ara+urd+fas
-ohchr_rus      0.990 0.990 0.990 0.990 | glyphguard 0.990 high   pymupdf
-ohchr_spn      0.991 0.991 0.991 0.991 | glyphguard 0.991 high   pymupdf
-ohchr_tam      0.014 0.020 0.018 0.018 | glyphguard 0.327 high   tesseract:tam
-ohchr_thj      0.000 0.000 0.000 0.000 | glyphguard 0.742 medium pymupdf,tesseract:tha
-ohchr_urd      0.000 0.000 0.000 0.000 | glyphguard 0.083 low    tesseract:ara+urd+fas
-ohchr_vie      0.004 0.004 0.002 0.003 | glyphguard 0.998 high   tesseract:vie
+ohchr_amh      0.000 0.000 0.000 0.000 | trueglyph 0.705 high   tesseract:amh
+ohchr_arm      0.640 0.640 0.640 0.640 | trueglyph 0.640 high   pymupdf
+ohchr_bms      0.000 0.000 0.000 0.000 | trueglyph 0.749 low    tesseract:mya
+ohchr_bng      0.000 0.000 0.000 0.000 | trueglyph 0.795 high   tesseract:ben+asm
+ohchr_chn      0.155 0.155 0.154 0.155 | trueglyph 0.979 high   pymupdf
+ohchr_eng      0.988 0.988 0.988 0.988 | trueglyph 0.988 high   pymupdf
+ohchr_frn      0.939 0.939 0.939 0.939 | trueglyph 0.939 high   pymupdf
+ohchr_geo      0.002 0.002 0.002 0.002 | trueglyph 0.958 high   tesseract:kat
+ohchr_ger      0.977 0.977 0.977 0.977 | trueglyph 0.977 high   pymupdf
+ohchr_gjr      0.000 0.000 0.000 0.000 | trueglyph 0.653 medium tesseract:guj
+ohchr_grk      0.991 0.991 0.991 0.991 | trueglyph 0.991 high   pymupdf
+ohchr_hbr      0.000 0.000 0.000 0.000 | trueglyph 0.976 high   tesseract:heb
+ohchr_hnd      0.000 0.000 0.000 0.000 | trueglyph 0.957 high   tesseract:hin+mar+nep
+ohchr_jpn      0.985 0.985 0.985 0.985 | trueglyph 0.989 high   docling-parse,pymupdf
+ohchr_khm      0.000 0.000 0.000 0.000 | trueglyph 0.837 low    tesseract:khm
+ohchr_kjv      0.183 0.183 0.183 0.183 | trueglyph 0.572 low    pymupdf,tesseract:kan
+ohchr_kkn      0.986 0.986 0.986 0.986 | trueglyph 0.986 high   pymupdf
+ohchr_mjs      0.000 0.000 0.000 0.000 | trueglyph 0.259 low    pymupdf,tesseract:mal
+ohchr_mrt      0.549 0.505 0.374 0.507 | trueglyph 0.945 medium tesseract:hin+mar+nep
+ohchr_nep      0.000 0.000 0.000 0.000 | trueglyph 0.585 low    tesseract:hin+mar+nep
+ohchr_nol      0.742 0.749 0.653 0.742 | trueglyph 0.733 medium tesseract:lao
+MuPDF error: format error: No default Layer config
+
+MuPDF error: format error: No default Layer config
+
+MuPDF error: format error: No default Layer config
+
+MuPDF error: format error: No default Layer config
+
+ohchr_pnj1     0.015 0.015 0.015 0.015 | trueglyph 0.749 low    tesseract:pan
+ohchr_prs      0.000 0.000 0.000 0.000 | trueglyph 0.525 medium pymupdf,tesseract:ara+urd+fas
+ohchr_rus      0.990 0.990 0.990 0.990 | trueglyph 0.990 high   pymupdf
+ohchr_spn      0.991 0.991 0.991 0.991 | trueglyph 0.991 high   pymupdf
+ohchr_tam      0.014 0.020 0.018 0.018 | trueglyph 0.327 high   tesseract:tam
+ohchr_thj      0.000 0.000 0.000 0.000 | trueglyph 0.778 medium tesseract:tha
+ohchr_urd      0.000 0.000 0.000 0.000 | trueglyph 0.083 low    tesseract:ara+urd+fas
+ohchr_vie      0.004 0.004 0.002 0.003 | trueglyph 0.998 high   tesseract:vie
 
 ## real: 29 documents
 
@@ -40,31 +48,31 @@ ohchr_vie      0.004 0.004 0.002 0.003 | glyphguard 0.998 high   tesseract:vie
 | pdfminer+repair | 0.378 | 0.000 | 9/29 |
 | docling-parse+repair | 0.371 | 0.000 | 9/29 |
 | pypdf+repair | 0.378 | 0.000 | 9/29 |
-| glyphguard | 0.752 | 0.000 | 14/29 |
+| trueglyph | 0.781 | 0.083 | 14/29 |
 
 Best single engine: **pymupdf**. Per document:
 
-| Document | pymupdf | pdfminer | docling-parse | pypdf | GlyphGuard | trust |
+| Document | pymupdf | pdfminer | docling-parse | pypdf | TrueGlyph | trust |
 |---|---|---|---|---|---|---|
 | ohchr_amh | 0.000 | 0.000 | 0.000 | 0.000 | **0.705** | high |
 | ohchr_arm | 0.640 | 0.640 | 0.640 | 0.640 | **0.640** | high |
-| ohchr_bms | 0.000 | 0.000 | 0.000 | 0.000 | **0.000** | low |
-| ohchr_bng | 0.000 | 0.000 | 0.000 | 0.000 | **0.754** | high |
-| ohchr_chn | 0.155 | 0.155 | 0.154 | 0.155 | **0.979** | low |
+| ohchr_bms | 0.000 | 0.000 | 0.000 | 0.000 | **0.749** | low |
+| ohchr_bng | 0.000 | 0.000 | 0.000 | 0.000 | **0.795** | high |
+| ohchr_chn | 0.155 | 0.155 | 0.154 | 0.155 | **0.979** | high |
 | ohchr_eng | 0.988 | 0.988 | 0.988 | 0.988 | **0.988** | high |
 | ohchr_frn | 0.939 | 0.939 | 0.939 | 0.939 | **0.939** | high |
 | ohchr_geo | 0.002 | 0.002 | 0.002 | 0.002 | **0.958** | high |
 | ohchr_ger | 0.977 | 0.977 | 0.977 | 0.977 | **0.977** | high |
-| ohchr_gjr | 0.000 | 0.000 | 0.000 | 0.000 | **0.665** | medium |
+| ohchr_gjr | 0.000 | 0.000 | 0.000 | 0.000 | **0.653** | medium |
 | ohchr_grk | 0.991 | 0.991 | 0.991 | 0.991 | **0.991** | high |
 | ohchr_hbr | 0.000 | 0.000 | 0.000 | 0.000 | **0.976** | high |
 | ohchr_hnd | 0.000 | 0.000 | 0.000 | 0.000 | **0.957** | high |
 | ohchr_jpn | 0.985 | 0.985 | 0.985 | 0.985 | **0.989** | high |
-| ohchr_khm | 0.000 | 0.000 | 0.000 | 0.000 | **0.831** | low |
-| ohchr_kjv | 0.183 | 0.183 | 0.183 | 0.183 | **0.555** | low |
+| ohchr_khm | 0.000 | 0.000 | 0.000 | 0.000 | **0.837** | low |
+| ohchr_kjv | 0.183 | 0.183 | 0.183 | 0.183 | **0.572** | low |
 | ohchr_kkn | 0.986 | 0.986 | 0.986 | 0.986 | **0.986** | high |
 | ohchr_mjs | 0.000 | 0.000 | 0.000 | 0.000 | **0.259** | low |
-| ohchr_mrt | 0.549 | 0.505 | 0.374 | 0.507 | **0.945** | low |
+| ohchr_mrt | 0.549 | 0.505 | 0.374 | 0.507 | **0.945** | medium |
 | ohchr_nep | 0.000 | 0.000 | 0.000 | 0.000 | **0.585** | low |
 | ohchr_nol | 0.742 | 0.749 | 0.653 | 0.742 | **0.733** | medium |
 | ohchr_pnj1 | 0.015 | 0.015 | 0.015 | 0.015 | **0.749** | low |
@@ -72,7 +80,7 @@ Best single engine: **pymupdf**. Per document:
 | ohchr_rus | 0.990 | 0.990 | 0.990 | 0.990 | **0.990** | high |
 | ohchr_spn | 0.991 | 0.991 | 0.991 | 0.991 | **0.991** | high |
 | ohchr_tam | 0.014 | 0.020 | 0.018 | 0.018 | **0.327** | high |
-| ohchr_thj | 0.000 | 0.000 | 0.000 | 0.000 | **0.742** | medium |
+| ohchr_thj | 0.000 | 0.000 | 0.000 | 0.000 | **0.778** | medium |
 | ohchr_urd | 0.000 | 0.000 | 0.000 | 0.000 | **0.083** | low |
 | ohchr_vie | 0.004 | 0.004 | 0.002 | 0.003 | **0.998** | high |
 

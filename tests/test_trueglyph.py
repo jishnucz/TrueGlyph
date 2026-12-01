@@ -196,3 +196,38 @@ def test_ocr_words_in_unspaced_scripts_are_joined_by_gap():
             "5\t1\t1\t1\t1\t5\t215\t0\t40\t30\t90\tthe"]
     text, conf = tsv_text("\n".join(rows))
     assert text == "สิทธิมนุษย และ by the" and conf == 90
+
+
+def test_latin_inside_chinese_is_not_garble():
+    a = assess("联合国大会一九四八年十二月十日第217A(III)号决议通过并颁布。" * 5)
+    assert "mixed_script_garble" not in {i.code for i in a.issues} and a.trust == "high"
+
+
+def test_confident_ocr_in_a_language_without_word_list_is_not_rejected():
+    # Marathi (no word list) read confidently is not 'garbage' just because it is not Hindi
+    marathi = ("सर्व मानवी व्यक्ति जन्मतःच स्वतंत्र आहेत व त्यांना समान प्रतिष्ठा व समान अधिकार आहेत. त्यांना "
+               "विचारशक्ति व सदसद्विवेकबुद्धि लाभलेली आहे व त्यांनी एकमेकांशी बंधुत्वाच्या भावनेने आचरण करावे. ") * 3
+    assert assess(marathi, ocr_confidence=93.0).trust in ("high", "medium")
+    assert assess(marathi, ocr_confidence=40.0).trust == "low"
+
+
+def test_scanned_body_under_a_typed_header_is_read(tmp_path):
+    """A page whose text layer is only a short typed header over a scanned body must not pass as that header."""
+    from trueglyph.engines import Tesseract
+    if not Tesseract().available():
+        pytest.skip("Tesseract not installed")
+    body = pymupdf.open()
+    page = body.new_page()
+    for k in range(8):
+        page.insert_text((72, 160 + 30 * k), "Everyone has the right to education and to freedom of thought.",
+                         fontsize=14)
+    pix = page.get_pixmap(dpi=200)
+    doc = pymupdf.open()
+    p = doc.new_page()
+    p.insert_image(p.rect, pixmap=pix)
+    p.insert_text((72, 60), "Universal Declaration", fontsize=12)  # the only real text on the page
+    path = tmp_path / "mixed.pdf"
+    doc.save(path)
+    result = read(str(path), lang="en")
+    assert result.pages[0].engine.startswith("tesseract")
+    assert result.pages[0].text.count("right to education") >= 6

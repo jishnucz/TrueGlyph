@@ -31,12 +31,12 @@ def cache_ocr(reader):
     folder = HERE / "results" / "raw" / "ocr_tsv"
     folder.mkdir(parents=True, exist_ok=True)
 
-    def tsv(path, index, langs, vertical=False, dpi=None, clip=None):
-        tag = f"{'__v' if vertical else ''}{f'__dpi{dpi}' if dpi else ''}{'__clip' if clip else ''}"
+    def tsv(path, index, langs, vertical=False, dpi=None, clip=None, psm=None):
+        tag = f"{'__v' if vertical else ''}{f'__dpi{dpi}' if dpi else ''}{'__clip' if clip else ''}"               f"{f'__psm{psm}' if psm else ''}"
         key = folder / f"{Path(path).stem}__p{index}__{langs.replace('+', '_')}{tag}.tsv"
         if key.exists():
             return key.read_text(encoding="utf-8")
-        out = original(path, index, langs, vertical, dpi=dpi, clip=clip)
+        out = original(path, index, langs, vertical, dpi=dpi, clip=clip, psm=psm)
         key.write_text(out, encoding="utf-8")
         return out
     reader.tess.tsv = tsv
