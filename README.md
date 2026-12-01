@@ -147,8 +147,10 @@ Full table: `bench/results/RESULTS_real.md`.
 ## Quick start
 
 ```bash
-pip install -e ".[all]"        # PyMuPDF + optional engines, word lists, MCP
-# optional, for scanned pages: install Tesseract, then put script models (*.traineddata) in ./.tessdata
+pip install "trueglyph[all]"   # PyMuPDF + other extractors, word lists, MCP server
+trueglyph demo                 # see what it does, no files needed
+# `pip install trueglyph` alone (PyMuPDF only) also works: fewer checks, no MCP server.
+# Scanned pages: install Tesseract, then put script models (*.traineddata) in ./.tessdata
 # or set TRUEGLYPH_TESSDATA. Models: https://github.com/tesseract-ocr/tessdata_best
 ```
 
@@ -194,13 +196,14 @@ assess(chunk_from_my_rag_pipeline).trust     # 'high' | 'medium' | 'low' | 'none
 TrueGlyph is an MCP server with two tools: `read_pdf` and `check_text`.
 
 ```bash
-claude mcp add trueglyph -- trueglyph-mcp            # Claude Code
+claude mcp add trueglyph -- uvx --from "trueglyph[all]" trueglyph-mcp   # Claude Code, nothing to install first
+claude mcp add trueglyph -- trueglyph-mcp                               # if you pip-installed it
 ```
 
-Claude Desktop / other clients (`mcpServers` config):
+Claude Desktop / Cursor / other clients (`mcpServers` config):
 
 ```json
-{ "trueglyph": { "command": "trueglyph-mcp" } }
+{ "trueglyph": { "command": "uvx", "args": ["--from", "trueglyph[all]", "trueglyph-mcp"] } }
 ```
 
 The server tells the agent what each trust level means: **high** use it; **medium** usable, verify exact quotes;
@@ -258,6 +261,7 @@ stay at zero, except rare legitimate patterns that sit below the thresholds.
 ## Reproduce the benchmark
 
 ```bash
+pip install -e ".[dev]"         # from a clone: editable install with the test tools
 python bench/build.py          # synthetic PDFs (needs Microsoft Edge for rendering)
 python bench/realset.py        # real PDFs from the UN Human Rights Office
 python bench/extract_all.py && python bench/extract_all.py real

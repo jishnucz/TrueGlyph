@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,8 +8,19 @@ version = "0.1.0"
 description = "Tells AI agents when text extracted from a PDF cannot be trusted - for every script, not just Latin - and repairs it."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
 dependencies = ["pymupdf>=1.24"]
+keywords = ["pdf", "text-extraction", "ocr", "rag", "unicode", "multilingual", "mcp", "ai-agents", "llm",
+            "indic", "arabic", "cjk", "data-quality"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "Topic :: Text Processing :: Linguistic",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Natural Language :: Hindi", "Natural Language :: Bengali", "Natural Language :: Arabic",
+    "Natural Language :: Chinese (Simplified)", "Natural Language :: Japanese", "Natural Language :: Thai",
+]
 
 [project.optional-dependencies]
 engines = ["pypdf>=5", "pdfminer.six>=20240706", "docling-parse>=4"]

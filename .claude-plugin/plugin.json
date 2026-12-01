@@ -12,7 +12,8 @@
   ],
   "mcpServers": {
     "trueglyph": {
-      "command": "trueglyph-mcp"
+      "command": "uvx",
+      "args": ["--from", "trueglyph[all]", "trueglyph-mcp"]
     }
   },
   "skills": "./skills",

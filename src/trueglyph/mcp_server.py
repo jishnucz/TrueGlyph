@@ -10,7 +10,11 @@ import json
 try:  # MCP Python SDK 2.x
     from mcp.server.mcpserver import MCPServer as Server
 except ImportError:  # 1.x
-    from mcp.server.fastmcp import FastMCP as Server
+    try:
+        from mcp.server.fastmcp import FastMCP as Server
+    except ImportError:
+        raise SystemExit('The MCP server needs the MCP SDK: pip install "trueglyph[mcp]" '
+                         '(or run it without installing: uvx --from "trueglyph[all]" trueglyph-mcp)') from None
 
 from .assess import assess
 from .guard import Reader
