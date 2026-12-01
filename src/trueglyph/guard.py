@@ -140,7 +140,13 @@ class Reader:
 
     def read(self, path: str, pages: list[int] | None = None) -> DocumentResult:
         path = str(Path(path))
+        _check_pdf(path)
         infos = PyMuPDF.info(path)
+        if pages is not None:
+            bad = [p for p in pages if not 1 <= p <= len(infos)]
+            if bad or not pages:
+                raise ValueError(f"{path} has {len(infos)} page(s); "
+                                 f"{f'there is no page {bad[0]}' if bad else 'no page was selected'}.")
         primary = self.engines[0]
         base = self._pages(primary, path)
         # pass 1: every page through the text-layer engines (fast)
@@ -350,6 +356,20 @@ class Reader:
             return (OSD_SCRIPTS.get(m.group(1)) if m else None), (float(c.group(1)) if c else 0.0)
         except Exception:
             return None, 0.0
+
+
+def _check_pdf(path: str):
+    """Fail early with a message a person or an agent can act on, instead of a library traceback."""
+    if not Path(path).is_file():
+        raise FileNotFoundError(f"No such file: {path}")
+    import pymupdf
+    try:
+        doc = pymupdf.open(path)
+    except Exception:
+        raise ValueError(f"{path} is not a readable PDF (empty or damaged).") from None
+    with doc:
+        if doc.needs_pass:
+            raise ValueError(f"{path} is password-protected; remove the password first.")
 
 
 def _letters(best) -> int:

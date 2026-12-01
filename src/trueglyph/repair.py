@@ -6,7 +6,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from . import lexicon
-from .scripts import SCRIPTS, Script, is_consonant, profile, script_of
+from .scripts import SCRIPTS, Script, is_consonant, script_of
 from .signals import (CJK, CJK_COMPAT, HIDDEN, LIGATURE, PRESENTATION, PUNCT_END, T, _is_mark, hyphen_breaks, letter_spaced,
                       measure, repeated_marks, split_glued)
 

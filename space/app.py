@@ -10,8 +10,15 @@ COLOR = {"high": "#2e7d32", "medium": "#b26a00", "low": "#c62828", "none": "#555
 def analyze(pdf_path: str, lang: str = "", max_pages: int = 5) -> str:
     if not pdf_path:
         return "Upload a PDF."
-    pages = list(range(1, int(max_pages) + 1))
-    result = read(pdf_path, lang=lang or None, pages=pages)
+    try:
+        import pymupdf
+        with pymupdf.open(pdf_path) as d:
+            count = d.page_count
+        result = read(pdf_path, lang=lang or None, pages=list(range(1, min(int(max_pages), count) + 1)))
+    except ValueError as e:  # TrueGlyph's own message: password-protected, ...
+        return f"<p>{html.escape(str(e))}</p>"
+    except Exception:
+        return "<p>This file is not a readable PDF (empty or damaged).</p>"
     try:
         plain = PyPDF().pages(pdf_path)       # what most RAG loaders use by default
     except Exception:

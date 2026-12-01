@@ -12,18 +12,22 @@ ICON = {"high": "OK  ", "medium": "WARN", "low": "BAD ", "none": "NONE"}
 
 
 def _pages(spec):
-    if not spec:
-        return None
     out = set()
-    for part in spec.split(","):
-        a, _, b = part.partition("-")
-        out.update(range(int(a), int(b or a) + 1))
+    try:
+        for part in spec.split(","):
+            a, _, b = part.partition("-")
+            first, last = int(a), int(b or a)
+            if first < 1 or last < first:
+                raise ValueError
+            out.update(range(first, last + 1))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{spec}' is not a page list like 1,3-5 (pages start at 1)") from None
     return sorted(out)
 
 
 def cmd_read(args):
     log = (lambda m: print("  " + m, file=sys.stderr)) if args.verbose else None
-    result = Reader(ocr=not args.no_ocr, lang=args.lang, log=log).read(args.pdf, _pages(args.pages))
+    result = Reader(ocr=not args.no_ocr, lang=args.lang, log=log).read(args.pdf, args.pages)
     if args.json:
         print(json.dumps(result.to_dict(include_text=not args.no_text), ensure_ascii=False, indent=1))
         return
@@ -83,7 +87,7 @@ def main(argv=None):
     r = sub.add_parser("read", help="read a PDF page by page with a trust level per page")
     r.add_argument("pdf")
     r.add_argument("--lang", help="ISO 639-1 language hint, e.g. hi, ta, th, ar, ja")
-    r.add_argument("--pages", help="e.g. 1,3-5")
+    r.add_argument("--pages", type=_pages, help="e.g. 1,3-5")
     r.add_argument("--no-ocr", action="store_true", help="never run OCR")
     r.add_argument("--json", action="store_true", help="full machine-readable result")
     r.add_argument("--no-text", action="store_true", help="with --json: omit page text")
@@ -101,7 +105,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    args.func(args)
+    try:
+        args.func(args)
+    except (FileNotFoundError, ValueError) as e:  # bad input, explained by Reader; real bugs keep their traceback
+        sys.exit(f"trueglyph: error: {e}")
 
 
 if __name__ == "__main__":

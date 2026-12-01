@@ -21,7 +21,7 @@ def sample(t: str, n=110) -> str:
 
 
 def main(names):
-    out = [f"# Showcase: real PDFs without a reference text", ""]
+    out = ["# Showcase: real PDFs without a reference text", ""]
     for name in names:
         pdf = HERE / "data" / "real" / f"{name}.pdf"
         reader = Reader()

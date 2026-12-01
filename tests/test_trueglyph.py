@@ -82,7 +82,8 @@ def test_lost_glyphs_are_never_hidden_by_repair():
 def test_no_text_layer_needs_ocr():
     a = assess("", PageInfo(images=1, drawings=0, width=595, height=842))
     assert a.trust == "none" and a.issues[0].code == "no_text_layer"
-    assert assess("").trust == "high"  # a blank page is not a problem
+    assert assess("", PageInfo(images=0, drawings=0, width=595, height=842)).trust == "high"  # a blank page is fine
+    assert assess("").trust == "none"  # but bare empty text has nothing to trust
 
 
 def test_wrap_breaks_in_thai_are_joined_only_for_full_lines():
@@ -241,3 +242,28 @@ def test_reference_lists_and_code_are_not_garbled_text():
             '"last_transaction_id": "t_0042", "business_state": "confirmed"} the call returns the reservation.\n') * 6
     for text in (refs, code):
         assert "few_known_words" not in {i.code for i in assess(text).issues}
+
+
+def test_bad_inputs_get_clear_errors(tmp_path):
+    from trueglyph.cli import main
+    bad = tmp_path / "bad.pdf"
+    bad.write_text("not a pdf")
+    locked = tmp_path / "locked.pdf"
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 72), "secret")
+    doc.save(locked, encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="pw", owner_pw="ow")
+    for path, words in [(tmp_path / "missing.pdf", "No such file"), (bad, "not a readable PDF"),
+                        (locked, "password-protected")]:
+        with pytest.raises(SystemExit) as e:
+            main(["read", str(path), "--no-ocr"])
+        assert words in str(e.value.code)
+    one = tmp_path / "one.pdf"
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 72), "Everyone has the right to education.")
+    doc.save(one)
+    with pytest.raises(SystemExit) as e:
+        main(["read", str(one), "--no-ocr", "--pages", "5"])
+    assert "no page 5" in str(e.value.code)
+    with pytest.raises(SystemExit):  # argparse rejects reversed ranges instead of reading every page
+        main(["read", str(one), "--no-ocr", "--pages", "2-1"])
+    assert assess("   \n ").trust == "none"

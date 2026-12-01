@@ -133,6 +133,9 @@ def assess(text: str, page: PageInfo | None = None, lang: str | None = None, *, 
         trust = "none"
         issues.append(Issue("no_text_layer", "severe", s.profile.letters,
                             "The page shows content but has (almost) no text layer: OCR is required.", False))
+    elif page is None and not text.strip():  # bare text to check, and nothing in it (a page knows if it is blank)
+        trust = "none"
+        issues.append(Issue("no_text", "severe", 0, "There is no text to check.", False))
     elif any(i.severity == "severe" for i in issues):
         trust = "low"
     elif issues:
