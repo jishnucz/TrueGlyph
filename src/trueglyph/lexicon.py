@@ -61,7 +61,14 @@ def validity(text: str, lang: str) -> float | None:
     """Share of letters that sit in known words (tokens of 2+ characters). None when the language is unsupported."""
     if not supported(lang):
         return None
-    toks = [t for t in tokens(text) if len(t) >= 2]
+    # Identifiers (caller_id, s41586) are no language's words: code listings scored 0.6. (Mixed case is kept:
+    # legacy-font garble looks like 'esckþIRbkasenH'.)
+    toks = [t for t in tokens(text) if len(t) >= 2 and "_" not in t and not any(c.isdigit() for c in t)]
+    # Capitalised words are mostly names and acronyms (a reference list scored 0.75 on author names alone); judge
+    # the lowercase words, where garbled text shows just as clearly. Scripts without case are unaffected.
+    lower = [t for t in toks if not t[0].isupper()]
+    if len(lower) >= 20 or len(lower) >= len(toks) / 4:
+        toks = lower
     total = sum(len(t) for t in toks)
     if not total:
         return None
@@ -69,10 +76,25 @@ def validity(text: str, lang: str) -> float | None:
 
 
 def best_language(text: str, candidates) -> tuple[str | None, float | None]:
-    """The supported candidate language under which the text has the most known words."""
-    best = (None, None)
+    """The supported candidate language under which the text has the most known words. Judged on a sample, and the
+    first candidate that clearly fits wins: scoring every page against 11 Latin word lists took seconds per paper."""
+    best, sample = (None, None), text[:3000]
     for lang in candidates:
-        v = validity(text, lang)
+        v = validity(sample, lang)
         if v is not None and (best[1] is None or v > best[1]):
             best = (lang, v)
+            if v >= 0.9 or (lang == "en" and english_share(sample) >= 0.04):
+                break
     return best
+
+
+# Measured: English papers score 0.83-1 as English (p10 0.91); other Latin languages <= 0.78. On the English pages
+# below 0.9 (references, tables) these words are >= 5% of all words for 90% of pages (median 9.5%); in 13 other
+# Latin-script languages <= 1.3%. Recognising English this way saves loading 10 more word lists (~2 s).
+_ENGLISH = {"the", "of", "and", "to", "is", "that", "for", "with", "are", "was", "by", "this", "be", "from", "which",
+            "we"}
+
+
+def english_share(text: str) -> float:
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    return sum(w in _ENGLISH for w in words) / max(len(words), 1)

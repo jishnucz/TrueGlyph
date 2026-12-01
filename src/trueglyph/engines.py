@@ -32,6 +32,10 @@ class Engine:
     def pages(self, path: str) -> list[str]:
         raise NotImplementedError
 
+    def page(self, path: str, index: int) -> str:
+        """One page (0-based). Engines that are slow on a whole document override this."""
+        return self.pages(path)[index]
+
 
 class PyMuPDF(Engine):
     name = "pymupdf"
@@ -76,6 +80,10 @@ class PyPDF(Engine):
         import pypdf
         return [p.extract_text() or "" for p in pypdf.PdfReader(path).pages]
 
+    def page(self, path, index):
+        import pypdf
+        return pypdf.PdfReader(path).pages[index].extract_text() or ""
+
 
 class PDFMiner(Engine):
     name = "pdfminer"
@@ -94,6 +102,13 @@ class PDFMiner(Engine):
         return ["".join(el.get_text() for el in page if isinstance(el, LTTextContainer))
                 for page in extract_pages(path)]
 
+    def page(self, path, index):
+        _quiet_pdfminer()
+        from pdfminer.high_level import extract_pages
+        from pdfminer.layout import LTTextContainer
+        return "".join(el.get_text() for page in extract_pages(path, page_numbers=[index])
+                       for el in page if isinstance(el, LTTextContainer))
+
 
 class DoclingParse(Engine):
     name = "docling-parse"
@@ -111,6 +126,12 @@ class DoclingParse(Engine):
         doc = DoclingPdfParser(loglevel="fatal").load(path_or_stream=str(path))
         return ["\n".join(c.text for c in page.iterate_cells(unit_type=TextCellUnit.LINE))
                 for _, page in doc.iterate_pages()]
+
+    def page(self, path, index):
+        from docling_core.types.doc.page import TextCellUnit
+        from docling_parse.pdf_parser import DoclingPdfParser
+        doc = DoclingPdfParser(loglevel="fatal").load(path_or_stream=str(path))
+        return "\n".join(c.text for c in doc.get_page(index + 1).iterate_cells(unit_type=TextCellUnit.LINE))
 
 
 class Tesseract(Engine):

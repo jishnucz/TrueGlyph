@@ -113,6 +113,21 @@ class Reader:
                 self._cache[key] = []
         return self._cache[key]
 
+    def _page(self, engine, path, i) -> str | None:
+        """Page i from one engine: from a whole-document read if one exists, otherwise just that page (a slow engine
+        parsing a whole paper to re-read one page took 12 s)."""
+        full = self._cache.get((engine.name, path))
+        if full is not None:
+            return full[i] if i < len(full) else None
+        key = (engine.name, path, i)
+        if key not in self._cache:
+            try:
+                self._cache[key] = engine.page(path, i)
+            except Exception as e:
+                self.log(f"{engine.name} failed on page {i + 1}: {type(e).__name__}: {e}")
+                self._cache[key] = None
+        return self._cache[key]
+
     def _evaluate(self, text: str, info: PageInfo | None, ocr_conf: float | None = None
                   ) -> tuple[str, Assessment, dict]:
         raw = assess(text, info, self.lang, ocr_confidence=ocr_conf)
@@ -178,17 +193,20 @@ class Reader:
         best, tried = None, []
         # how much text does any engine see on this page? An engine that returns (almost) nothing while
         # another one finds text has failed - it must not pass for a blank page.
-        seen = max((sum(c.isalpha() for c in t[i]) for t in
-                    (self._pages(e, path) for e in self.engines) if i < len(t)), default=0)
+        def seen():  # only asked when an engine returns almost nothing: running every engine costs seconds
+            return max((sum(c.isalpha() for c in t) for t in (page(e) for e in self.engines) if t), default=0)
+
+        def page(e):
+            return (base[i] if i < len(base) else None) if e is primary else self._page(e, path, i)
         for engine in self.engines:
-            texts = base if engine is primary else self._pages(engine, path)
-            if i >= len(texts):
+            raw = page(engine)
+            if raw is None:
                 continue
-            text, a, applied = self._evaluate(texts[i], info)
-            if a.letters < 20 and seen >= 50:
+            text, a, applied = self._evaluate(raw, info)
+            if a.letters < 20 and (found := seen()) >= 50:
                 a.trust, a.score = "none", 0.0
                 a.issues.append(Issue("engine_returned_nothing", "severe", a.letters,
-                                      f"This extractor returned almost no text where another found {seen} "
+                                      f"This extractor returned almost no text where another found {found} "
                                       "letters.", False))
             att = Attempt(engine.name, a.trust, a.score, applied)
             tried.append(att)

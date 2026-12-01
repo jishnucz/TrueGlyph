@@ -43,7 +43,9 @@ split by line-break hyphenation (≈119 per paper: `imple- mentation`, `be- twee
 placeholders for unmapped symbols in 21–22 of them. TrueGlyph joins hyphenated words only when the joined form is a
 real word (sampled joins: all correct; `well-known`, `feed-forward`, `k-means` stay hyphenated), splits glued words
 (`Achainofthought` → `A chain of thought`) with a precision of 1/1 on the corpus, expands ligatures, removes
-invisible characters — and never splits compounds in German, Dutch or Finnish.
+invisible characters — and never splits compounds in German, Dutch or Finnish. On those 628 pages it raises no false
+alarms (reference lists full of names and JSON listings stay `high`; the only 4 pages flagged really lost glyphs),
+and a clean 26-page paper is checked in under a second.
 
 ## Why this exists
 

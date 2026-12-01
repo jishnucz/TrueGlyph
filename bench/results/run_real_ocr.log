@@ -25,8 +25,6 @@ MuPDF error: format error: No default Layer config
 
 MuPDF error: format error: No default Layer config
 
-MuPDF error: format error: No default Layer config
-
 ohchr_pnj1     0.015 0.015 0.015 0.015 | trueglyph 0.749 low    tesseract:pan
 ohchr_prs      0.000 0.000 0.000 0.000 | trueglyph 0.525 medium pymupdf,tesseract:ara+urd+fas
 ohchr_rus      0.990 0.990 0.990 0.990 | trueglyph 0.990 high   pymupdf

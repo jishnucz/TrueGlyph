@@ -231,3 +231,13 @@ def test_scanned_body_under_a_typed_header_is_read(tmp_path):
     result = read(str(path), lang="en")
     assert result.pages[0].engine.startswith("tesseract")
     assert result.pages[0].text.count("right to education") >= 6
+
+
+def test_reference_lists_and_code_are_not_garbled_text():
+    refs = ("[36] Maxime Oquab, Timothee Darcet, Theo Moutakanni, Huy V. Vo, Marc Szafraniec, Vasil Khalidov, "
+            "Pierre Fernandez, Daniel Haziza, Francisco Massa, Alaaeldin El-Nouby. DINOv2: Learning robust visual "
+            "features without supervision. TMLR, 2024.\n") * 4
+    code = ('{"caller_id": "p01", "reservation_id": "r_17", "party_size": 4, "requested_by": "p02", '
+            '"last_transaction_id": "t_0042", "business_state": "confirmed"} the call returns the reservation.\n') * 6
+    for text in (refs, code):
+        assert "few_known_words" not in {i.code for i in assess(text).issues}
