@@ -57,6 +57,10 @@ def issues_from(s: Signals) -> list[Issue]:
         m.get("doubled_sign_per_k", 0), "The same vowel sign repeated: words are misspelled.")
     add("vowel_clash", m.get("vowel_clash_per_k", 0) >= T.vowel_clash, "severe", m.get("vowel_clash_per_k", 0),
         "Two vowel signs on one consonant: glyphs were misread.", repairable=False)
+    add("impossible_clusters", m.get("cluster_errors_per_k", 0) >= T.cluster_errors, "severe",
+        m.get("cluster_errors_per_k", 0), "Vowels or tone marks without their consonant: not valid Thai/Lao "
+        "spelling (an extractor split marks from their letters, or an OCR model read another script).",
+        repairable=m.get("orphan_mark_share", 0) >= T.orphan_marks)
     add("visual_order_vowels", m.get("prebase_misorder_per_k", 0) >= T.prebase_misorder, "severe",
         m.get("prebase_misorder_per_k", 0), "Vowel signs in drawing order instead of reading order.")
     add("mixed_script_garble", m.get("mixed_script_token_share", 0) >= T.mixed_script, "severe",
@@ -137,6 +141,7 @@ def quality(m: dict, issues: list) -> float:
         return 0.0
     pen = (m.get("junk_per_k", 0) / 20 + m.get("presentation_share", 0) * 3 + m.get("orphan_mark_share", 0) * 6
            + m.get("doubled_sign_per_k", 0) / 40 + m.get("vowel_clash_per_k", 0) / 20
+           + m.get("cluster_errors_per_k", 0) / 20
            + m.get("prebase_misorder_per_k", 0) / 30 + m.get("mixed_script_token_share", 0) * 4
            + m.get("cjk_short_line_share", 0) + m.get("cjk_spaced_per_k", 0) / 400
            + m.get("wrap_breaks_per_k", 0) / 150 + m.get("split_word_rate", 0) * 4

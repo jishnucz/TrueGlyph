@@ -28,6 +28,7 @@ class T:
     presentation = 0.01        # share of letters that are presentation-form glyph codes
     orphan_marks = 0.01        # share of tokens starting with a combining mark
     doubled_signs = 1.0        # identical dependent vowel signs in a row, per 1000 letters
+    cluster_errors = 5.0       # Thai/Lao vowels and tone marks without the consonant they belong to, per 1000 letters
     vowel_clash = 1.0          # two different dependent vowels on one consonant (Indic), per 1000 letters
     prebase_misorder = 5.0     # pre-base vowel sign not after a consonant, per 1000 letters
     mixed_script = 0.02        # share of tokens mixing Latin letters into a non-Latin script
@@ -80,6 +81,27 @@ def repeated_marks(text: str):
             i = j
         else:
             i += 1
+
+
+# Thai spelling (Lao is the same layout, 0x80 higher): a leading vowel needs a consonant after it; an above/below
+# vowel, a tone mark or sara am needs a consonant (or a vowel) before it.
+_CONS = {chr(c) for c in range(0x0E01, 0x0E2F)} | {"฼"}  # + Lao subscript lo (part of its consonant)
+_LEAD = set("เแโใไ")
+_ABOVE = set("ัิีึืฺุู฻็ํ")
+_TONE = set("่้๊๋์")
+
+
+def cluster_errors(text: str) -> int:
+    """Thai/Lao spelling impossibilities. Clean UDHR Thai and Lao: 0; noisy Thai scans read by the Thai model: <= 2
+    per 1000 letters; the Thai model reading Burmese or Urdu: 11-37 (bench/results/raw/ocr_tsv)."""
+    t = "".join(chr(ord(c) - 0x80) if "຀" <= c <= "໿" else c for c in text)
+    t = t.replace("๜", "ห").replace("๝", "ห")  # Lao ໜ ໝ are consonants
+    bad = 0
+    for i, c in enumerate(t):
+        p, q = (t[i - 1] if i else " "), (t[i + 1] if i + 1 < len(t) else " ")
+        if (c in _LEAD and q not in _CONS) or (c in _ABOVE and p not in _CONS) or                 (c in _TONE and p not in _CONS | _ABOVE) or (c == "ำ" and p not in _CONS | _TONE):
+            bad += 1
+    return bad
 
 
 def _is_mark(ch: str) -> bool:
@@ -148,6 +170,9 @@ def measure(text: str, page: PageInfo | None = None, lang: str | None = None) ->
                 if j < 0 or not is_consonant(text[j], s):
                     bad += 1
         m["prebase_misorder_per_k"] = bad * per_k
+
+    if prof.main in ("Thai", "Lao"):
+        m["cluster_errors_per_k"] = cluster_errors(text) * per_k
 
     # tokens mixing Latin letters with the page's non-Latin script: typical of broken legacy-font mappings
     if prof.main not in ("Latin", "Cyrillic", "Greek", "Armenian", "Georgian", "None", "Other"):

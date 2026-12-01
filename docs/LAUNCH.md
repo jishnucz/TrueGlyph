@@ -45,7 +45,7 @@ git remote add origin https://github.com/OWNER/trueglyph.git && git push -u orig
 > TrueGlyph checks each page for damage without needing the original text (it looks for patterns that correctly
 > encoded text in that script never contains — calibrated on 388 languages), repairs what can be repaired, compares
 > extractors, falls back to OCR with the right script model, and returns a trust level per page so an agent knows
-> what it may quote. On the benchmark: mean quality 0.975 vs 0.875 for the best single extractor; every badly
+> what it may quote. On the benchmark: mean quality 0.978 vs 0.875 for the best single extractor; every badly
 > damaged reading flagged.
 >
 > It runs locally, no API keys: CLI, Python, an MCP server (Claude Code, Copilot agent mode, OpenClaw…) and

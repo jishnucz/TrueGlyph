@@ -27,20 +27,19 @@ DAMAGED = 0.90
 
 def cache_ocr(reader):
     """Benchmark-only: keep OCR output on disk so reruns after code changes do not repeat slow OCR."""
-    original = reader.tess.page
-    folder = HERE / "results" / "raw" / "ocr"
+    original = reader.tess.tsv
+    folder = HERE / "results" / "raw" / "ocr_tsv"
     folder.mkdir(parents=True, exist_ok=True)
 
-    def page(path, index, langs, vertical=False, dpi=None, clip=None):
+    def tsv(path, index, langs, vertical=False, dpi=None, clip=None):
         tag = f"{'__v' if vertical else ''}{f'__dpi{dpi}' if dpi else ''}{'__clip' if clip else ''}"
-        key = folder / f"{Path(path).stem}__p{index}__{langs.replace('+', '_')}{tag}.json"
+        key = folder / f"{Path(path).stem}__p{index}__{langs.replace('+', '_')}{tag}.tsv"
         if key.exists():
-            text, conf = json.loads(key.read_text(encoding="utf-8"))
-            return text, conf
-        text, conf = original(path, index, langs, vertical, dpi=dpi, clip=clip)
-        key.write_text(json.dumps([text, conf], ensure_ascii=False), encoding="utf-8")
-        return text, conf
-    reader.tess.page = page
+            return key.read_text(encoding="utf-8")
+        out = original(path, index, langs, vertical, dpi=dpi, clip=clip)
+        key.write_text(out, encoding="utf-8")
+        return out
+    reader.tess.tsv = tsv
 
 
 def main(use_ocr=False, set_name="synthetic"):

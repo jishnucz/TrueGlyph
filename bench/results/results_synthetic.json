@@ -1,0 +1,1238 @@
+{
+ "rows": [
+  {
+   "doc": "amh",
+   "pymupdf": 1.0,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 0.9891,
+   "pdfminer+repair": 1.0,
+   "docling-parse": 1.0,
+   "docling-parse+repair": 1.0,
+   "pypdf": 0.9891,
+   "pypdf+repair": 1.0,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "arb",
+   "pymupdf": 0.8756,
+   "pymupdf+repair": 0.8822,
+   "pdfminer": 0.006,
+   "pdfminer+repair": 0.6252,
+   "docling-parse": 0.9613,
+   "docling-parse+repair": 0.9613,
+   "pypdf": 0.1027,
+   "pypdf+repair": 0.716,
+   "glyphguard": 0.9613,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "docling-parse"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "ben",
+   "pymupdf": 0.8846,
+   "pymupdf+repair": 0.9685,
+   "pdfminer": 0.3406,
+   "pdfminer+repair": 0.5026,
+   "docling-parse": 0.7934,
+   "docling-parse+repair": 0.7947,
+   "pypdf": 0.3501,
+   "pypdf+repair": 0.5106,
+   "glyphguard": 0.9685,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "cmn_hans",
+   "pymupdf": 0.9942,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 0.9942,
+   "pdfminer+repair": 1.0,
+   "docling-parse": 0.9919,
+   "docling-parse+repair": 0.9977,
+   "pypdf": 0.9942,
+   "pypdf+repair": 1.0,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "medium",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "cmn_hant_vert",
+   "pymupdf": 0.0,
+   "pymupdf+repair": 0.9722,
+   "pdfminer": 0.0,
+   "pdfminer+repair": 0.9428,
+   "docling-parse": 0.0,
+   "docling-parse+repair": 1.0,
+   "pypdf": 0.0,
+   "pypdf+repair": 0.9491,
+   "glyphguard": 0.9722,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "deu",
+   "pymupdf": 1.0,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 1.0,
+   "pdfminer+repair": 1.0,
+   "docling-parse": 1.0,
+   "docling-parse+repair": 1.0,
+   "pypdf": 1.0,
+   "pypdf+repair": 1.0,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "ell",
+   "pymupdf": 1.0,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 1.0,
+   "pdfminer+repair": 1.0,
+   "docling-parse": 1.0,
+   "docling-parse+repair": 1.0,
+   "pypdf": 1.0,
+   "pypdf+repair": 1.0,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "eng",
+   "pymupdf": 1.0,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 1.0,
+   "pdfminer+repair": 1.0,
+   "docling-parse": 0.9969,
+   "docling-parse+repair": 0.9969,
+   "pypdf": 1.0,
+   "pypdf+repair": 1.0,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "guj",
+   "pymupdf": 0.9279,
+   "pymupdf+repair": 0.9947,
+   "pdfminer": 0.7254,
+   "pdfminer+repair": 0.8406,
+   "docling-parse": 0.6514,
+   "docling-parse+repair": 0.6791,
+   "pypdf": 0.8028,
+   "pypdf+repair": 0.8759,
+   "glyphguard": 0.9947,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "heb",
+   "pymupdf": 1.0,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 0.0187,
+   "pdfminer+repair": 1.0,
+   "docling-parse": 1.0,
+   "docling-parse+repair": 1.0,
+   "pypdf": 1.0,
+   "pypdf+repair": 1.0,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "hin",
+   "pymupdf": 0.8793,
+   "pymupdf+repair": 0.9792,
+   "pdfminer": 0.6272,
+   "pdfminer+repair": 0.7855,
+   "docling-parse": 0.7995,
+   "docling-parse+repair": 0.8125,
+   "pypdf": 0.6602,
+   "pypdf+repair": 0.8045,
+   "glyphguard": 0.9792,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "hye",
+   "pymupdf": 1.0,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 0.9649,
+   "pdfminer+repair": 0.9649,
+   "docling-parse": 1.0,
+   "docling-parse+repair": 1.0,
+   "pypdf": 0.9649,
+   "pypdf+repair": 0.9649,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "doc": "jpn",
+   "pymupdf": 0.9933,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 0.8615,
+   "pdfminer+repair": 0.9944,
+   "docling-parse": 0.9933,
+   "docling-parse+repair": 1.0,
+   "pypdf": 0.8615,
+   "pypdf+repair": 0.9944,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "doc": "jpn_vert",
+   "pymupdf": 0.0056,
+   "pymupdf+repair": 0.9669,
+   "pdfminer": 0.0,
+   "pdfminer+repair": 0.9538,
+   "docling-parse": 0.0056,
+   "docling-parse+repair": 0.9941,
+   "pypdf": 0.0111,
+   "pypdf+repair": 0.9654,
+   "glyphguard": 0.9802,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "docling-parse",
+    "pymupdf",
+    "pypdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "kan",
+   "pymupdf": 0.933,
+   "pymupdf+repair": 0.9924,
+   "pdfminer": 0.2869,
+   "pdfminer+repair": 0.2851,
+   "docling-parse": 0.862,
+   "docling-parse+repair": 0.862,
+   "pypdf": 0.3544,
+   "pypdf+repair": 0.3445,
+   "glyphguard": 0.9924,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "kat",
+   "pymupdf": 0.9934,
+   "pymupdf+repair": 0.9934,
+   "pdfminer": 0.9934,
+   "pdfminer+repair": 0.9934,
+   "docling-parse": 0.9934,
+   "docling-parse+repair": 0.9934,
+   "pypdf": 0.9934,
+   "pypdf+repair": 0.9934,
+   "glyphguard": 0.9934,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "doc": "khm",
+   "pymupdf": 0.9614,
+   "pymupdf+repair": 0.9854,
+   "pdfminer": 0.5556,
+   "pdfminer+repair": 0.6182,
+   "docling-parse": 0.9375,
+   "docling-parse+repair": 0.9521,
+   "pypdf": 0.5483,
+   "pypdf+repair": 0.6228,
+   "glyphguard": 0.9854,
+   "glyphguard_trust": "medium",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "kor",
+   "pymupdf": 0.9557,
+   "pymupdf+repair": 0.9557,
+   "pdfminer": 0.9557,
+   "pdfminer+repair": 0.9557,
+   "docling-parse": 0.9557,
+   "docling-parse+repair": 0.9557,
+   "pypdf": 0.9557,
+   "pypdf+repair": 0.9557,
+   "glyphguard": 0.9557,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "doc": "lao",
+   "pymupdf": 0.9968,
+   "pymupdf+repair": 0.9994,
+   "pdfminer": 0.8653,
+   "pdfminer+repair": 0.8807,
+   "docling-parse": 0.8679,
+   "docling-parse+repair": 0.9151,
+   "pypdf": 0.9745,
+   "pypdf+repair": 0.9772,
+   "glyphguard": 0.9994,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "mal",
+   "pymupdf": 0.4467,
+   "pymupdf+repair": 0.6267,
+   "pdfminer": 0.2248,
+   "pdfminer+repair": 0.3281,
+   "docling-parse": 0.7138,
+   "docling-parse+repair": 0.7138,
+   "pypdf": 0.2248,
+   "pypdf+repair": 0.3281,
+   "glyphguard": 0.7138,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "docling-parse"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "mar",
+   "pymupdf": 0.7743,
+   "pymupdf+repair": 0.9945,
+   "pdfminer": 0.5345,
+   "pdfminer+repair": 0.6081,
+   "docling-parse": 0.6091,
+   "docling-parse+repair": 0.6091,
+   "pypdf": 0.5824,
+   "pypdf+repair": 0.6505,
+   "glyphguard": 0.9945,
+   "glyphguard_trust": "low",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "mya",
+   "pymupdf": 0.9644,
+   "pymupdf+repair": 0.9981,
+   "pdfminer": 0.6061,
+   "pdfminer+repair": 0.6595,
+   "docling-parse": 0.8242,
+   "docling-parse+repair": 0.9294,
+   "pypdf": 0.6091,
+   "pypdf+repair": 0.6623,
+   "glyphguard": 0.9981,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "nep",
+   "pymupdf": 0.9305,
+   "pymupdf+repair": 0.9733,
+   "pdfminer": 0.6,
+   "pdfminer+repair": 0.7208,
+   "docling-parse": 0.8353,
+   "docling-parse+repair": 0.8353,
+   "pypdf": 0.6248,
+   "pypdf+repair": 0.7459,
+   "glyphguard": 0.9733,
+   "glyphguard_trust": "low",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "pan",
+   "pymupdf": 0.9251,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 0.654,
+   "pdfminer+repair": 0.8414,
+   "docling-parse": 0.6538,
+   "docling-parse+repair": 0.6995,
+   "pypdf": 0.7564,
+   "pypdf+repair": 0.8957,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "pes",
+   "pymupdf": 0.9288,
+   "pymupdf+repair": 0.9424,
+   "pdfminer": 0.0981,
+   "pdfminer+repair": 0.7725,
+   "docling-parse": 0.9353,
+   "docling-parse+repair": 0.9353,
+   "pypdf": 0.2095,
+   "pypdf+repair": 0.8196,
+   "glyphguard": 0.9424,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "rus",
+   "pymupdf": 0.9945,
+   "pymupdf+repair": 0.9945,
+   "pdfminer": 0.9945,
+   "pdfminer+repair": 0.9945,
+   "docling-parse": 0.9945,
+   "docling-parse+repair": 0.9945,
+   "pypdf": 0.9945,
+   "pypdf+repair": 0.9945,
+   "glyphguard": 0.9945,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "doc": "tam",
+   "pymupdf": 0.9851,
+   "pymupdf+repair": 0.9701,
+   "pdfminer": 0.4738,
+   "pdfminer+repair": 0.7529,
+   "docling-parse": 0.2451,
+   "docling-parse+repair": 0.2451,
+   "pypdf": 0.5792,
+   "pypdf+repair": 0.9,
+   "glyphguard": 0.9701,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "tha",
+   "pymupdf": 0.9972,
+   "pymupdf+repair": 0.9992,
+   "pdfminer": 0.9264,
+   "pdfminer+repair": 0.9492,
+   "docling-parse": 0.8803,
+   "docling-parse+repair": 0.922,
+   "pypdf": 0.9331,
+   "pypdf+repair": 0.9478,
+   "glyphguard": 0.9992,
+   "glyphguard_trust": "medium",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "urd",
+   "pymupdf": 0.9057,
+   "pymupdf+repair": 0.9249,
+   "pdfminer": 0.0077,
+   "pdfminer+repair": 0.9333,
+   "docling-parse": 0.9086,
+   "docling-parse+repair": 0.9045,
+   "pypdf": 0.1061,
+   "pypdf+repair": 0.9689,
+   "glyphguard": 0.9689,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pypdf"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "doc": "vie",
+   "pymupdf": 1.0,
+   "pymupdf+repair": 1.0,
+   "pdfminer": 1.0,
+   "pdfminer+repair": 1.0,
+   "docling-parse": 1.0,
+   "docling-parse+repair": 1.0,
+   "pypdf": 1.0,
+   "pypdf+repair": 1.0,
+   "glyphguard": 1.0,
+   "glyphguard_trust": "high",
+   "glyphguard_engines": [
+    "pymupdf"
+   ],
+   "seconds": 0.0
+  }
+ ],
+ "detection": [
+  {
+   "doc": "amh",
+   "engine": "pymupdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "amh",
+   "engine": "pdfminer",
+   "quality": 0.9891,
+   "trust": "low"
+  },
+  {
+   "doc": "amh",
+   "engine": "docling-parse",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "amh",
+   "engine": "pypdf",
+   "quality": 0.9891,
+   "trust": "low"
+  },
+  {
+   "doc": "arb",
+   "engine": "pymupdf",
+   "quality": 0.8756,
+   "trust": "medium"
+  },
+  {
+   "doc": "arb",
+   "engine": "pdfminer",
+   "quality": 0.006,
+   "trust": "low"
+  },
+  {
+   "doc": "arb",
+   "engine": "docling-parse",
+   "quality": 0.9613,
+   "trust": "high"
+  },
+  {
+   "doc": "arb",
+   "engine": "pypdf",
+   "quality": 0.1027,
+   "trust": "low"
+  },
+  {
+   "doc": "ben",
+   "engine": "pymupdf",
+   "quality": 0.8846,
+   "trust": "low"
+  },
+  {
+   "doc": "ben",
+   "engine": "pdfminer",
+   "quality": 0.3406,
+   "trust": "low"
+  },
+  {
+   "doc": "ben",
+   "engine": "docling-parse",
+   "quality": 0.7934,
+   "trust": "low"
+  },
+  {
+   "doc": "ben",
+   "engine": "pypdf",
+   "quality": 0.3501,
+   "trust": "low"
+  },
+  {
+   "doc": "cmn_hans",
+   "engine": "pymupdf",
+   "quality": 0.9942,
+   "trust": "medium"
+  },
+  {
+   "doc": "cmn_hans",
+   "engine": "pdfminer",
+   "quality": 0.9942,
+   "trust": "medium"
+  },
+  {
+   "doc": "cmn_hans",
+   "engine": "docling-parse",
+   "quality": 0.9919,
+   "trust": "medium"
+  },
+  {
+   "doc": "cmn_hans",
+   "engine": "pypdf",
+   "quality": 0.9942,
+   "trust": "medium"
+  },
+  {
+   "doc": "cmn_hant_vert",
+   "engine": "pymupdf",
+   "quality": 0.0,
+   "trust": "low"
+  },
+  {
+   "doc": "cmn_hant_vert",
+   "engine": "pdfminer",
+   "quality": 0.0,
+   "trust": "low"
+  },
+  {
+   "doc": "cmn_hant_vert",
+   "engine": "docling-parse",
+   "quality": 0.0,
+   "trust": "low"
+  },
+  {
+   "doc": "cmn_hant_vert",
+   "engine": "pypdf",
+   "quality": 0.0,
+   "trust": "low"
+  },
+  {
+   "doc": "deu",
+   "engine": "pymupdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "deu",
+   "engine": "pdfminer",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "deu",
+   "engine": "docling-parse",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "deu",
+   "engine": "pypdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "ell",
+   "engine": "pymupdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "ell",
+   "engine": "pdfminer",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "ell",
+   "engine": "docling-parse",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "ell",
+   "engine": "pypdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "eng",
+   "engine": "pymupdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "eng",
+   "engine": "pdfminer",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "eng",
+   "engine": "docling-parse",
+   "quality": 0.9969,
+   "trust": "high"
+  },
+  {
+   "doc": "eng",
+   "engine": "pypdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "guj",
+   "engine": "pymupdf",
+   "quality": 0.9279,
+   "trust": "low"
+  },
+  {
+   "doc": "guj",
+   "engine": "pdfminer",
+   "quality": 0.7254,
+   "trust": "low"
+  },
+  {
+   "doc": "guj",
+   "engine": "docling-parse",
+   "quality": 0.6514,
+   "trust": "medium"
+  },
+  {
+   "doc": "guj",
+   "engine": "pypdf",
+   "quality": 0.8028,
+   "trust": "low"
+  },
+  {
+   "doc": "heb",
+   "engine": "pymupdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "heb",
+   "engine": "pdfminer",
+   "quality": 0.0187,
+   "trust": "low"
+  },
+  {
+   "doc": "heb",
+   "engine": "docling-parse",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "heb",
+   "engine": "pypdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "hin",
+   "engine": "pymupdf",
+   "quality": 0.8793,
+   "trust": "low"
+  },
+  {
+   "doc": "hin",
+   "engine": "pdfminer",
+   "quality": 0.6272,
+   "trust": "low"
+  },
+  {
+   "doc": "hin",
+   "engine": "docling-parse",
+   "quality": 0.7995,
+   "trust": "low"
+  },
+  {
+   "doc": "hin",
+   "engine": "pypdf",
+   "quality": 0.6602,
+   "trust": "low"
+  },
+  {
+   "doc": "hye",
+   "engine": "pymupdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "hye",
+   "engine": "pdfminer",
+   "quality": 0.9649,
+   "trust": "high"
+  },
+  {
+   "doc": "hye",
+   "engine": "docling-parse",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "hye",
+   "engine": "pypdf",
+   "quality": 0.9649,
+   "trust": "high"
+  },
+  {
+   "doc": "jpn",
+   "engine": "pymupdf",
+   "quality": 0.9933,
+   "trust": "medium"
+  },
+  {
+   "doc": "jpn",
+   "engine": "pdfminer",
+   "quality": 0.8615,
+   "trust": "low"
+  },
+  {
+   "doc": "jpn",
+   "engine": "docling-parse",
+   "quality": 0.9933,
+   "trust": "medium"
+  },
+  {
+   "doc": "jpn",
+   "engine": "pypdf",
+   "quality": 0.8615,
+   "trust": "low"
+  },
+  {
+   "doc": "jpn_vert",
+   "engine": "pymupdf",
+   "quality": 0.0056,
+   "trust": "low"
+  },
+  {
+   "doc": "jpn_vert",
+   "engine": "pdfminer",
+   "quality": 0.0,
+   "trust": "low"
+  },
+  {
+   "doc": "jpn_vert",
+   "engine": "docling-parse",
+   "quality": 0.0056,
+   "trust": "low"
+  },
+  {
+   "doc": "jpn_vert",
+   "engine": "pypdf",
+   "quality": 0.0111,
+   "trust": "low"
+  },
+  {
+   "doc": "kan",
+   "engine": "pymupdf",
+   "quality": 0.933,
+   "trust": "low"
+  },
+  {
+   "doc": "kan",
+   "engine": "pdfminer",
+   "quality": 0.2869,
+   "trust": "low"
+  },
+  {
+   "doc": "kan",
+   "engine": "docling-parse",
+   "quality": 0.862,
+   "trust": "high"
+  },
+  {
+   "doc": "kan",
+   "engine": "pypdf",
+   "quality": 0.3544,
+   "trust": "low"
+  },
+  {
+   "doc": "kat",
+   "engine": "pymupdf",
+   "quality": 0.9934,
+   "trust": "high"
+  },
+  {
+   "doc": "kat",
+   "engine": "pdfminer",
+   "quality": 0.9934,
+   "trust": "high"
+  },
+  {
+   "doc": "kat",
+   "engine": "docling-parse",
+   "quality": 0.9934,
+   "trust": "high"
+  },
+  {
+   "doc": "kat",
+   "engine": "pypdf",
+   "quality": 0.9934,
+   "trust": "high"
+  },
+  {
+   "doc": "khm",
+   "engine": "pymupdf",
+   "quality": 0.9614,
+   "trust": "low"
+  },
+  {
+   "doc": "khm",
+   "engine": "pdfminer",
+   "quality": 0.5556,
+   "trust": "low"
+  },
+  {
+   "doc": "khm",
+   "engine": "docling-parse",
+   "quality": 0.9375,
+   "trust": "low"
+  },
+  {
+   "doc": "khm",
+   "engine": "pypdf",
+   "quality": 0.5483,
+   "trust": "low"
+  },
+  {
+   "doc": "kor",
+   "engine": "pymupdf",
+   "quality": 0.9557,
+   "trust": "high"
+  },
+  {
+   "doc": "kor",
+   "engine": "pdfminer",
+   "quality": 0.9557,
+   "trust": "high"
+  },
+  {
+   "doc": "kor",
+   "engine": "docling-parse",
+   "quality": 0.9557,
+   "trust": "high"
+  },
+  {
+   "doc": "kor",
+   "engine": "pypdf",
+   "quality": 0.9557,
+   "trust": "high"
+  },
+  {
+   "doc": "lao",
+   "engine": "pymupdf",
+   "quality": 0.9968,
+   "trust": "medium"
+  },
+  {
+   "doc": "lao",
+   "engine": "pdfminer",
+   "quality": 0.8653,
+   "trust": "low"
+  },
+  {
+   "doc": "lao",
+   "engine": "docling-parse",
+   "quality": 0.8679,
+   "trust": "low"
+  },
+  {
+   "doc": "lao",
+   "engine": "pypdf",
+   "quality": 0.9745,
+   "trust": "medium"
+  },
+  {
+   "doc": "mal",
+   "engine": "pymupdf",
+   "quality": 0.4467,
+   "trust": "low"
+  },
+  {
+   "doc": "mal",
+   "engine": "pdfminer",
+   "quality": 0.2248,
+   "trust": "low"
+  },
+  {
+   "doc": "mal",
+   "engine": "docling-parse",
+   "quality": 0.7138,
+   "trust": "high"
+  },
+  {
+   "doc": "mal",
+   "engine": "pypdf",
+   "quality": 0.2248,
+   "trust": "low"
+  },
+  {
+   "doc": "mar",
+   "engine": "pymupdf",
+   "quality": 0.7743,
+   "trust": "low"
+  },
+  {
+   "doc": "mar",
+   "engine": "pdfminer",
+   "quality": 0.5345,
+   "trust": "low"
+  },
+  {
+   "doc": "mar",
+   "engine": "docling-parse",
+   "quality": 0.6091,
+   "trust": "low"
+  },
+  {
+   "doc": "mar",
+   "engine": "pypdf",
+   "quality": 0.5824,
+   "trust": "low"
+  },
+  {
+   "doc": "mya",
+   "engine": "pymupdf",
+   "quality": 0.9644,
+   "trust": "low"
+  },
+  {
+   "doc": "mya",
+   "engine": "pdfminer",
+   "quality": 0.6061,
+   "trust": "low"
+  },
+  {
+   "doc": "mya",
+   "engine": "docling-parse",
+   "quality": 0.8242,
+   "trust": "low"
+  },
+  {
+   "doc": "mya",
+   "engine": "pypdf",
+   "quality": 0.6091,
+   "trust": "low"
+  },
+  {
+   "doc": "nep",
+   "engine": "pymupdf",
+   "quality": 0.9305,
+   "trust": "low"
+  },
+  {
+   "doc": "nep",
+   "engine": "pdfminer",
+   "quality": 0.6,
+   "trust": "low"
+  },
+  {
+   "doc": "nep",
+   "engine": "docling-parse",
+   "quality": 0.8353,
+   "trust": "low"
+  },
+  {
+   "doc": "nep",
+   "engine": "pypdf",
+   "quality": 0.6248,
+   "trust": "low"
+  },
+  {
+   "doc": "pan",
+   "engine": "pymupdf",
+   "quality": 0.9251,
+   "trust": "low"
+  },
+  {
+   "doc": "pan",
+   "engine": "pdfminer",
+   "quality": 0.654,
+   "trust": "low"
+  },
+  {
+   "doc": "pan",
+   "engine": "docling-parse",
+   "quality": 0.6538,
+   "trust": "low"
+  },
+  {
+   "doc": "pan",
+   "engine": "pypdf",
+   "quality": 0.7564,
+   "trust": "low"
+  },
+  {
+   "doc": "pes",
+   "engine": "pymupdf",
+   "quality": 0.9288,
+   "trust": "medium"
+  },
+  {
+   "doc": "pes",
+   "engine": "pdfminer",
+   "quality": 0.0981,
+   "trust": "low"
+  },
+  {
+   "doc": "pes",
+   "engine": "docling-parse",
+   "quality": 0.9353,
+   "trust": "high"
+  },
+  {
+   "doc": "pes",
+   "engine": "pypdf",
+   "quality": 0.2095,
+   "trust": "low"
+  },
+  {
+   "doc": "rus",
+   "engine": "pymupdf",
+   "quality": 0.9945,
+   "trust": "high"
+  },
+  {
+   "doc": "rus",
+   "engine": "pdfminer",
+   "quality": 0.9945,
+   "trust": "high"
+  },
+  {
+   "doc": "rus",
+   "engine": "docling-parse",
+   "quality": 0.9945,
+   "trust": "high"
+  },
+  {
+   "doc": "rus",
+   "engine": "pypdf",
+   "quality": 0.9945,
+   "trust": "high"
+  },
+  {
+   "doc": "tam",
+   "engine": "pymupdf",
+   "quality": 0.9851,
+   "trust": "medium"
+  },
+  {
+   "doc": "tam",
+   "engine": "pdfminer",
+   "quality": 0.4738,
+   "trust": "low"
+  },
+  {
+   "doc": "tam",
+   "engine": "docling-parse",
+   "quality": 0.2451,
+   "trust": "low"
+  },
+  {
+   "doc": "tam",
+   "engine": "pypdf",
+   "quality": 0.5792,
+   "trust": "low"
+  },
+  {
+   "doc": "tha",
+   "engine": "pymupdf",
+   "quality": 0.9972,
+   "trust": "medium"
+  },
+  {
+   "doc": "tha",
+   "engine": "pdfminer",
+   "quality": 0.9264,
+   "trust": "low"
+  },
+  {
+   "doc": "tha",
+   "engine": "docling-parse",
+   "quality": 0.8803,
+   "trust": "low"
+  },
+  {
+   "doc": "tha",
+   "engine": "pypdf",
+   "quality": 0.9331,
+   "trust": "low"
+  },
+  {
+   "doc": "urd",
+   "engine": "pymupdf",
+   "quality": 0.9057,
+   "trust": "low"
+  },
+  {
+   "doc": "urd",
+   "engine": "pdfminer",
+   "quality": 0.0077,
+   "trust": "low"
+  },
+  {
+   "doc": "urd",
+   "engine": "docling-parse",
+   "quality": 0.9086,
+   "trust": "high"
+  },
+  {
+   "doc": "urd",
+   "engine": "pypdf",
+   "quality": 0.1061,
+   "trust": "low"
+  },
+  {
+   "doc": "vie",
+   "engine": "pymupdf",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "vie",
+   "engine": "pdfminer",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "vie",
+   "engine": "docling-parse",
+   "quality": 1.0,
+   "trust": "high"
+  },
+  {
+   "doc": "vie",
+   "engine": "pypdf",
+   "quality": 1.0,
+   "trust": "high"
+  }
+ ]
+}

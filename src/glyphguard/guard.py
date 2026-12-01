@@ -29,7 +29,8 @@ LANG_TO_OCR = {"hi": "hin", "mr": "mar", "ne": "nep", "bn": "ben", "pa": "pan", 
                "ta": "tam", "te": "tel", "kn": "kan", "ml": "mal", "si": "sin", "th": "tha", "lo": "lao",
                "km": "khm", "my": "mya", "ar": "ara", "ur": "urd", "fa": "fas", "he": "heb", "ja": "jpn",
                "zh": "chi_sim+chi_tra", "ko": "kor", "ru": "rus", "uk": "ukr", "el": "ell", "am": "amh",
-               "ka": "kat", "hy": "hye", "vi": "vie", "en": "eng"}
+               "ka": "kat", "hy": "hye", "vi": "vie", "en": "eng", "de": "deu", "fr": "fra", "es": "spa",
+               "pt": "por", "it": "ita", "nl": "nld", "pl": "pol", "tr": "tur", "id": "ind", "sw": "swa"}
 
 
 @dataclass
@@ -132,15 +133,17 @@ class Reader:
             if pages and (i + 1) not in pages:
                 continue
             work[i] = self._read_text_layer(path, i, info, base, primary)
-        # pass 2: OCR the pages that need it. The first one settles the OCR model for the document (script check
-        # or contest, at most once); the rest run in parallel - Tesseract is a separate process per page.
+        # pass 2: OCR the pages that need it. One page settles the OCR model for the document (script check or
+        # contest, at most once) - a middle one, since covers are often pictures; the rest run in parallel.
         need = [i for i, (best, _) in work.items() if self.ocr and (best is None or best[0].trust in ("none", "low"))]
         if need:
-            self._ocr_into(work, path, need[0], infos)
-            if len(need) > 1:
+            first = need[len(need) // 2]
+            self._ocr_into(work, path, first, infos)
+            rest = [i for i in need if i != first]
+            if rest:
                 from concurrent.futures import ThreadPoolExecutor
                 with ThreadPoolExecutor(max_workers=max(1, min(4, (os.cpu_count() or 2) // 2))) as pool:
-                    list(pool.map(lambda i: self._ocr_into(work, path, i, infos), need[1:]))
+                    list(pool.map(lambda i: self._ocr_into(work, path, i, infos), rest))
         results = []
         for i, (best, tried) in work.items():
             att, text, a = best if best else (Attempt("none", "none", 0.0, {}), "", None)
@@ -221,7 +224,8 @@ class Reader:
             return self._cache[doc_key]
         script, conf = self._detect_script(path, i)
         models = None
-        if script and conf >= OSD_TRUSTED and SCRIPTS.get(script) and SCRIPTS[script].ocr:
+        detected = script and conf >= OSD_TRUSTED and SCRIPTS.get(script) and SCRIPTS[script].ocr
+        if detected:
             # Detection can be confidently wrong (a Burmese page came back 'Arabic'): check what the model reads.
             first = SCRIPTS[script].ocr.split("+")[0]
             check = self._crop_score(path, i, first)
@@ -230,7 +234,14 @@ class Reader:
                 models = SCRIPTS[script].ocr
         if models is None:
             self.log(f"page {i + 1}: script unclear ({script}, {conf:.1f}); trying every installed model")
-            models = self._model_contest(path, i)
+            models, top = self._model_contest(path, i)
+            if top < CONTEST_ACCEPT and detected:
+                # no model reads the page well (an Urdu Nastaliq scan): a noisy winner in another script is worse
+                # than the confident detection
+                self.log(f"page {i + 1}: no model reads it well ({top:.3f}); keeping the detected script {script}")
+                models = SCRIPTS[script].ocr
+        if models == SCRIPTS["Latin"].ocr:
+            models = self._latin_language(path, i)
         self._cache[doc_key] = models
         return models
 
@@ -255,21 +266,34 @@ class Reader:
         letters = sum(c.isalpha() for c in text)
         return conf / 100 * assess(text, ocr_confidence=conf).score if letters >= 20 else 0.0
 
-    def _model_contest(self, path, i) -> str:
+    def _latin_language(self, path, i) -> str:
+        """The English model drops diacritics (Vietnamese 'Điều' came out 'Diéu'). Compare it with the other
+        installed Latin-script language models on a strip of the page; switch only on a clear win."""
+        have, base = self.tess.models(), SCRIPTS["Latin"].ocr
+        best, top = base, self._crop_score(path, i, base)
+        for lang in SCRIPTS["Latin"].languages:
+            m = LANG_TO_OCR.get(lang)
+            if m and m != base and m in have:
+                score = self._crop_score(path, i, m)
+                self.log(f"    {m:8} quality-weighted OCR score {score:.3f} (English: {top:.3f})")
+                if score > top + 0.05:
+                    best, top = m, score
+        return best
+
+    def _model_contest(self, path, i) -> tuple[str, float]:
         """OCR a strip of the page with each installed script model. Raw OCR confidence alone is biased (the Thai
         model is confident on scripts it does not know), so each candidate is scored by confidence x TrueGlyph's
         own quality score of what it read."""
         have = self.tess.models()
         best = ("eng", -1.0)
         for s in SCRIPTS.values():
-            first = s.ocr.split("+")[0] if s.ocr else ""
-            if not first or first not in have:
-                continue
-            score = self._crop_score(path, i, first)
-            self.log(f"    {first:8} quality-weighted OCR score {score:.3f}")
-            if score > best[1]:
-                best = (s.ocr, score)
-        return best[0]
+            # every model of the script: 'ara' cannot read an Urdu Nastaliq scan that 'urd' can
+            for model in [m for m in (s.ocr or "").split("+") if m in have]:
+                score = self._crop_score(path, i, model)
+                self.log(f"    {model:8} quality-weighted OCR score {score:.3f}")
+                if score > best[1]:
+                    best = (s.ocr, score)
+        return best
 
     def _detect_script(self, path, i) -> tuple[str | None, float]:
         """Tesseract orientation-and-script detection on the rendered page: (script, confidence)."""

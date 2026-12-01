@@ -70,19 +70,19 @@ F1 for scripts written without (Thai, Lao, Khmer, Burmese, Chinese, Japanese).
 | pdfminer | 0.610 | 0.000 | 11/30 |
 | docling-parse | 0.814 | 0.000 | 16/30 |
 | PyMuPDF (best single engine) | 0.875 | 0.000 | 23/30 |
-| **GlyphGuard** (no OCR needed here) | **0.975** | **0.714** | **29/30** |
+| **GlyphGuard** (no OCR needed here) | **0.978** | **0.714** | **29/30** |
 
 Selected documents (quality; full table in `bench/results/RESULTS_synthetic.md`):
 
 | Document | pypdf | pdfminer | docling-parse | PyMuPDF | **GlyphGuard** |
 |---|---|---|---|---|---|
-| Urdu | 0.106 | 0.008 | 0.909 | 0.906 | **0.925** |
+| Urdu | 0.106 | 0.008 | 0.909 | 0.906 | **0.969** |
 | Hebrew | 1.000 | 0.019 | 1.000 | 1.000 | **1.000** |
-| Marathi | 0.582 | 0.534 | 0.609 | 0.774 | **0.954** |
+| Marathi | 0.582 | 0.534 | 0.609 | 0.774 | **0.995** |
 | Bengali | 0.350 | 0.341 | 0.793 | 0.885 | **0.969** |
-| Thai | 0.933 | 0.926 | 0.880 | 0.997 | **0.998** |
-| Japanese, vertical | 0.011 | 0.000 | 0.006 | 0.006 | **0.925** |
-| Chinese (Traditional), vertical | 0.000 | 0.000 | 0.000 | 0.000 | **0.940** |
+| Thai | 0.933 | 0.926 | 0.880 | 0.997 | **0.999** |
+| Japanese, vertical | 0.011 | 0.000 | 0.006 | 0.006 | **0.980** |
+| Chinese (Traditional), vertical | 0.000 | 0.000 | 0.000 | 0.000 | **0.972** |
 
 ### Do the trust levels mean something?
 
@@ -92,14 +92,53 @@ quality:
 | Trust assigned | Readings | Mean true quality | Share actually damaged (< 0.90) |
 |---|---|---|---|
 | high | 42 | 0.978 | 5% |
-| medium | 15 | 0.940 | 27% |
-| low | 63 | 0.539 | 81% |
+| medium | 13 | 0.952 | 15% |
+| low | 65 | 0.549 | 82% |
 
 All 24 badly damaged readings (quality < 0.5) were flagged; 55 of 57 damaged readings were flagged. Most "intact"
 readings that were flagged anyway carry real but small damage (e.g. doubled vowel signs at quality 0.93 that the
 repair lifts to 0.995).
 
-REAL_RESULTS_PLACEHOLDER
+### Real PDFs: 29 documents from the UN Human Rights Office
+
+The same declaration as published by OHCHR: PDFs made over decades with about 20 different tools (Acrobat
+Distiller 3–10, Word, PDFlib, Ghostscript, ABBYY…), 11 of them scans without a text layer, several in pre-Unicode
+fonts. This is what real document collections look like.
+
+| Reader | Mean quality | Documents ≥ 0.90 |
+|---|---|---|
+| pypdf / pdfminer / docling-parse / PyMuPDF | 0.34–0.35 | 8/29 |
+| the same + GlyphGuard's repairs only | 0.37–0.38 | 9/29 |
+| **GlyphGuard** (repair + engine choice + OCR) | **0.752** | **14/29** |
+
+| Document | Best plain extractor | **GlyphGuard** | Trust | How |
+|---|---|---|---|---|
+| Vietnamese (legacy font) | 0.004 | **0.998** | high | OCR, Vietnamese model chosen by contest |
+| Hebrew (dingbat font) | 0.000 | **0.976** | high | OCR |
+| Georgian (legacy font) | 0.002 | **0.958** | high | OCR |
+| Hindi | 0.000 | **0.957** | high | OCR |
+| Marathi | 0.549 | **0.945** | low | OCR (reported low: OCR confidence) |
+| Khmer (legacy font) | 0.000 | **0.831** | low | OCR, Khmer model chosen by contest |
+| Bengali | 0.000 | **0.754** | high | text layer + OCR |
+| Punjabi | 0.015 | **0.749** | low | OCR |
+| Thai (scan) | 0.000 | **0.742** | medium | OCR |
+| Amharic | 0.000 | **0.705** | high | OCR |
+| English, French, German, Spanish, Russian, Greek, Japanese, Korean | 0.94–0.99 | unchanged | high | text layer, untouched |
+
+Where it does **not** recover the text (reported, never hidden):
+
+| Document | GlyphGuard | Trust | Why |
+|---|---|---|---|
+| Burmese (Win Innwa font, 2000s) | 0.000 | low | pre-Unicode font; no OCR model reads the page well |
+| Urdu (Nastaliq scan) | 0.083 | low | Tesseract cannot read Nastaliq at this quality |
+| Malayalam | 0.259 | low | poor scan; OCR low confidence |
+| Tamil | 0.327 | high | the OCR text is clean; the reference is a different Tamil translation |
+| Armenian | 0.640 | high | same text for every reader; the reference is a different translation |
+
+**Are the trust levels honest on real files?** Each raw engine reading (116) was judged without the reference: of
+84 damaged readings, **80 were flagged** (all 73 badly damaged ones); the 4 misses are the Armenian
+translation mismatch. 4 of 32 intact readings were flagged `medium` (Japanese with line breaks inside words).
+Full table: `bench/results/RESULTS_real.md`.
 
 ## Quick start
 
@@ -177,6 +216,7 @@ The server tells the agent what each trust level means: **high** use it; **mediu
 | `wrap_breaks` — line breaks inside words in scripts without spaces | all engines | join full-width lines only |
 | `split_words` — fragments that only form a word when joined | docling-parse | join (only if the result is a known word) |
 | `mixed_script_garble`, `vowel_clash`, `symbol_garble` — broken font mappings (Latin codes or dingbats for letters) | legacy fonts | none possible: engine switch or OCR |
+| `impossible_clusters` — Thai/Lao vowels or tone marks without their consonant | pdfminer, docling-parse; an OCR model reading another script | rejoin split marks; otherwise switch OCR model |
 | `cjk_lookalikes` — Kangxi radicals / vertical forms (⼈ for 人, ︿ for 〈) | pypdf, vertical text | map to the standard characters |
 | `ligatures`, `hidden_chars` — ﬁ ﬂ, soft hyphens, zero-width characters inside words | many tools | expand / remove |
 | `hyphen_breaks` — `infor-` + `mation` across lines | all engines | join, only into a known word |
@@ -206,6 +246,10 @@ stay at zero, except rare legitimate patterns that sit below the thresholds.
 - Speed: text-layer pages take well under a second. OCR with Tesseract's "best" models takes seconds to minutes per
   page; pages run in parallel, and choosing the OCR model by contest (only when script detection is unsure) adds a
   one-off cost per document. Tesseract's "fast" models trade accuracy for speed.
+- Urdu printed in Nastaliq and scanned: no Tesseract model reads it well (best measured OCR score 0.11), so those
+  pages stay `low` - flagged, not recovered.
+- The real-world Tamil reference is a different translation of the declaration than the UN PDF (the OCR text itself
+  is clean), so Tamil scores low against it for every reader.
 - Script detection by Tesseract is sometimes confidently wrong (Burmese, Georgian and Khmer pages were "detected"
   as Arabic or Latin); TrueGlyph therefore checks every detected script by what its model actually reads.
 
@@ -218,7 +262,7 @@ python bench/extract_all.py && python bench/extract_all.py real
 python bench/run.py            # synthetic -> bench/results/RESULTS_synthetic.md
 python bench/run.py real --ocr # real      -> bench/results/RESULTS_real.md
 python bench/calibrate.py      # signal behaviour on clean text in 388 languages
-pytest                         # 28 tests incl. an end-to-end MCP session
+pytest                         # 36 tests incl. an end-to-end MCP session
 ```
 
 ## How this project was chosen

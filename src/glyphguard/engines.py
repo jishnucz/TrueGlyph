@@ -148,6 +148,10 @@ class Tesseract(Engine):
     def page(self, path: str, index: int, langs: str, vertical: bool = False, dpi: int | None = None,
              clip: tuple | None = None) -> tuple[str, float]:
         """OCR one page (or a clip of it, as fractions x0,y0,x1,y1). Returns (text, mean word confidence 0-100)."""
+        return tsv_text(self.tsv(path, index, langs, vertical, dpi, clip))
+
+    def tsv(self, path, index, langs, vertical=False, dpi=None, clip=None) -> str:
+        """Tesseract's raw TSV output (word boxes and confidences) for one page or clip."""
         import pymupdf
         have = self.models()
         langs = "+".join(l for l in langs.split("+") if l in have) or "eng"
@@ -164,25 +168,41 @@ class Tesseract(Engine):
                    "-c", "tessedit_create_tsv=1"]
             if self.tessdata:
                 cmd += ["--tessdata-dir", str(self.tessdata)]
-            out = subprocess.run(cmd, capture_output=True, timeout=300).stdout.decode("utf-8", errors="replace")
-        return tsv_text(out)
+            return subprocess.run(cmd, capture_output=True, timeout=300).stdout.decode("utf-8", errors="replace")
+
+
+def _unspaced(ch: str) -> bool:
+    from .scripts import SCRIPTS, script_of
+    s = SCRIPTS.get(script_of(ch) or "")
+    return bool(s) and not s.spaced
 
 
 def tsv_text(tsv: str) -> tuple[str, float]:
-    """Rebuild text from Tesseract TSV (lines and paragraphs kept) and the length-weighted mean word confidence."""
+    """Rebuild text from Tesseract TSV (lines and paragraphs kept) and the length-weighted mean word confidence.
+    In scripts written without spaces (Thai, Khmer, Burmese, CJK) Tesseract's 'words' are clusters: they are joined
+    unless the gap between them is wide (measured on a Thai scan: <= 13 px inside words, >= 34 px between phrases,
+    line height 63 px)."""
     lines, cur, total, weight = [], None, 0.0, 0
+    line_h, right = 0, 0
     for row in tsv.splitlines()[1:]:
         f = row.split("\t")
-        if len(f) < 12 or f[0] != "5" or not f[11].strip():
+        if len(f) < 12:
+            continue
+        if f[0] == "4":
+            line_h = int(f[9])
+        if f[0] != "5" or not f[11].strip():
             continue
         key = (f[2], f[3], f[4])  # block, paragraph, line
+        left = int(f[6])
         if key != cur:
             if cur and key[:2] != cur[:2]:
                 lines.append("")
             lines.append(f[11])
             cur = key
         else:
-            lines[-1] += " " + f[11]
+            tight = left - right < 0.3 * line_h
+            lines[-1] += ("" if tight and _unspaced(lines[-1][-1]) and _unspaced(f[11][0]) else " ") + f[11]
+        right = left + int(f[8])
         conf = float(f[10])
         if conf >= 0:
             total += conf * len(f[11])

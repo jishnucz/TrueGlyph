@@ -1,0 +1,46 @@
+{
+ "pymupdf": {
+  "papers": 24,
+  "papers_with_hyphen_breaks": 24,
+  "hyphen_breaks": 2857,
+  "papers_with_glued": 0,
+  "glued": 0,
+  "papers_with_ligatures": 0,
+  "papers_with_hidden": 0,
+  "papers_with_lost_glyphs": 21,
+  "letter_spaced": 0
+ },
+ "pdfminer": {
+  "papers": 24,
+  "papers_with_hyphen_breaks": 24,
+  "hyphen_breaks": 2782,
+  "papers_with_glued": 0,
+  "glued": 0,
+  "papers_with_ligatures": 0,
+  "papers_with_hidden": 0,
+  "papers_with_lost_glyphs": 22,
+  "letter_spaced": 0
+ },
+ "docling-parse": {
+  "papers": 24,
+  "papers_with_hyphen_breaks": 24,
+  "hyphen_breaks": 2858,
+  "papers_with_glued": 0,
+  "glued": 0,
+  "papers_with_ligatures": 0,
+  "papers_with_hidden": 0,
+  "papers_with_lost_glyphs": 6,
+  "letter_spaced": 0
+ },
+ "pypdf": {
+  "papers": 24,
+  "papers_with_hyphen_breaks": 24,
+  "hyphen_breaks": 2855,
+  "papers_with_glued": 1,
+  "glued": 1,
+  "papers_with_ligatures": 1,
+  "papers_with_hidden": 0,
+  "papers_with_lost_glyphs": 4,
+  "letter_spaced": 0
+ }
+}

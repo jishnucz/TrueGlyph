@@ -184,3 +184,15 @@ def test_scanned_pages_are_read_with_ocr(tmp_path):
     assert [p.engine.startswith("tesseract") for p in result.pages] == [True, True, True]
     assert all("right to education" in p.text for p in result.pages)
     assert all(p.trust in ("high", "medium") for p in result.pages)
+
+
+def test_ocr_words_in_unspaced_scripts_are_joined_by_gap():
+    # Tesseract returns Thai clusters as separate 'words'; only a wide gap is a real space. Latin keeps its spaces.
+    from glyphguard.engines import tsv_text
+    head = "level\tpage\tblock\tpar\tline\tword\tleft\ttop\twidth\theight\tconf\ttext"
+    rows = [head, "4\t1\t1\t1\t1\t0\t0\t0\t500\t60\t-1\t",
+            "5\t1\t1\t1\t1\t1\t0\t0\t40\t30\t90\tสิทธิ", "5\t1\t1\t1\t1\t2\t45\t0\t40\t30\t90\tมนุษย",
+            "5\t1\t1\t1\t1\t3\t125\t0\t40\t30\t90\tและ", "5\t1\t1\t1\t1\t4\t170\t0\t40\t30\t90\tby",
+            "5\t1\t1\t1\t1\t5\t215\t0\t40\t30\t90\tthe"]
+    text, conf = tsv_text("\n".join(rows))
+    assert text == "สิทธิมนุษย และ by the" and conf == 90

@@ -1,0 +1,136 @@
+CLEAN reference texts: 388 languages
+  junk_per_k                 n=388 median=0.000 p95=0.000 p99=0.000 max=0.000 ()
+  presentation_share         n=388 median=0.000 p95=0.000 p99=0.000 max=0.000 ()
+  orphan_mark_share          n=388 median=0.000 p95=0.000 p99=0.000 max=0.069 (ame)
+  doubled_sign_per_k         n=388 median=0.000 p95=0.000 p99=0.000 max=0.000 ()
+  vowel_clash_per_k          n=388 median=0.000 p95=0.000 p99=0.000 max=54.014 (mya)
+  prebase_misorder_per_k     n= 13 median=0.000 p95=2.296 p99=2.296 max=2.296 (tam)
+  mixed_script_token_share   n= 68 median=0.000 p95=0.000 p99=0.199 max=0.199 (ykg)
+  cjk_short_line_share       n=  3 median=0.013 p95=0.015 p99=0.015 max=0.015 (cmn_hans)
+  cjk_spaced_per_k           n=  3 median=0.000 p95=0.000 p99=0.000 max=0.000 ()
+  wrap_breaks_per_k          n=  9 median=0.000 p95=0.000 p99=0.000 max=0.000 ()
+  lexicon_validity           n=358 median=0.280 min=0.007 p05=0.076
+  split_word_rate            n=358 median=0.000 p95=0.000 p99=0.002 max=0.007 (skr)
+
+ENGINE outputs on the synthetic set (true damage = word F1 against the reference):
+  doc            engine        wordF1  char  signals
+  amh            docling-parse  0.553 1.000 
+  amh            pdfminer       0.447 0.999 junk/k=2.8
+  amh            pymupdf        0.553 1.000 
+  amh            pypdf          0.447 0.999 junk/k=2.8
+  arb            docling-parse  0.961 0.932  lex=0.98
+  arb            pdfminer       0.006 0.067 presentation%=0.601 orphan_mark%=0.015 lex=0.12
+  arb            pymupdf        0.876 0.967 orphan_mark%=0.0149 split_word_rate=0.00322 lex=0.86
+  arb            pypdf          0.103 0.378 presentation%=0.601 lex=0.75
+  ben            docling-parse  0.793 0.998 orphan_mark%=0.0031 split_word_rate=0.0719 lex=0.88
+  ben            pdfminer       0.341 0.805 junk/k=73.2 orphan_mark%=0.0514 vowel_clash/k=31.1 prebase_misorder/k=58.7 lex=0.47
+  ben            pymupdf        0.885 0.993 doubled_sign/k=14.5 split_word_rate=0.0147 lex=0.81
+  ben            pypdf          0.350 0.805 junk/k=73.2 orphan_mark%=0.0475 vowel_clash/k=32.5 prebase_misorder/k=58.7 lex=0.46
+  cmn_hans       docling-parse  0.645 0.999 cjk_short_line%=0.0494 wrap_breaks/k=25.1
+  cmn_hans       pdfminer       0.645 1.000 cjk_short_line%=0.0494 wrap_breaks/k=24.6
+  cmn_hans       pymupdf        0.645 1.000 cjk_short_line%=0.0494 wrap_breaks/k=24.6
+  cmn_hans       pypdf          0.645 1.000 cjk_short_line%=0.0494 wrap_breaks/k=25.1
+  cmn_hant_vert  docling-parse  0.000 1.000 cjk_spaced/k=908 wrap_breaks/k=21.6
+  cmn_hant_vert  pdfminer       0.000 0.182 cjk_short_line%=1 wrap_breaks/k=417
+  cmn_hant_vert  pymupdf        0.000 1.000 cjk_short_line%=1 wrap_breaks/k=465
+  cmn_hant_vert  pypdf          0.000 0.821 cjk_short_line%=1 wrap_breaks/k=414
+  deu            docling-parse  1.000 1.000  lex=1.00
+  deu            pdfminer       1.000 1.000  lex=1.00
+  deu            pymupdf        1.000 1.000  lex=1.00
+  deu            pypdf          1.000 1.000  lex=1.00
+  ell            docling-parse  1.000 1.000  lex=0.91
+  ell            pdfminer       1.000 1.000  lex=0.91
+  ell            pymupdf        1.000 1.000  lex=0.91
+  ell            pypdf          1.000 1.000  lex=0.91
+  eng            docling-parse  0.997 0.999  lex=1.00
+  eng            pdfminer       1.000 1.000  lex=1.00
+  eng            pymupdf        1.000 1.000  lex=1.00
+  eng            pypdf          1.000 1.000  lex=1.00
+  guj            docling-parse  0.651 1.000 orphan_mark%=0.0236
+  guj            pdfminer       0.725 0.935 junk/k=24.8 orphan_mark%=0.0817 vowel_clash/k=3.44 prebase_misorder/k=17.9
+  guj            pymupdf        0.928 0.994 doubled_sign/k=12.1
+  guj            pypdf          0.803 0.935 junk/k=24.8 orphan_mark%=0.0352 vowel_clash/k=3.44 prebase_misorder/k=17.9
+  heb            docling-parse  1.000 1.000  lex=0.97
+  heb            pdfminer       0.019 0.145  lex=0.37
+  heb            pymupdf        1.000 0.993  lex=0.97
+  heb            pypdf          1.000 1.000  lex=0.97
+  hin            docling-parse  0.799 0.998 orphan_mark%=0.023 split_word_rate=0.0662 lex=0.85
+  hin            pdfminer       0.627 0.868 junk/k=45.7 orphan_mark%=0.115 vowel_clash/k=7.5 prebase_misorder/k=44.3 split_word_rate=0.00299 lex=0.67
+  hin            pymupdf        0.879 0.988 doubled_sign/k=18 split_word_rate=0.00593 lex=0.75
+  hin            pypdf          0.660 0.886 junk/k=45.7 orphan_mark%=0.0736 vowel_clash/k=8.87 prebase_misorder/k=44.3 lex=0.65
+  hye            docling-parse  1.000 1.000 
+  hye            pdfminer       0.965 0.993 
+  hye            pymupdf        1.000 1.000 
+  hye            pypdf          0.965 0.993 
+  jpn            docling-parse  0.442 1.000 cjk_short_line%=0.0156 wrap_breaks/k=5.3
+  jpn            pdfminer       0.288 0.931 cjk_short_line%=0.0156 wrap_breaks/k=5.73
+  jpn            pymupdf        0.442 1.000 cjk_short_line%=0.0156 wrap_breaks/k=5.3
+  jpn            pypdf          0.288 0.931 cjk_short_line%=0.0156 wrap_breaks/k=5.73
+  jpn_vert       docling-parse  0.000 1.000 cjk_short_line%=0.2 cjk_spaced/k=900 wrap_breaks/k=4.12
+  jpn_vert       pdfminer       0.000 0.192 cjk_short_line%=1 wrap_breaks/k=165
+  jpn_vert       pymupdf        0.000 1.000 cjk_short_line%=1 wrap_breaks/k=158
+  jpn_vert       pypdf          0.000 0.867 cjk_short_line%=0.997 wrap_breaks/k=170
+  kan            docling-parse  0.862 0.999 
+  kan            pdfminer       0.287 0.776 junk/k=189 orphan_mark%=0.00344
+  kan            pymupdf        0.933 0.998 orphan_mark%=0.0388
+  kan            pypdf          0.354 0.776 junk/k=189
+  kat            docling-parse  0.993 1.000 
+  kat            pdfminer       0.993 1.000 
+  kat            pymupdf        0.993 1.000 
+  kat            pypdf          0.993 1.000 
+  khm            docling-parse  0.076 1.000 orphan_mark%=0.0563 wrap_breaks/k=113
+  khm            pdfminer       0.059 0.748 junk/k=169 orphan_mark%=0.369 vowel_clash/k=4.67 wrap_breaks/k=7.34
+  khm            pymupdf        0.267 0.984 orphan_mark%=0.15 doubled_sign/k=18.5 wrap_breaks/k=43.2
+  khm            pypdf          0.098 0.752 junk/k=169 orphan_mark%=0.261 vowel_clash/k=4.67 wrap_breaks/k=6.68
+  kor            docling-parse  0.956 1.000 
+  kor            pdfminer       0.956 1.000 
+  kor            pymupdf        0.956 1.000 
+  kor            pypdf          0.956 1.000 
+  lao            docling-parse  0.062 1.000 orphan_mark%=0.162 wrap_breaks/k=189
+  lao            pdfminer       0.066 0.799 orphan_mark%=0.173 wrap_breaks/k=48.5
+  lao            pymupdf        0.760 1.000 vowel_clash/k=4.03 wrap_breaks/k=8.06
+  lao            pypdf          0.620 0.987 vowel_clash/k=3.99 wrap_breaks/k=7.98
+  mal            docling-parse  0.714 0.993 
+  mal            pdfminer       0.225 0.830 junk/k=65.9 orphan_mark%=0.0977 vowel_clash/k=13.9 prebase_misorder/k=32.6
+  mal            pymupdf        0.447 0.985 orphan_mark%=0.00585 doubled_sign/k=23
+  mal            pypdf          0.225 0.830 junk/k=65.9 orphan_mark%=0.0977 vowel_clash/k=13.9 prebase_misorder/k=32.6
+  mar            docling-parse  0.609 0.999 orphan_mark%=0.00267 split_word_rate=0.0203 lex=0.36
+  mar            pdfminer       0.534 0.863 junk/k=67.9 orphan_mark%=0.0408 vowel_clash/k=4.8 prebase_misorder/k=19.9 lex=0.32
+  mar            pymupdf        0.774 0.979 doubled_sign/k=29.2 lex=0.28
+  mar            pypdf          0.582 0.863 junk/k=67.9 orphan_mark%=0.0182 vowel_clash/k=4.8 prebase_misorder/k=19.9 lex=0.32
+  mya            docling-parse  0.017 1.000 orphan_mark%=0.352 vowel_clash/k=23.8 wrap_breaks/k=244
+  mya            pdfminer       0.067 0.795 junk/k=133 orphan_mark%=0.326 vowel_clash/k=4.13 wrap_breaks/k=42.3
+  mya            pymupdf        0.266 0.970 orphan_mark%=0.358 doubled_sign/k=6.33 vowel_clash/k=36.3 wrap_breaks/k=30.8
+  mya            pypdf          0.102 0.820 junk/k=133 orphan_mark%=0.17 vowel_clash/k=4.13 wrap_breaks/k=8.26
+  nep            docling-parse  0.835 1.000 split_word_rate=0.0448 lex=0.46
+  nep            pdfminer       0.600 0.894 junk/k=50.3 orphan_mark%=0.0478 vowel_clash/k=10.2 prebase_misorder/k=32.1 lex=0.34
+  nep            pymupdf        0.930 0.996 doubled_sign/k=8.5 split_word_rate=0.00382 lex=0.45
+  nep            pypdf          0.625 0.894 junk/k=50.3 orphan_mark%=0.0502 vowel_clash/k=10.2 prebase_misorder/k=32.1 lex=0.33
+  pan            docling-parse  0.654 1.000 orphan_mark%=0.0476
+  pan            pdfminer       0.654 0.928 junk/k=15.7 orphan_mark%=0.154 vowel_clash/k=2.9 prebase_misorder/k=37.7
+  pan            pymupdf        0.925 0.989 doubled_sign/k=11
+  pan            pypdf          0.756 0.932 junk/k=15.7 orphan_mark%=0.107 vowel_clash/k=2.9 prebase_misorder/k=37.7
+  pes            docling-parse  0.935 0.861 split_word_rate=0.00278 lex=0.89
+  pes            pdfminer       0.098 0.080 presentation%=0.555 orphan_mark%=0.0289 lex=0.18
+  pes            pymupdf        0.929 0.981 orphan_mark%=0.0286 split_word_rate=0.00556 lex=0.89
+  pes            pypdf          0.209 0.433 presentation%=0.555 lex=0.79
+  rus            docling-parse  0.995 1.000  lex=1.00
+  rus            pdfminer       0.995 1.000  lex=1.00
+  rus            pymupdf        0.995 1.000  lex=1.00
+  rus            pypdf          0.995 1.000  lex=1.00
+  tam            docling-parse  0.245 1.000 orphan_mark%=0.0068 prebase_misorder/k=1.98 split_word_rate=0.106 lex=0.45
+  tam            pdfminer       0.474 0.950 orphan_mark%=0.127 vowel_clash/k=14.3 prebase_misorder/k=38.3 split_word_rate=0.0204 lex=0.29
+  tam            pymupdf        0.985 1.000 orphan_mark%=0.0148 prebase_misorder/k=1.98 split_word_rate=0.00621 lex=0.43
+  tam            pypdf          0.579 0.950 orphan_mark%=0.133 vowel_clash/k=14.3 prebase_misorder/k=38.3 lex=0.25
+  tha            docling-parse  0.008 1.000 orphan_mark%=0.135 wrap_breaks/k=182
+  tha            pdfminer       0.074 0.795 junk/k=25.7 orphan_mark%=0.311 wrap_breaks/k=12.8
+  tha            pymupdf        0.717 1.000 wrap_breaks/k=10.4
+  tha            pypdf          0.299 0.967 junk/k=25.7 orphan_mark%=0.0169 wrap_breaks/k=10.6
+  urd            docling-parse  0.909 0.725 orphan_mark%=0.00242 split_word_rate=0.0102 lex=0.94
+  urd            pdfminer       0.008 0.096 presentation%=0.577 orphan_mark%=0.0231 lex=0.17
+  urd            pymupdf        0.906 0.975 orphan_mark%=0.0538 split_word_rate=0.0179 lex=0.94
+  urd            pypdf          0.106 0.409 presentation%=0.577 split_word_rate=0.0027 lex=0.94
+  vie            docling-parse  1.000 1.000  lex=1.00
+  vie            pdfminer       1.000 1.000  lex=1.00
+  vie            pymupdf        1.000 1.000  lex=1.00
+  vie            pypdf          1.000 1.000  lex=1.00
