@@ -1,4 +1,4 @@
-# GlyphGuard
+# TrueGlyph
 
 **Tells AI agents when the text they extracted from a PDF cannot be trusted — in every script, not just Latin — and fixes it.**
 
@@ -8,7 +8,7 @@ vertical Japanese or Chinese they often return **damaged text without any error*
 letters doubled, words split, glyph codes instead of letters, right-to-left lines reversed, or nothing at all from a
 scanned page. The agent then indexes, quotes and reasons over text that is wrong — and nobody notices.
 
-GlyphGuard reads a PDF page by page and, for each page:
+TrueGlyph reads a PDF page by page and, for each page:
 
 1. **measures** reference-free signals of damage — patterns that correctly encoded text in that script never contains;
 2. **repairs** what is repairable (only what was detected), and never hides what is lost;
@@ -20,7 +20,7 @@ GlyphGuard reads a PDF page by page and, for each page:
 
 It runs locally and free: no API keys, no cloud, no LLM needed.
 
-**See it in ten seconds** — `glyphguard demo` (no files needed):
+**See it in ten seconds** — `trueglyph demo` (no files needed):
 
 ```text
 Hindi
@@ -70,11 +70,11 @@ F1 for scripts written without (Thai, Lao, Khmer, Burmese, Chinese, Japanese).
 | pdfminer | 0.610 | 0.000 | 11/30 |
 | docling-parse | 0.814 | 0.000 | 16/30 |
 | PyMuPDF (best single engine) | 0.875 | 0.000 | 23/30 |
-| **GlyphGuard** (no OCR needed here) | **0.978** | **0.714** | **29/30** |
+| **TrueGlyph** (no OCR needed here) | **0.978** | **0.714** | **29/30** |
 
 Selected documents (quality; full table in `bench/results/RESULTS_synthetic.md`):
 
-| Document | pypdf | pdfminer | docling-parse | PyMuPDF | **GlyphGuard** |
+| Document | pypdf | pdfminer | docling-parse | PyMuPDF | **TrueGlyph** |
 |---|---|---|---|---|---|
 | Urdu | 0.106 | 0.008 | 0.909 | 0.906 | **0.969** |
 | Hebrew | 1.000 | 0.019 | 1.000 | 1.000 | **1.000** |
@@ -86,7 +86,7 @@ Selected documents (quality; full table in `bench/results/RESULTS_synthetic.md`)
 
 ### Do the trust levels mean something?
 
-Every raw engine reading (120) was judged by GlyphGuard **without the reference text**, then compared with its true
+Every raw engine reading (120) was judged by TrueGlyph **without the reference text**, then compared with its true
 quality:
 
 | Trust assigned | Readings | Mean true quality | Share actually damaged (< 0.90) |
@@ -108,10 +108,10 @@ fonts. This is what real document collections look like.
 | Reader | Mean quality | Documents ≥ 0.90 |
 |---|---|---|
 | pypdf / pdfminer / docling-parse / PyMuPDF | 0.34–0.35 | 8/29 |
-| the same + GlyphGuard's repairs only | 0.37–0.38 | 9/29 |
-| **GlyphGuard** (repair + engine choice + OCR) | **0.752** | **14/29** |
+| the same + TrueGlyph's repairs only | 0.37–0.38 | 9/29 |
+| **TrueGlyph** (repair + engine choice + OCR) | **0.752** | **14/29** |
 
-| Document | Best plain extractor | **GlyphGuard** | Trust | How |
+| Document | Best plain extractor | **TrueGlyph** | Trust | How |
 |---|---|---|---|---|
 | Vietnamese (legacy font) | 0.004 | **0.998** | high | OCR, Vietnamese model chosen by contest |
 | Hebrew (dingbat font) | 0.000 | **0.976** | high | OCR |
@@ -127,7 +127,7 @@ fonts. This is what real document collections look like.
 
 Where it does **not** recover the text (reported, never hidden):
 
-| Document | GlyphGuard | Trust | Why |
+| Document | TrueGlyph | Trust | Why |
 |---|---|---|---|
 | Burmese (Win Innwa font, 2000s) | 0.000 | low | pre-Unicode font; no OCR model reads the page well |
 | Urdu (Nastaliq scan) | 0.083 | low | Tesseract cannot read Nastaliq at this quality |
@@ -145,23 +145,23 @@ Full table: `bench/results/RESULTS_real.md`.
 ```bash
 pip install -e ".[all]"        # PyMuPDF + optional engines, word lists, MCP
 # optional, for scanned pages: install Tesseract, then put script models (*.traineddata) in ./.tessdata
-# or set GLYPHGUARD_TESSDATA. Models: https://github.com/tesseract-ocr/tessdata_best
+# or set TRUEGLYPH_TESSDATA. Models: https://github.com/tesseract-ocr/tessdata_best
 ```
 
 Command line:
 
 ```bash
-glyphguard read report.pdf              # per-page trust, issues, repairs
-glyphguard read report.pdf --text       # just the best text
-glyphguard read report.pdf --json       # everything, machine-readable
-glyphguard read report.pdf -v           # show every decision the agent makes
-echo "ﺍﻟﺴﻼﻡ ﻋﻠﻴﻜﻢ" | glyphguard check --repair   # check text from ANY extractor
+trueglyph read report.pdf              # per-page trust, issues, repairs
+trueglyph read report.pdf --text       # just the best text
+trueglyph read report.pdf --json       # everything, machine-readable
+trueglyph read report.pdf -v           # show every decision the agent makes
+echo "ﺍﻟﺴﻼﻡ ﻋﻠﻴﻜﻢ" | trueglyph check --repair   # check text from ANY extractor
 ```
 
 Python:
 
 ```python
-from glyphguard import read, assess, repair
+from trueglyph import read, assess, repair
 
 doc = read("report.pdf")
 for page in doc.pages:
@@ -177,26 +177,26 @@ assess(chunk_from_my_rag_pipeline).trust     # 'high' | 'medium' | 'low' | 'none
 
 | Where | How |
 |---|---|
-| **Any MCP agent** (Claude Code, Claude Desktop, Cursor, Copilot agent mode, OpenClaw...) | `glyphguard-mcp` — tools `read_pdf`, `check_text` |
+| **Any MCP agent** (Claude Code, Claude Desktop, Cursor, Copilot agent mode, OpenClaw...) | `trueglyph-mcp` — tools `read_pdf`, `check_text` |
 | **Claude Code plugin** | `/plugin marketplace add OWNER/trueglyph`, then `/plugin install trueglyph` (MCP server + skill) |
 | **VS Code** | the extension in `vscode/`: right-click a PDF → *Check PDF*; select text → *Check Selected Text*; registers the MCP server for Copilot agent mode |
-| **LangChain** | `GlyphGuardLoader("file.pdf", min_trust="medium").load()` — one document per page, trust in metadata |
-| **LlamaIndex** | `GlyphGuardReader(min_trust="medium").load_data("file.pdf")` |
+| **LangChain** | `TrueGlyphLoader("file.pdf", min_trust="medium").load()` — one document per page, trust in metadata |
+| **LlamaIndex** | `TrueGlyphReader(min_trust="medium").load_data("file.pdf")` |
 | **Agent skill** (Claude, OpenClaw/ClawHub, Codex) | `skills/read-pdf-faithfully/SKILL.md` — tells an agent when to use TrueGlyph and how to act on trust levels |
 | **Browser demo** | `space/` — a Hugging Face Space: drop a PDF, compare plain extraction with TrueGlyph |
 
 ### For AI agents (MCP)
 
-GlyphGuard is an MCP server with two tools: `read_pdf` and `check_text`.
+TrueGlyph is an MCP server with two tools: `read_pdf` and `check_text`.
 
 ```bash
-claude mcp add glyphguard -- glyphguard-mcp            # Claude Code
+claude mcp add trueglyph -- trueglyph-mcp            # Claude Code
 ```
 
 Claude Desktop / other clients (`mcpServers` config):
 
 ```json
-{ "glyphguard": { "command": "glyphguard-mcp" } }
+{ "trueglyph": { "command": "trueglyph-mcp" } }
 ```
 
 The server tells the agent what each trust level means: **high** use it; **medium** usable, verify exact quotes;
@@ -231,11 +231,11 @@ stay at zero, except rare legitimate patterns that sit below the thresholds.
 ## Limitations (measured, not guessed)
 
 - **Malayalam and Kannada splits after a virama** (docling-parse) are not detected: there is no word list for these
-  languages in `wordfreq`, and the pattern is also legitimate in places. Malayalam is GlyphGuard's worst synthetic
+  languages in `wordfreq`, and the pattern is also legitimate in places. Malayalam is TrueGlyph's worst synthetic
   document (0.714).
 - Languages without a word list (Marathi, Malayalam, Kannada, Thai, Khmer, Burmese, Sinhala…) are checked by script
   rules only; their trust level says `checks: structural`.
-- OCR quality is Tesseract's. GlyphGuard does not hide OCR errors; it reports their confidence and marks pages `low`.
+- OCR quality is Tesseract's. TrueGlyph does not hide OCR errors; it reports their confidence and marks pages `low`.
 - The reference texts are not perfect: the Unicode UDHR Tamil text itself contains a few vowel signs stored in visual
   order, so a correct reading can score slightly below a faithful copy of the error.
 - Real-world scores include headers, page numbers and translation differences, so compare readers with each other,
@@ -267,7 +267,7 @@ pytest                         # 36 tests incl. an end-to-end MCP session
 
 ## How this project was chosen
 
-GlyphGuard came out of a broad search for an unmet need in the AI-agent ecosystem: more than 60 candidate areas
+TrueGlyph came out of a broad search for an unmet need in the AI-agent ecosystem: more than 60 candidate areas
 across GitHub issues, Hacker News, agent marketplaces, government problem statements, new regulations and benchmark
 failures. Almost every gap that can be found by searching already had several new tools in late 2026; this one was
 found by **testing extractors ourselves and measuring where they fail**, then confirmed by independent sources (above).

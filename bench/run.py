@@ -1,4 +1,4 @@
-"""GlyphGuard benchmark: extraction quality per engine vs. GlyphGuard, and how well trust levels flag damage.
+"""TrueGlyph benchmark: extraction quality per engine vs. TrueGlyph, and how well trust levels flag damage.
 
     python bench/build.py          # once: build the synthetic set
     python bench/extract_all.py    # once: cache every engine's output
@@ -16,10 +16,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from metrics import score  # noqa: E402
 
-from glyphguard.assess import assess  # noqa: E402
-from glyphguard.engines import PyMuPDF, available_text_engines  # noqa: E402
-from glyphguard.guard import Reader  # noqa: E402
-from glyphguard.repair import repair  # noqa: E402
+from trueglyph.assess import assess  # noqa: E402
+from trueglyph.engines import PyMuPDF, available_text_engines  # noqa: E402
+from trueglyph.guard import Reader  # noqa: E402
+from trueglyph.repair import repair  # noqa: E402
 
 HERE = Path(__file__).parent
 DAMAGED = 0.90
@@ -67,13 +67,13 @@ def main(use_ocr=False, set_name="synthetic"):
             detect.append({"doc": doc, "engine": e.name, "quality": row[e.name], "trust": worst})
         t = time.time()
         result = reader.read(str(pdf))
-        row["glyphguard"] = score(ref, result.text)["main"]
-        row["glyphguard_trust"] = result.trust
-        row["glyphguard_engines"] = sorted({p.engine for p in result.pages})
+        row["trueglyph"] = score(ref, result.text)["main"]
+        row["trueglyph_trust"] = result.trust
+        row["trueglyph_engines"] = sorted({p.engine for p in result.pages})
         row["seconds"] = round(time.time() - t, 1)
         rows.append(row)
-        print(f"{doc:14} " + " ".join(f"{row[n]:.3f}" for n in names) + f" | glyphguard {row['glyphguard']:.3f} "
-              f"{result.trust:6} {','.join(row['glyphguard_engines'])}")
+        print(f"{doc:14} " + " ".join(f"{row[n]:.3f}" for n in names) + f" | trueglyph {row['trueglyph']:.3f} "
+              f"{result.trust:6} {','.join(row['trueglyph_engines'])}")
     out = HERE / "results"
     out.mkdir(exist_ok=True)
     (out / f"results_{set_name}.json").write_text(json.dumps({"rows": rows, "detection": detect}, indent=1,
@@ -93,15 +93,15 @@ def report(rows, detect, names, set_name):
 
     lines = [f"## {set_name}: {len(rows)} documents", "",
              "| Reader | Mean quality | Worst document | Documents ≥ 0.90 |", "|---|---|---|---|"]
-    for k in names + [n + "+repair" for n in names] + ["glyphguard"]:
+    for k in names + [n + "+repair" for n in names] + ["trueglyph"]:
         lines.append(f"| {k} | {mean(k):.3f} | {worst(k):.3f} | {ok(k)}/{len(rows)} |")
     best_single = max(names, key=mean)
     lines += ["", f"Best single engine: **{best_single}**. Per document:", "",
-              "| Document | " + " | ".join(names) + " | GlyphGuard | trust |",
+              "| Document | " + " | ".join(names) + " | TrueGlyph | trust |",
               "|---|" + "---|" * (len(names) + 2)]
     for r in rows:
         lines.append(f"| {r['doc']} | " + " | ".join(f"{r[n]:.3f}" for n in names) +
-                     f" | **{r['glyphguard']:.3f}** | {r['glyphguard_trust']} |")
+                     f" | **{r['trueglyph']:.3f}** | {r['trueglyph_trust']} |")
     # detection
     dmg = [d for d in detect if d["quality"] < DAMAGED]
     cln = [d for d in detect if d["quality"] >= DAMAGED]

@@ -11,7 +11,7 @@ from mcp.client.stdio import stdio_client  # noqa: E402
 
 
 async def _session(fn):
-    params = StdioServerParameters(command=sys.executable, args=["-m", "glyphguard.mcp_server"])
+    params = StdioServerParameters(command=sys.executable, args=["-m", "trueglyph.mcp_server"])
     async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
         await s.initialize()
         return await fn(s)

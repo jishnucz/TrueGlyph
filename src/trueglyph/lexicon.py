@@ -1,5 +1,5 @@
 """Optional word lists (wordfreq). Used to judge whether extracted tokens are real words and to accept repairs only
-when they turn non-words into words. Without wordfreq, GlyphGuard falls back to script rules alone."""
+when they turn non-words into words. Without wordfreq, TrueGlyph falls back to script rules alone."""
 import re
 from functools import lru_cache
 

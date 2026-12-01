@@ -9,8 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from extract_all import cached  # noqa: E402
 
-from glyphguard.engines import available_text_engines  # noqa: E402
-from glyphguard.signals import HIDDEN, JUNK, LIGATURE, hyphen_breaks, letter_spaced, split_glued  # noqa: E402
+from trueglyph.engines import available_text_engines  # noqa: E402
+from trueglyph.signals import HIDDEN, JUNK, LIGATURE, hyphen_breaks, letter_spaced, split_glued  # noqa: E402
 
 HERE = Path(__file__).parent
 

@@ -1,4 +1,4 @@
-"""GlyphGuard: tells AI agents when text extracted from a PDF cannot be trusted - in every script - and fixes it."""
+"""TrueGlyph: tells AI agents when text extracted from a PDF cannot be trusted - in every script - and fixes it."""
 __version__ = "0.1.0"
 
 from .assess import assess  # noqa: E402

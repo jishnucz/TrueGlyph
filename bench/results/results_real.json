@@ -10,9 +10,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.7049,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.7049,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "tesseract:amh"
    ],
    "seconds": 115.1
@@ -27,9 +27,9 @@
    "docling-parse+repair": 0.6405,
    "pypdf": 0.64,
    "pypdf+repair": 0.64,
-   "glyphguard": 0.64,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.64,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "pymupdf"
    ],
    "seconds": 3.0
@@ -44,9 +44,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.0,
-   "glyphguard_trust": "low",
-   "glyphguard_engines": [
+   "trueglyph": 0.0,
+   "trueglyph_trust": "low",
+   "trueglyph_engines": [
     "docling-parse",
     "tesseract:ara+urd+fas"
    ],
@@ -62,9 +62,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.7537,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.7537,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "pymupdf",
     "tesseract:ben+asm"
    ],
@@ -80,9 +80,9 @@
    "docling-parse+repair": 0.9783,
    "pypdf": 0.1553,
    "pypdf+repair": 0.9791,
-   "glyphguard": 0.9791,
-   "glyphguard_trust": "low",
-   "glyphguard_engines": [
+   "trueglyph": 0.9791,
+   "trueglyph_trust": "low",
+   "trueglyph_engines": [
     "pymupdf"
    ],
    "seconds": 81.7
@@ -97,9 +97,9 @@
    "docling-parse+repair": 0.9881,
    "pypdf": 0.9881,
    "pypdf+repair": 0.9881,
-   "glyphguard": 0.9881,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9881,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "pymupdf"
    ],
    "seconds": 1.7
@@ -114,9 +114,9 @@
    "docling-parse+repair": 0.9392,
    "pypdf": 0.9392,
    "pypdf+repair": 0.9392,
-   "glyphguard": 0.9392,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9392,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "pymupdf"
    ],
    "seconds": 2.3
@@ -131,9 +131,9 @@
    "docling-parse+repair": 0.0014,
    "pypdf": 0.0021,
    "pypdf+repair": 0.0014,
-   "glyphguard": 0.9577,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9577,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "tesseract:kat"
    ],
    "seconds": 147.3
@@ -148,9 +148,9 @@
    "docling-parse+repair": 0.9765,
    "pypdf": 0.9765,
    "pypdf+repair": 0.9765,
-   "glyphguard": 0.9765,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9765,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "pymupdf"
    ],
    "seconds": 3.7
@@ -165,9 +165,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.6646,
-   "glyphguard_trust": "medium",
-   "glyphguard_engines": [
+   "trueglyph": 0.6646,
+   "trueglyph_trust": "medium",
+   "trueglyph_engines": [
     "pymupdf",
     "tesseract:guj"
    ],
@@ -183,9 +183,9 @@
    "docling-parse+repair": 0.9912,
    "pypdf": 0.9912,
    "pypdf+repair": 0.9912,
-   "glyphguard": 0.9912,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9912,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "pymupdf"
    ],
    "seconds": 1.8
@@ -200,9 +200,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.9762,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9762,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "tesseract:heb"
    ],
    "seconds": 7.8
@@ -217,9 +217,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.9571,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9571,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "tesseract:hin+mar+nep"
    ],
    "seconds": 68.3
@@ -234,9 +234,9 @@
    "docling-parse+repair": 0.9945,
    "pypdf": 0.9848,
    "pypdf+repair": 0.9864,
-   "glyphguard": 0.9885,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9885,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "docling-parse",
     "pymupdf"
    ],
@@ -252,9 +252,9 @@
    "docling-parse+repair": 0.0002,
    "pypdf": 0.0002,
    "pypdf+repair": 0.0002,
-   "glyphguard": 0.8307,
-   "glyphguard_trust": "low",
-   "glyphguard_engines": [
+   "trueglyph": 0.8307,
+   "trueglyph_trust": "low",
+   "trueglyph_engines": [
     "pymupdf",
     "tesseract:khm"
    ],
@@ -270,9 +270,9 @@
    "docling-parse+repair": 0.1828,
    "pypdf": 0.1828,
    "pypdf+repair": 0.1828,
-   "glyphguard": 0.5555,
-   "glyphguard_trust": "low",
-   "glyphguard_engines": [
+   "trueglyph": 0.5555,
+   "trueglyph_trust": "low",
+   "trueglyph_engines": [
     "pymupdf",
     "tesseract:kan"
    ],
@@ -288,9 +288,9 @@
    "docling-parse+repair": 0.9858,
    "pypdf": 0.9858,
    "pypdf+repair": 0.9858,
-   "glyphguard": 0.9858,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9858,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "pymupdf"
    ],
    "seconds": 0.1
@@ -305,9 +305,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.2591,
-   "glyphguard_trust": "low",
-   "glyphguard_engines": [
+   "trueglyph": 0.2591,
+   "trueglyph_trust": "low",
+   "trueglyph_engines": [
     "pymupdf",
     "tesseract:mal"
    ],
@@ -323,9 +323,9 @@
    "docling-parse+repair": 0.3835,
    "pypdf": 0.5068,
    "pypdf+repair": 0.5187,
-   "glyphguard": 0.9448,
-   "glyphguard_trust": "low",
-   "glyphguard_engines": [
+   "trueglyph": 0.9448,
+   "trueglyph_trust": "low",
+   "trueglyph_engines": [
     "tesseract:hin+mar+nep"
    ],
    "seconds": 35.0
@@ -340,9 +340,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.5845,
-   "glyphguard_trust": "low",
-   "glyphguard_engines": [
+   "trueglyph": 0.5845,
+   "trueglyph_trust": "low",
+   "trueglyph_engines": [
     "tesseract:hin+mar+nep"
    ],
    "seconds": 50.5
@@ -357,9 +357,9 @@
    "docling-parse+repair": 0.6745,
    "pypdf": 0.7419,
    "pypdf+repair": 0.7452,
-   "glyphguard": 0.7325,
-   "glyphguard_trust": "medium",
-   "glyphguard_engines": [
+   "trueglyph": 0.7325,
+   "trueglyph_trust": "medium",
+   "trueglyph_engines": [
     "tesseract:lao"
    ],
    "seconds": 15.4
@@ -374,9 +374,9 @@
    "docling-parse+repair": 0.0152,
    "pypdf": 0.0152,
    "pypdf+repair": 0.0152,
-   "glyphguard": 0.7494,
-   "glyphguard_trust": "low",
-   "glyphguard_engines": [
+   "trueglyph": 0.7494,
+   "trueglyph_trust": "low",
+   "trueglyph_engines": [
     "tesseract:pan"
    ],
    "seconds": 81.9
@@ -391,9 +391,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.5249,
-   "glyphguard_trust": "medium",
-   "glyphguard_engines": [
+   "trueglyph": 0.5249,
+   "trueglyph_trust": "medium",
+   "trueglyph_engines": [
     "pymupdf",
     "tesseract:ara+urd+fas"
    ],
@@ -409,9 +409,9 @@
    "docling-parse+repair": 0.9901,
    "pypdf": 0.9901,
    "pypdf+repair": 0.9901,
-   "glyphguard": 0.9901,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9901,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "pymupdf"
    ],
    "seconds": 2.0
@@ -426,9 +426,9 @@
    "docling-parse+repair": 0.9913,
    "pypdf": 0.9913,
    "pypdf+repair": 0.9913,
-   "glyphguard": 0.9913,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9913,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "pymupdf"
    ],
    "seconds": 2.6
@@ -443,9 +443,9 @@
    "docling-parse+repair": 0.0225,
    "pypdf": 0.0184,
    "pypdf+repair": 0.0298,
-   "glyphguard": 0.327,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.327,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "tesseract:tam"
    ],
    "seconds": 7.9
@@ -460,9 +460,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.7423,
-   "glyphguard_trust": "medium",
-   "glyphguard_engines": [
+   "trueglyph": 0.7423,
+   "trueglyph_trust": "medium",
+   "trueglyph_engines": [
     "pymupdf",
     "tesseract:tha"
    ],
@@ -478,9 +478,9 @@
    "docling-parse+repair": 0.0,
    "pypdf": 0.0,
    "pypdf+repair": 0.0,
-   "glyphguard": 0.0834,
-   "glyphguard_trust": "low",
-   "glyphguard_engines": [
+   "trueglyph": 0.0834,
+   "trueglyph_trust": "low",
+   "trueglyph_engines": [
     "tesseract:ara+urd+fas"
    ],
    "seconds": 24.8
@@ -495,9 +495,9 @@
    "docling-parse+repair": 0.0024,
    "pypdf": 0.0033,
    "pypdf+repair": 0.0034,
-   "glyphguard": 0.9976,
-   "glyphguard_trust": "high",
-   "glyphguard_engines": [
+   "trueglyph": 0.9976,
+   "trueglyph_trust": "high",
+   "trueglyph_engines": [
     "tesseract:vie"
    ],
    "seconds": 2.7

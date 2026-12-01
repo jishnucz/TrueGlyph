@@ -1,4 +1,4 @@
-"""The GlyphGuard agent: read a PDF page by page, decide whether each page's text can be trusted, and fix it
+"""The TrueGlyph agent: read a PDF page by page, decide whether each page's text can be trusted, and fix it
 (repair, switch extractor, or OCR) until it can - or say plainly that it cannot."""
 import os
 import re
@@ -13,7 +13,7 @@ from .engines import PageInfo, PyMuPDF, Tesseract, available_text_engines
 from .repair import repair
 from .scripts import SCRIPTS
 
-# Tesseract OSD script names -> GlyphGuard script names
+# Tesseract OSD script names -> TrueGlyph script names
 OSD_SCRIPTS = {"Latin": "Latin", "Cyrillic": "Cyrillic", "Greek": "Greek", "Arabic": "Arabic", "Hebrew": "Hebrew",
                "Devanagari": "Devanagari", "Bengali": "Bengali", "Gurmukhi": "Gurmukhi", "Gujarati": "Gujarati",
                "Oriya": "Oriya", "Tamil": "Tamil", "Telugu": "Telugu", "Kannada": "Kannada",

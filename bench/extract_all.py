@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-from glyphguard.engines import available_text_engines
+from trueglyph.engines import available_text_engines
 
 HERE = Path(__file__).parent
 RAW = HERE / "results" / "raw"

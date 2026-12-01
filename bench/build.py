@@ -48,7 +48,7 @@ def udhr_texts() -> Path:
     if not root.exists():
         DATA.mkdir(parents=True, exist_ok=True)
         print("downloading UDHR texts ...")
-        raw = urllib.request.urlopen(urllib.request.Request(UDHR_ZIP, headers={"User-Agent": "glyphguard-bench"}),
+        raw = urllib.request.urlopen(urllib.request.Request(UDHR_ZIP, headers={"User-Agent": "trueglyph-bench"}),
                                      timeout=120).read()
         zipfile.ZipFile(io.BytesIO(raw)).extractall(DATA)
     return root

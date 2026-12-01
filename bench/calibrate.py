@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from metrics import score  # noqa: E402
 
-from glyphguard.signals import measure  # noqa: E402
+from trueglyph.signals import measure  # noqa: E402
 
 HERE = Path(__file__).parent
 KEYS = ["junk_per_k", "presentation_share", "orphan_mark_share", "doubled_sign_per_k", "vowel_clash_per_k",

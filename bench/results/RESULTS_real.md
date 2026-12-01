@@ -10,11 +10,11 @@
 | pdfminer+repair | 0.378 | 0.000 | 9/29 |
 | docling-parse+repair | 0.371 | 0.000 | 9/29 |
 | pypdf+repair | 0.378 | 0.000 | 9/29 |
-| glyphguard | 0.752 | 0.000 | 14/29 |
+| trueglyph | 0.752 | 0.000 | 14/29 |
 
 Best single engine: **pymupdf**. Per document:
 
-| Document | pymupdf | pdfminer | docling-parse | pypdf | GlyphGuard | trust |
+| Document | pymupdf | pdfminer | docling-parse | pypdf | TrueGlyph | trust |
 |---|---|---|---|---|---|---|
 | ohchr_amh | 0.000 | 0.000 | 0.000 | 0.000 | **0.705** | high |
 | ohchr_arm | 0.640 | 0.640 | 0.640 | 0.640 | **0.640** | high |

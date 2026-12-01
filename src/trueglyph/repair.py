@@ -1,4 +1,4 @@
-"""Deterministic repairs for the extraction failures GlyphGuard detects. Each repair fixes one specific, observed
+"""Deterministic repairs for the extraction failures TrueGlyph detects. Each repair fixes one specific, observed
 failure mode and is narrow on purpose: structural repairs only undo patterns that correct text cannot contain, and
 vocabulary-based repairs are applied only when they turn non-words into known words."""
 import re

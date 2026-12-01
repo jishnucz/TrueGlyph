@@ -1,4 +1,4 @@
-"""Command line: glyphguard read FILE.pdf | glyphguard check [FILE|-]"""
+"""Command line: trueglyph read FILE.pdf | trueglyph check [FILE|-]"""
 import argparse
 import json
 import sys
@@ -58,7 +58,7 @@ def cmd_demo(args):
     """Show the problem and the fix on a bundled 4-page PDF (Hindi, Urdu, Thai, vertical Japanese)."""
     from importlib.resources import files
     from .engines import PyMuPDF, PyPDF
-    pdf = str(files("glyphguard") / "data" / "demo.pdf")
+    pdf = str(files("trueglyph") / "data" / "demo.pdf")
     plain_name, plain_engine = ("pypdf", PyPDF()) if PyPDF().available() else ("pymupdf", PyMuPDF())
     plain = plain_engine.pages(pdf)
     result = Reader(ocr=not args.no_ocr).read(pdf)
@@ -72,11 +72,11 @@ def cmd_demo(args):
         print(f"  {'TrueGlyph':8} [{ICON[p.trust].strip():4}] {short(p.text)}")
         fixes = ", ".join(k.replace("_", " ") for k in p.repairs) or ("switched to " + p.engine)
         print(f"  {'':8}        fixed: {fixes}\n")
-    print("Try it on your own files:  glyphguard read your.pdf   |   echo TEXT | glyphguard check --repair")
+    print("Try it on your own files:  trueglyph read your.pdf   |   echo TEXT | trueglyph check --repair")
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="glyphguard", description="Can this PDF text be trusted? Checks and repairs "
+    ap = argparse.ArgumentParser(prog="trueglyph", description="Can this PDF text be trusted? Checks and repairs "
                                  "extracted text in every script, and falls back to OCR.")
     ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(dest="cmd", required=True)

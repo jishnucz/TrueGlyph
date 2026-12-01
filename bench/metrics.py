@@ -45,7 +45,7 @@ def pair_f1(ref: str, out: str) -> float:
 
 
 def unspaced(ref: str) -> bool:
-    from glyphguard.scripts import profile
+    from trueglyph.scripts import profile
     prof = profile(ref)
     return prof.cjk or not prof.info.spaced
 

@@ -18,16 +18,16 @@ def pdf(tmp_path):
 
 def test_langchain_loader(pdf):
     pytest.importorskip("langchain_core")
-    from glyphguard.integrations import GlyphGuardLoader
-    docs = GlyphGuardLoader(str(pdf), ocr=False, min_trust="medium").load()
+    from trueglyph.integrations import TrueGlyphLoader
+    docs = TrueGlyphLoader(str(pdf), ocr=False, min_trust="medium").load()
     assert len(docs) == 1 and docs[0].metadata["trust"] == "high" and docs[0].metadata["page"] == 1
-    kept = GlyphGuardLoader(str(pdf), ocr=False, min_trust="medium", keep_untrusted=True).load()
+    kept = TrueGlyphLoader(str(pdf), ocr=False, min_trust="medium", keep_untrusted=True).load()
     assert [d.metadata["trust"] for d in kept] == ["high", "none"]
     assert "no_text_layer" in kept[1].metadata["issues"]
 
 
 def test_llamaindex_reader(pdf):
     pytest.importorskip("llama_index.core")
-    from glyphguard.integrations import GlyphGuardReader
-    docs = GlyphGuardReader(ocr=False, min_trust="medium").load_data(str(pdf), extra_info={"tenant": "x"})
+    from trueglyph.integrations import TrueGlyphReader
+    docs = TrueGlyphReader(ocr=False, min_trust="medium").load_data(str(pdf), extra_info={"tenant": "x"})
     assert len(docs) == 1 and docs[0].metadata["trust"] == "high" and docs[0].metadata["tenant"] == "x"

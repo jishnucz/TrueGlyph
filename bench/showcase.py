@@ -1,4 +1,4 @@
-"""Real documents without a reference text: show what GlyphGuard decided per page, and a sample of the text,
+"""Real documents without a reference text: show what TrueGlyph decided per page, and a sample of the text,
 next to what a plain extractor (PyMuPDF) returns. For eyeballing, not scoring.
 
     python bench/showcase.py [name ...]
@@ -9,8 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from run import cache_ocr  # noqa: E402
 
-from glyphguard.engines import PyMuPDF  # noqa: E402
-from glyphguard.guard import Reader  # noqa: E402
+from trueglyph.engines import PyMuPDF  # noqa: E402
+from trueglyph.guard import Reader  # noqa: E402
 
 HERE = Path(__file__).parent
 DEFAULT = ["jp_diet_vertical", "ohchr_snh", "ohchr_tcw", "ohchr_tcv"]
@@ -33,7 +33,7 @@ def main(names):
             out += [f"- page {p.page}: **{p.trust}**, {p.script}, via `{p.engine}`; issues before the fix: "
                     + (", ".join(i["code"] for i in p.issues) or "none"),
                     f"  - plain PyMuPDF: `{sample(plain[p.page - 1]) or '(no text)'}`",
-                    f"  - GlyphGuard:    `{sample(p.text) or '(no text)'}`"]
+                    f"  - TrueGlyph:    `{sample(p.text) or '(no text)'}`"]
         out.append("")
     md = "\n".join(out)
     (HERE / "results" / "SHOWCASE.md").write_text(md, encoding="utf-8")

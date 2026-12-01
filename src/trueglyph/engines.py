@@ -1,4 +1,4 @@
-"""Text extraction engines, page by page. Every engine is optional: GlyphGuard uses whatever is installed."""
+"""Text extraction engines, page by page. Every engine is optional: TrueGlyph uses whatever is installed."""
 import os
 import shutil
 import subprocess
@@ -115,17 +115,17 @@ class DoclingParse(Engine):
 
 class Tesseract(Engine):
     """OCR: renders a page and runs Tesseract with the script's own model. Used when the text layer is missing or
-    untrustworthy. Models are looked up in GLYPHGUARD_TESSDATA, ./.tessdata, then Tesseract's own folder."""
+    untrustworthy. Models are looked up in TRUEGLYPH_TESSDATA, ./.tessdata, then Tesseract's own folder."""
     name = "tesseract"
     is_ocr = True
     DPI = 300
 
     def __init__(self):
-        self.exe = (os.environ.get("GLYPHGUARD_TESSERACT") or shutil.which("tesseract")
+        self.exe = (os.environ.get("TRUEGLYPH_TESSERACT") or shutil.which("tesseract")
                     or next((p for p in [r"C:\Program Files\Tesseract-OCR\tesseract.exe",
                                          "/usr/bin/tesseract", "/opt/homebrew/bin/tesseract"] if Path(p).exists()),
                             None))
-        tessdata = os.environ.get("GLYPHGUARD_TESSDATA") or (ROOT / ".tessdata")
+        tessdata = os.environ.get("TRUEGLYPH_TESSDATA") or (ROOT / ".tessdata")
         self.tessdata = Path(tessdata) if Path(tessdata).exists() else None
 
     def available(self):

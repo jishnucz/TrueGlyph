@@ -1,4 +1,4 @@
-"""How much do the repairs alone recover? Word F1 of each engine's output before and after glyphguard.repair."""
+"""How much do the repairs alone recover? Word F1 of each engine's output before and after trueglyph.repair."""
 import json
 import sys
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from metrics import score  # noqa: E402
 
-from glyphguard.repair import repair  # noqa: E402
+from trueglyph.repair import repair  # noqa: E402
 
 HERE = Path(__file__).parent
 

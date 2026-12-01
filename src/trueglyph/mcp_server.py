@@ -3,7 +3,7 @@
     read_pdf(path, lang?, pages?, ocr?)   best text per page + trust level, issues and repairs
     check_text(text, lang?, repair?)      assess text that came from any other extractor
 
-Run:  glyphguard-mcp            (stdio)   or   python -m glyphguard.mcp_server
+Run:  trueglyph-mcp            (stdio)   or   python -m trueglyph.mcp_server
 """
 import json
 
@@ -19,7 +19,7 @@ from .repair import repair
 GUIDE = ("Trust levels: high = use the text; medium = usable, but verify exact quotes; low = do not quote or index "
          "this page, the text is damaged; none = the page has no usable text (OCR unavailable or failed).")
 
-mcp = Server("glyphguard", instructions="Use read_pdf to read PDFs faithfully in any script, and check_text to "
+mcp = Server("trueglyph", instructions="Use read_pdf to read PDFs faithfully in any script, and check_text to "
              "verify text from other extractors. " + GUIDE)
 
 

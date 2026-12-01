@@ -31,7 +31,7 @@ def fetch(url: str, dest: Path):
     if dest.exists() and dest.stat().st_size > 1000:
         return True
     try:
-        data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 glyphguard"}),
+        data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 trueglyph"}),
                                       timeout=120).read()
     except Exception as e:
         print("  failed", url, e)

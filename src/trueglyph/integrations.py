@@ -2,12 +2,12 @@
 pipeline can index only what it can rely on.
 
 LangChain:
-    from glyphguard.integrations import GlyphGuardLoader
-    docs = GlyphGuardLoader("report.pdf", min_trust="medium").load()
+    from trueglyph.integrations import TrueGlyphLoader
+    docs = TrueGlyphLoader("report.pdf", min_trust="medium").load()
 
 LlamaIndex:
-    from glyphguard.integrations import GlyphGuardReader
-    docs = GlyphGuardReader(min_trust="medium").load_data("report.pdf")
+    from trueglyph.integrations import TrueGlyphReader
+    docs = TrueGlyphReader(min_trust="medium").load_data("report.pdf")
 """
 from collections.abc import Iterator
 
@@ -29,7 +29,7 @@ try:
     from langchain_core.document_loaders import BaseLoader
     from langchain_core.documents import Document
 
-    class GlyphGuardLoader(BaseLoader):
+    class TrueGlyphLoader(BaseLoader):
         """LangChain document loader. Pages below `min_trust` are skipped (or kept with `keep_untrusted=True`;
         their metadata still says why they are untrusted)."""
 
@@ -43,17 +43,17 @@ try:
                 if ok or self.keep_untrusted:
                     yield Document(page_content=text, metadata=meta)
 except ImportError:  # langchain not installed
-    class GlyphGuardLoader:  # type: ignore[no-redef]
+    class TrueGlyphLoader:  # type: ignore[no-redef]
         def __init__(self, *a, **k):
-            raise ImportError("pip install langchain-core to use GlyphGuardLoader")
+            raise ImportError("pip install langchain-core to use TrueGlyphLoader")
 
 
 try:
     from llama_index.core import Document as LIDocument
     from llama_index.core.readers.base import BaseReader
 
-    class GlyphGuardReader(BaseReader):
-        """LlamaIndex reader with the same behaviour as GlyphGuardLoader."""
+    class TrueGlyphReader(BaseReader):
+        """LlamaIndex reader with the same behaviour as TrueGlyphLoader."""
 
         def __init__(self, lang: str | None = None, ocr: bool = True, min_trust: str = "low",
                      keep_untrusted: bool = False):
@@ -65,6 +65,6 @@ try:
                     for text, meta, ok in _pages(file, self.lang, self.ocr, self.min_trust)
                     if ok or self.keep_untrusted]
 except ImportError:  # llama-index not installed
-    class GlyphGuardReader:  # type: ignore[no-redef]
+    class TrueGlyphReader:  # type: ignore[no-redef]
         def __init__(self, *a, **k):
-            raise ImportError("pip install llama-index-core to use GlyphGuardReader")
+            raise ImportError("pip install llama-index-core to use TrueGlyphReader")

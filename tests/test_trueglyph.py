@@ -6,9 +6,9 @@ import sys
 import pymupdf
 import pytest
 
-from glyphguard import assess, read, repair
-from glyphguard.engines import PageInfo
-from glyphguard.signals import measure
+from trueglyph import assess, read, repair
+from trueglyph.engines import PageInfo
+from trueglyph.signals import measure
 
 CLEAN = {  # correct text in many scripts: no signal may fire, no repair may change it
     "en": "All human beings are born free and equal in dignity and rights.",
@@ -116,7 +116,7 @@ def test_reader_reports_per_page_trust(two_page_pdf):
 
 
 def test_cli_json(two_page_pdf):
-    out = subprocess.run([sys.executable, "-m", "glyphguard.cli", "read", str(two_page_pdf), "--json", "--no-ocr"],
+    out = subprocess.run([sys.executable, "-m", "trueglyph.cli", "read", str(two_page_pdf), "--json", "--no-ocr"],
                          capture_output=True, timeout=120)
     data = json.loads(out.stdout.decode("utf-8"))
     assert data["trust"] == "none" and [p["trust"] for p in data["pages"]] == ["high", "none"]
@@ -166,7 +166,7 @@ def test_real_hyphenated_words_survive():
 
 def test_scanned_pages_are_read_with_ocr(tmp_path):
     """Image-only pages (a 'scan'): OCR settles the model on the first page, the rest run in parallel."""
-    from glyphguard.engines import Tesseract
+    from trueglyph.engines import Tesseract
     if not Tesseract().available():
         pytest.skip("Tesseract not installed")
     text_pdf = pymupdf.open()
@@ -188,7 +188,7 @@ def test_scanned_pages_are_read_with_ocr(tmp_path):
 
 def test_ocr_words_in_unspaced_scripts_are_joined_by_gap():
     # Tesseract returns Thai clusters as separate 'words'; only a wide gap is a real space. Latin keeps its spaces.
-    from glyphguard.engines import tsv_text
+    from trueglyph.engines import tsv_text
     head = "level\tpage\tblock\tpar\tline\tword\tleft\ttop\twidth\theight\tconf\ttext"
     rows = [head, "4\t1\t1\t1\t1\t0\t0\t0\t500\t60\t-1\t",
             "5\t1\t1\t1\t1\t1\t0\t0\t40\t30\t90\tสิทธิ", "5\t1\t1\t1\t1\t2\t45\t0\t40\t30\t90\tมนุษย",
