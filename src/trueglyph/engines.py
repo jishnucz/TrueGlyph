@@ -136,7 +136,8 @@ class DoclingParse(Engine):
 
 class Tesseract(Engine):
     """OCR: renders a page and runs Tesseract with the script's own model. Used when the text layer is missing or
-    untrustworthy. Models are looked up in TRUEGLYPH_TESSDATA, ./.tessdata, then Tesseract's own folder."""
+    untrustworthy. Models are looked up in TRUEGLYPH_TESSDATA, ./.tessdata, the source checkout's .tessdata, then
+    Tesseract's own folder."""
     name = "tesseract"
     is_ocr = True
     DPI = 300
@@ -146,8 +147,10 @@ class Tesseract(Engine):
                     or next((p for p in [r"C:\Program Files\Tesseract-OCR\tesseract.exe",
                                          "/usr/bin/tesseract", "/opt/homebrew/bin/tesseract"] if Path(p).exists()),
                             None))
-        tessdata = os.environ.get("TRUEGLYPH_TESSDATA") or (ROOT / ".tessdata")
-        self.tessdata = Path(tessdata) if Path(tessdata).exists() else None
+        # ./.tessdata in the working directory, or the source checkout's (ROOT is site-packages' parent when installed)
+        tessdata = os.environ.get("TRUEGLYPH_TESSDATA") or next(
+            (p for p in (Path.cwd() / ".tessdata", ROOT / ".tessdata") if p.exists()), None)
+        self.tessdata = Path(tessdata) if tessdata and Path(tessdata).exists() else None
 
     def available(self):
         return bool(self.exe)

@@ -66,7 +66,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "doc": "cmn_hant_vert",
@@ -134,7 +134,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.0
   },
   {
    "doc": "guj",
@@ -387,7 +387,7 @@
    "pypdf": 0.6248,
    "pypdf+repair": 0.7459,
    "trueglyph": 0.9733,
-   "trueglyph_trust": "low",
+   "trueglyph_trust": "medium",
    "trueglyph_engines": [
     "pymupdf"
    ],
@@ -425,7 +425,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "rus",
@@ -442,7 +442,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "doc": "tam",
@@ -459,7 +459,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "tha",
@@ -493,7 +493,7 @@
    "trueglyph_engines": [
     "pypdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "vie",
@@ -510,7 +510,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   }
  ],
  "detection": [

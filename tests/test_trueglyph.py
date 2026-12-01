@@ -267,3 +267,21 @@ def test_bad_inputs_get_clear_errors(tmp_path):
     with pytest.raises(SystemExit):  # argparse rejects reversed ranges instead of reading every page
         main(["read", str(one), "--no-ocr", "--pages", "2-1"])
     assert assess("   \n ").trust == "none"
+
+
+def test_repaired_text_is_judged_on_what_it_now_is():
+    # stale issues do not outlive a successful repair; lost glyphs always do (their markers are deleted by repair)
+    from trueglyph.assess import Issue
+    clean = "Everyone has the right to education and to freedom of thought and conscience. " * 4
+    stale = [Issue("few_known_words", "severe", 0.3, "", False), Issue("lost_glyphs", "severe", 5, "", False),
+             Issue("vowel_clash", "severe", 3, "", False)]
+    codes = {i.code for i in assess(clean, lasting=stale).issues}
+    assert codes == {"lost_glyphs", "vowel_clash"}
+
+
+def test_ocr_models_are_found_in_the_working_directory(tmp_path, monkeypatch):
+    from trueglyph.engines import Tesseract
+    (tmp_path / ".tessdata").mkdir()
+    monkeypatch.delenv("TRUEGLYPH_TESSDATA", raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert Tesseract().tessdata == tmp_path / ".tessdata"

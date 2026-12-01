@@ -113,15 +113,23 @@ def issues_from(s: Signals) -> list[Issue]:
     return out
 
 
+# Issues that mean the glyphs themselves were misread outlive any repair: no repair brings the real letters back, and
+# repairs can hide the evidence (lost-glyph markers are deleted; reordering vowel signs made a Tamil layer's vowel
+# clashes vanish and the garbage passed as 'high'). Measurements a repair can truly fix are judged again (a Hindi page
+# whose doubled vowel signs were all repaired kept a stale 'few known words' and was rated medium).
+CARRIED = {"lost_glyphs", "vowel_clash", "mixed_script_garble", "symbol_garble"}
+
+
 def assess(text: str, page: PageInfo | None = None, lang: str | None = None, *, lasting: list | None = None,
            ocr_confidence: float | None = None) -> Assessment:
-    """Assess one page of extracted text. `lasting` carries unrepairable issues found before repair;
+    """Assess one page of extracted text. `lasting`: the issues found before repair; those whose evidence the repair
+    deletes (lost-glyph markers) are carried over, everything else is judged again on the repaired text;
     `ocr_confidence` is Tesseract's mean word confidence when the text came from OCR."""
     s = measure(text, page, lang)
     m = s.metrics
     if ocr_confidence is not None:
         m["ocr_confidence"] = round(ocr_confidence, 1)
-    issues = issues_from(s) + [i for i in (lasting or []) if not i.repairable]
+    issues = issues_from(s) + [i for i in (lasting or []) if i.code in CARRIED]
     # dedupe by code, keep the worst
     seen = {}
     for i in issues:

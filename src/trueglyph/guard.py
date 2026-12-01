@@ -40,13 +40,15 @@ class Attempt:
     trust: str
     score: float
     repairs: dict
+    stale_issues: list = field(default_factory=list)  # unrepairable-looking issues that vanished after repair
 
     @property
     def rank(self):
         # At equal USABLE trust prefer the PDF's own text (exact characters) over OCR (recognised characters).
         # Between unusable readings (low/none) only the score counts: a garbled text layer must not beat OCR.
         usable = self.trust in ("high", "medium")
-        return (LEVELS.index(self.trust), usable and not self.engine.startswith("tesseract"), self.score)
+        return (LEVELS.index(self.trust), usable and not self.engine.startswith("tesseract"), not self.stale_issues,
+                self.score)
 
 
 @dataclass
@@ -136,6 +138,11 @@ class Reader:
         if LEVELS.index(after.trust) < LEVELS.index(raw.trust) or (after.trust == raw.trust and
                                                                     after.score < raw.score):
             return text, raw, {}  # never return a "repair" that scores worse than the original
+        # Issues no repair really fixes (few known words, vowel clashes, garble) that vanished after repair: the trust
+        # follows the repaired text, but between equally trusted readings the one that never had them is safer
+        # (measured: Tamil, pdfminer's repaired text looked as good as PyMuPDF's but scored 0.75 vs 0.97).
+        after.metrics["stale_issues"] = sorted({i.code for i in raw.issues if not i.repairable}
+                                               - {i.code for i in after.issues})
         return fixed.text, after, fixed.applied
 
     def read(self, path: str, pages: list[int] | None = None) -> DocumentResult:
@@ -187,7 +194,7 @@ class Reader:
         ocr = self._ocr(path, i, infos[i], best[2] if best else None)
         if ocr:
             text, a, applied, label = ocr
-            att = Attempt(label, a.trust, a.score, applied)
+            att = Attempt(label, a.trust, a.score, applied, a.metrics.get("stale_issues", []))
             tried.append(att)
             self.log(f"page {i + 1}: {label} -> {a.trust} ({a.score:.3f})")
             usable = att.trust in ("high", "medium")
@@ -214,7 +221,7 @@ class Reader:
                 a.issues.append(Issue("engine_returned_nothing", "severe", a.letters,
                                       f"This extractor returned almost no text where another found {found} "
                                       "letters.", False))
-            att = Attempt(engine.name, a.trust, a.score, applied)
+            att = Attempt(engine.name, a.trust, a.score, applied, a.metrics.get("stale_issues", []))
             tried.append(att)
             self.log(f"page {i + 1}: {engine.name} -> {a.trust} ({a.score:.3f})"
                      f"{' after ' + ', '.join(applied) if applied else ''}")
