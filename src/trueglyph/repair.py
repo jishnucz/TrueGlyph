@@ -212,7 +212,7 @@ SPLIT_PUNCT = ".,;:!?()\"'«»“”।॥"  # + Indic danda / double danda (sen
 
 def merge_split_words(r: Repaired, lang: str | None):
     """Join two adjacent fragments when at least one is not a word and the joined form is a known word."""
-    if not lexicon.supported(lang):
+    if not lexicon.supported(lang) or lang in lexicon.SEGMENTED:  # there spaces separate phrases
         return
     out_lines, n = [], 0
     for line in r.text.split("\n"):

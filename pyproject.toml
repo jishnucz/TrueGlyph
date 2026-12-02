@@ -22,6 +22,11 @@ classifiers = [
     "Natural Language :: Chinese (Simplified)", "Natural Language :: Japanese", "Natural Language :: Thai",
 ]
 
+[project.urls]
+Homepage = "https://github.com/jishnucz/TrueGlyph"
+Repository = "https://github.com/jishnucz/TrueGlyph"
+Issues = "https://github.com/jishnucz/TrueGlyph/issues"
+
 [project.optional-dependencies]
 engines = ["pypdf>=5", "pdfminer.six>=20240706", "docling-parse>=4"]
 lexicon = ["wordfreq>=3.1"]

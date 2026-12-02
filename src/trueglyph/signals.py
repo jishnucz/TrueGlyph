@@ -55,7 +55,9 @@ CLEAN_COVERAGE = {"en": 1.0, "de": 1.0, "fr": 1.0, "es": 1.0, "it": 1.0, "nl": .
                   # bundled Tesseract dictionaries (lexicon.py), measured on clean UDHR text
                   "mr": .88, "ne": .86, "ml": .56, "kn": .59, "gu": .88, "pa": .93, "am": .95, "ka": .94, "hy": .92,
                   # no clean text at hand: set low like Kannada/Malayalam, so they flag garble but never clean text
-                  "te": .6, "si": .6, "or": .6, "as": .6}
+                  "te": .6, "si": .6, "or": .6, "as": .6,
+                  # scripts without spaces: share of letters covered by dictionary words of 3+ characters
+                  "th": .89, "lo": .97, "km": .98, "my": .97}
 
 
 INDIC = {"Devanagari", "Bengali", "Gurmukhi", "Gujarati", "Oriya", "Tamil", "Telugu", "Kannada", "Malayalam",
@@ -210,6 +212,8 @@ def measure(text: str, page: PageInfo | None = None, lang: str | None = None) ->
             if s.rtl:  # visual-order extraction reverses each line; reversed text then has far fewer real words
                 rev = "\n".join(l[::-1] for l in text.splitlines())
                 m["lexicon_validity_reversed"] = lexicon.validity(rev, lang) or 0.0
+            if lang in lexicon.SEGMENTED:  # spaces separate phrases, not words: the checks below do not apply
+                return Signals(prof, lang, m)
             m["split_word_rate"] = _split_rate(text, lang)
             n_tok = max(len(toks), 1)
             m["hyphen_break_rate"] = len(hyphen_breaks(text, lang)) / n_tok

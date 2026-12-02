@@ -312,3 +312,12 @@ def test_model_contest_tries_the_guess_first_and_stops_at_a_clear_winner(monkeyp
 def test_split_word_repair_never_joins_across_a_sentence_end():
     text = "ਇਹ ਗੱਲ ਸਹੀ ਹੈ। ਇਸ ਲਈ ਸਭ ਨੂੰ ਪਤਾ ਹੈ। " * 3
     assert "।ਇਸ" not in repair(text, "pa").text
+
+
+def test_scripts_without_spaces_are_checked_by_segmenting_with_the_dictionary():
+    import random
+    from trueglyph import lexicon
+    thai = "โดยที่การยอมรับนับถือเกียรติศักดิ์ประจำตัว และสิทธิเท่าเทียมกันและโอนมิได้ของบรรดาสมาชิกทั้ง" * 3
+    letters = list(thai)
+    random.Random(1).shuffle(letters)
+    assert lexicon.validity(thai, "th") > 0.8 > 0.4 > lexicon.validity("".join(letters), "th")

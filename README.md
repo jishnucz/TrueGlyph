@@ -1,5 +1,9 @@
 # TrueGlyph
 
+<!-- mcp-name: io.github.jishnucz/trueglyph -->
+
+[![CI](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml/badge.svg)](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+
 **Know when the text you pulled out of a PDF is wrong — in any script — and get the right text instead.**
 
 AI agents and RAG pipelines read PDFs with extractors such as pypdf, PyMuPDF, pdfminer or docling. For English that
@@ -141,7 +145,7 @@ Pages below `min_trust` are skipped (or kept with `keep_untrusted=True`). Each d
 
 | Where | How |
 |---|---|
-| Claude Code plugin | `/plugin marketplace add OWNER/trueglyph`, then `/plugin install trueglyph` (MCP server + skill) |
+| Claude Code plugin | `/plugin marketplace add jishnucz/TrueGlyph`, then `/plugin install trueglyph` (MCP server + skill) |
 | VS Code | extension in `vscode/`: right-click a PDF → *Check PDF*; select text → *Check Selected Text*; registers the MCP server for Copilot agent mode |
 | Agent skill (Claude, OpenClaw/ClawHub, Codex) | `skills/read-pdf-faithfully/SKILL.md`: when to use TrueGlyph and how to act on trust levels |
 | Browser | `space/`: a Hugging Face Space; drop a PDF and compare plain extraction with TrueGlyph |
@@ -262,14 +266,16 @@ second.
 ## Limitations
 
 - **OCR quality is Tesseract's.** TrueGlyph reports OCR confidence and marks unsure pages `low`; it does not hide
-  OCR errors. Two scans are beyond it, and were tested with every available Tesseract model, other page
-  segmentations and image upscaling: Urdu printed in Nastaliq, and Malayalam scanned at about 60 dpi in the old
-  script. Both stay `low`: flagged, not recovered.
+  OCR errors. Two scans are beyond it. Both were also tried with every available Tesseract model, other page
+  segmentations, image upscaling and a second OCR engine (EasyOCR: worse on the Urdu, no Malayalam model): Urdu
+  printed in Nastaliq, and Malayalam scanned at about 60 dpi in the old script. Both stay `low`: flagged, not
+  recovered.
 - **Word lists.** Words are checked with frequency lists (wordfreq) for about 40 languages and with dictionaries
-  taken from Tesseract's models for 13 more (Marathi, Nepali, Malayalam, Kannada, Telugu, Sinhala, Gujarati,
-  Punjabi, Odia, Assamese, Amharic, Georgian, Armenian). Those dictionaries have no frequencies and include word
-  fragments, so they flag garbled text and split words but do not rank readings. Thai, Lao, Khmer, Burmese,
-  Chinese and Japanese are written without spaces and are checked by script rules only (`checks: structural`).
+  taken from Tesseract's models for 17 more: Marathi, Nepali, Malayalam, Kannada, Telugu, Sinhala, Gujarati,
+  Punjabi, Odia, Assamese, Amharic, Georgian and Armenian, plus Thai, Lao, Khmer and Burmese, whose text is first
+  split into dictionary words because they are written without spaces. Those dictionaries have no frequencies and
+  include word fragments, so they flag garbled text and split words but do not rank readings. Chinese, Japanese and
+  Korean are checked by script rules only (`checks: structural`).
 - **Trust levels are calibrated heuristics, not probabilities.** Measured honesty is shown above.
 - **Speed:** text-layer pages take milliseconds to a fraction of a second. OCR with Tesseract's best models takes
   seconds per page (pages run in parallel). When the script of a scan is unclear, a model contest adds a one-off
@@ -293,9 +299,9 @@ number that does not exist (`trueglyph: error: report.pdf has 3 page(s); there i
 ## Development
 
 ```bash
-git clone https://github.com/OWNER/trueglyph && cd trueglyph
+git clone https://github.com/jishnucz/TrueGlyph && cd trueglyph
 pip install -e ".[dev]"            # editable install with pytest
-pytest                             # 46 tests, including an end-to-end MCP session and OCR when Tesseract is present
+pytest                             # 47 tests, including an end-to-end MCP session and OCR when Tesseract is present
 ```
 
 Reproduce the benchmark:
@@ -323,5 +329,6 @@ one was found by testing extractors and measuring where they fail, then confirme
 
 ## License
 
-MIT. Benchmark PDFs are derived from the Universal Declaration of Human Rights (public domain / UN) and OHCHR
-publications.
+MIT. The bundled word lists in `src/trueglyph/wordlists/` come from the Tesseract OCR models (Apache-2.0; see the
+NOTICE file there). Benchmark PDFs are derived from the Universal Declaration of Human Rights (public domain / UN)
+and OHCHR publications.

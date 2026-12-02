@@ -11,4 +11,4 @@ short_description: Can this PDF's text be trusted? Every script, with OCR fallba
 ---
 
 Upload a PDF and compare, page by page, what a plain extractor returns with what TrueGlyph returns, plus a trust
-level for each page. Source: https://github.com/OWNER/trueglyph
+level for each page. Source: https://github.com/jishnucz/TrueGlyph

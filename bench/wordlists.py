@@ -3,7 +3,7 @@ tessdata_best models (Apache-2.0). Needs Tesseract's combine_tessdata and dawg2w
 
     python bench/wordlists.py [path/to/tessdata]     # -> src/trueglyph/wordlists/<lang>.txt.xz
 
-Scripts written without spaces (Thai, Lao, Khmer, Burmese) are left out: checking their words needs segmentation.
+Thai, Lao, Khmer and Burmese are written without spaces; their lists are used by segmenting the text (lexicon.py).
 """
 import lzma
 import shutil
@@ -18,7 +18,8 @@ from trueglyph.lexicon import canon  # stored in the form lookups use
 HERE = Path(__file__).parent
 OUT = HERE.parent / "src" / "trueglyph" / "wordlists"
 MODELS = {"mr": "mar", "ne": "nep", "ml": "mal", "kn": "kan", "te": "tel", "si": "sin", "gu": "guj", "pa": "pan",
-          "or": "ori", "am": "amh", "ka": "kat", "hy": "hye", "as": "asm"}
+          "or": "ori", "am": "amh", "ka": "kat", "hy": "hye", "as": "asm",
+          "th": "tha", "lo": "lao", "km": "khm", "my": "mya"}  # written without spaces: used by segmentation
 
 
 def tool(name):

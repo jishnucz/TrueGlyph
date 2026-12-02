@@ -87,10 +87,34 @@ def known(word: str, lang: str) -> bool:
     return zipf(word.lower(), lang) >= 1.0 or compound_known(word, lang)
 
 
+# Written without spaces between words: coverage comes from segmenting each run of letters with the dictionary.
+SEGMENTED = {"th", "lo", "km", "my"}
+SEGMENT_MIN = 3  # shorter dictionary entries (syllables, fragments) cover garbage too: measured, Lao garbage 0.95
+
+
+def _segmented_validity(text: str, lang: str) -> float | None:
+    """Share of letters covered by dictionary words of 3+ characters, choosing the segmentation that covers most.
+    Measured on real OCR: right model >= 0.59 (Thai), 0.79 (Khmer), 0.98 (Lao); the wrong models <= 0.27, 0.38,
+    0.71; clean UDHR text 0.89-0.98."""
+    words, covered, total = _bundled(lang), 0, 0
+    for run in tokens(text):
+        n = len(run)
+        best = [0] * (n + 1)
+        for i in range(1, n + 1):
+            best[i] = best[i - 1]
+            for j in range(max(0, i - 20), i - SEGMENT_MIN + 1):
+                if run[j:i] in words:
+                    best[i] = max(best[i], best[j] + i - j)
+        covered, total = covered + best[n], total + n
+    return covered / total if total else None
+
+
 def validity(text: str, lang: str) -> float | None:
     """Share of letters that sit in known words (tokens of 2+ characters). None when the language is unsupported."""
     if not supported(lang):
         return None
+    if lang in SEGMENTED:
+        return _segmented_validity(text, lang)
     # Identifiers (caller_id, s41586) are no language's words: code listings scored 0.6. (Mixed case is kept:
     # legacy-font garble looks like 'esckþIRbkasenH'.)
     toks = [t for t in tokens(text) if len(t) >= 2 and "_" not in t and not any(c.isdigit() for c in t)]

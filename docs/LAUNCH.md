@@ -9,12 +9,12 @@ so each one waits for you. Order matters: the repo and PyPI package first, every
 |---|---|---|---|
 | 1 | **GitHub** | Create an empty public repo `trueglyph`, then push this folder (commands below) | README, LICENSE, CI workflow |
 | 2 | **PyPI** | Create an account + API token; `python -m build && twine upload dist/*` | `pyproject.toml` (name `trueglyph`, verified free) |
-| 3 | **MCP Registry** | `mcp-publisher login github && mcp-publisher publish` (replace `OWNER` in `server.json`) | `server.json` |
+| 3 | **MCP Registry** | `mcp-publisher login github && mcp-publisher publish` (`server.json` is ready) | `server.json` |
 | 4 | **VS Code Marketplace** | Create a publisher at marketplace.visualstudio.com/manage; `npx vsce publish` in `vscode/` (set `publisher` and the repo URL in `vscode/package.json`) | `vscode/` (packaged `.vsix` builds in CI) |
-| 5 | **Claude Code** | Nothing extra: users run `/plugin marketplace add OWNER/trueglyph` then `/plugin install trueglyph` | `.claude-plugin/` (validated with `claude plugin validate`) |
+| 5 | **Claude Code** | Nothing extra: users run `/plugin marketplace add jishnucz/TrueGlyph` then `/plugin install trueglyph` | `.claude-plugin/` (validated with `claude plugin validate`) |
 | 6 | **ClawHub (OpenClaw)** | `clawhub publish skills/read-pdf-faithfully` from your ClawHub account | `skills/read-pdf-faithfully/SKILL.md` |
 | 7 | **Hugging Face Space** | New Space (Gradio), upload `space/` | `space/` (app, Tesseract script packs, card) |
-| 8 | **Hugging Face dataset** | Upload the benchmark (`bench/data/synthetic` + results) as `OWNER/multiscript-pdf-extraction` | `bench/` scripts rebuild it |
+| 8 | **Hugging Face dataset** | Upload the benchmark (`bench/data/synthetic` + results) as `jishnucz/multiscript-pdf-extraction` | `bench/` scripts rebuild it |
 | 9 | **Awesome lists** | PRs to awesome-mcp-servers, awesome-rag, awesome-document-understanding, awesome-indic-nlp | one-line descriptions below |
 | 10 | **Upstream maintainers** | Post the issue drafts below (docling, pypdf, pdfminer.six) | drafts below |
 
@@ -23,7 +23,7 @@ Push to a fresh repository (keeps the old platform's history out of it):
 ```bash
 cd trueglyph
 git init -b main && git add . && git commit -m "TrueGlyph 0.1.0"
-git remote add origin https://github.com/OWNER/trueglyph.git && git push -u origin main
+git remote add origin https://github.com/jishnucz/TrueGlyph.git && git push -u origin main
 ```
 
 ## 2. One-line descriptions
