@@ -1,30 +1,33 @@
 # Launch kit
 
-Everything here is prepared but **not published**. Each step uses your accounts and puts your name on the project,
-so each one waits for you. Order matters: the repo and PyPI package first, everything else links to them.
+The GitHub repo is live. Publishing everywhere else is automated by `.github/workflows/publish.yml`, which runs when
+a GitHub release is published (or by hand: **Actions -> publish -> Run workflow**). Each target needs a one-time
+setup in an account only you can open; until then that job fails (PyPI) or is skipped (the others).
 
 ## 1. Publishing checklist
 
-| # | Where | What you do | Prepared in this repo |
+| # | Where | One-time setup (you) | Then |
 |---|---|---|---|
-| 1 | **GitHub** | Create an empty public repo `trueglyph`, then push this folder (commands below) | README, LICENSE, CI workflow |
-| 2 | **PyPI** | Create an account + API token; `python -m build && twine upload dist/*` | `pyproject.toml` (name `trueglyph`, verified free) |
-| 3 | **MCP Registry** | `mcp-publisher login github && mcp-publisher publish` (`server.json` is ready) | `server.json` |
-| 4 | **VS Code Marketplace** | Create a publisher at marketplace.visualstudio.com/manage; `npx vsce publish` in `vscode/` (set `publisher` and the repo URL in `vscode/package.json`) | `vscode/` (packaged `.vsix` builds in CI) |
-| 5 | **Claude Code** | Nothing extra: users run `/plugin marketplace add jishnucz/TrueGlyph` then `/plugin install trueglyph` | `.claude-plugin/` (validated with `claude plugin validate`) |
-| 6 | **ClawHub (OpenClaw)** | `clawhub publish skills/read-pdf-faithfully` from your ClawHub account | `skills/read-pdf-faithfully/SKILL.md` |
-| 7 | **Hugging Face Space** | New Space (Gradio), upload `space/` | `space/` (app, Tesseract script packs, card) |
-| 8 | **Hugging Face dataset** | Upload the benchmark (`bench/data/synthetic` + results) as `jishnucz/multiscript-pdf-extraction` | `bench/` scripts rebuild it |
-| 9 | **Awesome lists** | PRs to awesome-mcp-servers, awesome-rag, awesome-document-understanding, awesome-indic-nlp | one-line descriptions below |
-| 10 | **Upstream maintainers** | Post the issue drafts below (docling, pypdf, pdfminer.six) | drafts below |
+| 1 | **GitHub** | done: https://github.com/jishnucz/TrueGlyph | CI on every push |
+| 2 | **PyPI** | Log in at pypi.org -> *Your account -> Publishing -> Add a new pending publisher*: project `trueglyph`, owner `jishnucz`, repository `TrueGlyph`, workflow `publish.yml`, environment `pypi`. No token. | automatic |
+| 3 | **MCP Registry** | nothing (GitHub OIDC proves the `io.github.jishnucz` namespace; `server.json` is validated) | automatic, after PyPI |
+| 4 | **VS Code Marketplace** | Create publisher `trueglyph` at marketplace.visualstudio.com/manage (or change `publisher` in `vscode/package.json`); Azure DevOps token with *Marketplace: Manage* -> repo secret `VSCE_PAT` | automatic |
+| 5 | **Open VSX** (Cursor, VSCodium, Windsurf) | open-vsx.org account, namespace `trueglyph`, token -> repo secret `OVSX_PAT` | automatic |
+| 6 | **Hugging Face Space** | write token -> repo secret `HF_TOKEN`; repo variable `HF_SPACE` = `your-hf-username/trueglyph` | automatic, after PyPI |
+| 7 | **Claude Code** | nothing: `/plugin marketplace add jishnucz/TrueGlyph` then `/plugin install trueglyph@trueglyph` | - |
+| 8 | **ClawHub (OpenClaw)** | `clawhub publish skills/read-pdf-faithfully` from your ClawHub account | - |
+| 9 | **Hugging Face dataset** | upload the benchmark (`bench/data/synthetic` + results) | `bench/` scripts rebuild it |
+| 10 | **Awesome lists** | PRs to awesome-mcp-servers, awesome-rag, awesome-document-understanding, awesome-indic-nlp | one-line descriptions below |
+| 11 | **Upstream maintainers** | post the issue drafts below (docling, pypdf, pdfminer.six) | drafts below |
 
-Push to a fresh repository (keeps the old platform's history out of it):
+Secrets and variables live in the repo under *Settings -> Secrets and variables -> Actions*.
 
-```bash
-cd trueglyph
-git init -b main && git add . && git commit -m "TrueGlyph 0.1.0"
-git remote add origin https://github.com/jishnucz/TrueGlyph.git && git push -u origin main
-```
+After PyPI is live, switch `.claude-plugin/plugin.json` and `skills/read-pdf-faithfully/SKILL.md` from the
+`git+https://...` form back to plain `trueglyph[all]` (faster), and drop the "until the PyPI release" note in the
+README.
+
+New version: bump `version` in `pyproject.toml`, `server.json` (twice) and `vscode/package.json`, then publish a
+GitHub release `vX.Y.Z`.
 
 ## 2. One-line descriptions
 

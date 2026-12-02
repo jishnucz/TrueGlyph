@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.jishnucz/trueglyph -->
 
-[![CI](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml/badge.svg)](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+[![CI](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml/badge.svg)](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jishnucz/TrueGlyph/blob/main/LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
 **Know when the text you pulled out of a PDF is wrong — in any script — and get the right text instead.**
 
@@ -35,21 +35,27 @@ Japanese (vertical)
 
 **Contents:** [Quick start](#quick-start) · [Trust levels](#trust-levels) · [Use it from your tools](#use-it-from-your-tools)
 · [How it works](#how-it-works) · [Results](#results) · [Limitations](#limitations) ·
-[Configuration](#configuration) · [Development](#development)
+[Configuration](#configuration) · [Development](#development) · [Contributing](#contributing)
 
 ## Quick start
 
+Python 3.10 or newer.
+
 ```bash
-pip install "trueglyph[all]"      # PyMuPDF + the other extractors, word lists and the MCP server
+pip install "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph"   # PyMuPDF + other extractors, word lists, MCP server
 trueglyph demo                    # see the problem and the fix, no files needed
 trueglyph read report.pdf         # check your own PDF
 ```
 
-`pip install trueglyph` (PyMuPDF only) also works, with fewer checks and no MCP server. Python 3.10 or newer.
+Once the PyPI release is out this becomes `pip install "trueglyph[all]"`. Without git, download the wheel from
+[Releases](https://github.com/jishnucz/TrueGlyph/releases) and run `pip install "trueglyph-0.1.0-py3-none-any.whl[all]"`.
+Installing without `[all]` gives PyMuPDF only: fewer checks and no MCP server.
 
-> **Until the PyPI release is out**, install straight from GitHub (needs git):
-> `pip install "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph"`, or download the wheel from
-> [Releases](https://github.com/jishnucz/TrueGlyph/releases) and `pip install "trueglyph-0.1.0-py3-none-any.whl[all]"`.
+Nothing to install at all, with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uvx --from "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph" trueglyph demo
+```
 
 **Scanned pages need Tesseract** (optional; without it, scanned pages are reported as `none` instead of read):
 
@@ -123,17 +129,19 @@ Two tools: `read_pdf(path, lang?, pages?, ocr?)` and `check_text(text, lang?, re
 agent what each trust level means.
 
 ```bash
-claude mcp add trueglyph -- uvx --from "trueglyph[all]" trueglyph-mcp   # Claude Code; nothing to install first
-claude mcp add trueglyph -- trueglyph-mcp                               # if you pip-installed it
-# before the PyPI release, point uvx at GitHub instead:
+claude mcp add trueglyph -- trueglyph-mcp     # Claude Code, if you pip-installed it
+# nothing installed? let uvx fetch it:
 claude mcp add trueglyph -- uvx --from "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph" trueglyph-mcp
 ```
 
 Claude Desktop, Cursor and other MCP clients (`mcpServers` config):
 
 ```json
-{ "trueglyph": { "command": "uvx", "args": ["--from", "trueglyph[all]", "trueglyph-mcp"] } }
+{ "trueglyph": { "command": "uvx",
+                 "args": ["--from", "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph", "trueglyph-mcp"] } }
 ```
+
+After the PyPI release, `"trueglyph[all]"` alone is enough in place of the `git+` form.
 
 ### RAG frameworks
 
@@ -151,10 +159,10 @@ Pages below `min_trust` are skipped (or kept with `keep_untrusted=True`). Each d
 
 | Where | How |
 |---|---|
-| Claude Code plugin | `/plugin marketplace add jishnucz/TrueGlyph`, then `/plugin install trueglyph` (MCP server + skill) |
-| VS Code | extension in `vscode/`: right-click a PDF → *Check PDF*; select text → *Check Selected Text*; registers the MCP server for Copilot agent mode |
+| Claude Code plugin | `/plugin marketplace add jishnucz/TrueGlyph`, then `/plugin install trueglyph@trueglyph` (MCP server + skill) |
+| VS Code, Cursor | download `trueglyph-0.1.0.vsix` from [Releases](https://github.com/jishnucz/TrueGlyph/releases), then `code --install-extension trueglyph-0.1.0.vsix`. Right-click a PDF → *Check PDF*; select text → *Check Selected Text*; registers the MCP server for Copilot agent mode |
 | Agent skill (Claude, OpenClaw/ClawHub, Codex) | `skills/read-pdf-faithfully/SKILL.md`: when to use TrueGlyph and how to act on trust levels |
-| Browser | `space/`: a Hugging Face Space; drop a PDF and compare plain extraction with TrueGlyph |
+| Browser | `pip install gradio && python space/app.py`: drop a PDF and compare plain extraction with TrueGlyph page by page |
 
 ## How it works
 
@@ -305,7 +313,7 @@ number that does not exist (`trueglyph: error: report.pdf has 3 page(s); there i
 ## Development
 
 ```bash
-git clone https://github.com/jishnucz/TrueGlyph && cd trueglyph
+git clone https://github.com/jishnucz/TrueGlyph && cd TrueGlyph
 pip install -e ".[dev]"            # editable install with pytest
 pytest                             # 47 tests, including an end-to-end MCP session and OCR when Tesseract is present
 ```
@@ -332,6 +340,13 @@ python bench/calibrate.py          # signal behaviour on clean text in 388 langu
 
 TrueGlyph came out of a search for an unmet need in the AI-agent ecosystem across more than 60 candidate areas. This
 one was found by testing extractors and measuring where they fail, then confirmed by the independent sources above.
+
+## Contributing
+
+The most useful contribution is a PDF that TrueGlyph reads wrong or rates wrongly: open an
+[issue](https://github.com/jishnucz/TrueGlyph/issues) with the file (or a link), the language, and what the page
+really says. Pull requests are welcome; run `pytest` first. Each new check needs calibration on clean text
+(`bench/calibrate.py`) so it does not raise false alarms.
 
 ## License
 

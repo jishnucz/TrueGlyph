@@ -1,0 +1,89 @@
+# Publishes a release everywhere people install TrueGlyph from.
+# Runs when a GitHub release is published, or by hand (Actions -> publish -> Run workflow).
+#   PyPI          trusted publishing: no token; needs a one-time "pending publisher" on pypi.org (docs/LAUNCH.md)
+#   MCP Registry  GitHub OIDC: no token
+#   VS Code Marketplace / Open VSX / Hugging Face Space: each runs only when its secret is set
+name: publish
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build && python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  mcp-registry:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1   # pinned on purpose; upgrade deliberately
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait until PyPI serves this version (the registry checks it)
+        timeout-minutes: 10
+        run: |
+          v=$(jq -r .version server.json)
+          until curl -sf "https://pypi.org/pypi/trueglyph/$v/json" >/dev/null; do sleep 15; done
+      - run: |
+          curl -sL "https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+
+  vscode:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vscode
+    env:
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npx tsc -p . && npx vsce package --no-dependencies -o trueglyph.vsix
+      - name: VS Code Marketplace
+        if: env.VSCE_PAT != ''
+        run: npx vsce publish --packagePath trueglyph.vsix -p "$VSCE_PAT"
+      - name: Open VSX (Cursor, VSCodium, Windsurf)
+        if: env.OVSX_PAT != ''
+        run: npx --yes ovsx publish trueglyph.vsix -p "$OVSX_PAT"
+
+  hf-space:
+    needs: pypi   # the Space installs trueglyph from PyPI
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE: ${{ vars.HF_SPACE }}   # e.g. your-hf-username/trueglyph
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HF_TOKEN != '' && env.HF_SPACE != ''
+      - if: env.HF_TOKEN != '' && env.HF_SPACE != ''
+        run: |
+          pip install -q huggingface_hub
+          python - <<'EOF'
+          import os
+          from huggingface_hub import HfApi
+          api, space = HfApi(token=os.environ["HF_TOKEN"]), os.environ["HF_SPACE"]
+          api.create_repo(space, repo_type="space", space_sdk="gradio", exist_ok=True)
+          api.upload_folder(folder_path="space", repo_id=space, repo_type="space", ignore_patterns=["__pycache__/*"])
+          print("https://huggingface.co/spaces/" + space)
+          EOF
