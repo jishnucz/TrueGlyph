@@ -62,7 +62,7 @@ uvx --from "trueglyph[all]" trueglyph demo
 |---|---|
 | Windows | `winget install UB-Mannheim.TesseractOCR` |
 | macOS | `brew install tesseract tesseract-lang` |
-| Debian / Ubuntu | `sudo apt install tesseract-ocr tesseract-ocr-hin tesseract-ocr-tha ...` (one package per language) |
+| Debian / Ubuntu | `sudo apt install tesseract-ocr` |
 
 You do not need to install language packs: when a page needs a model Tesseract lacks (Hindi, Thai, Syriac...),
 TrueGlyph downloads it once from [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) into a per-user cache.
@@ -84,7 +84,7 @@ What a reading looks like:
 ```text
 $ trueglyph read demo.pdf
 demo.pdf: document trust MEDIUM  high=3  medium=1
-  page   1 OK   high   Devanagari via pymupdf  repairs: collapsed_repeated_marks=8, merged_split_words=2
+  page   1 OK   high   Devanagari via pymupdf  repairs: collapsed_repeated_marks=8
   page   2 OK   high   Arabic     via pypdf  repairs: presentation_forms_to_letters=220
   page   3 WARN medium Thai       via pymupdf  repairs: joined_wrapped_lines=5
            - moderate: Line breaks inside words (script written without spaces).
@@ -142,6 +142,11 @@ Claude Desktop, Cursor and other MCP clients (`mcpServers` config):
 
 ### RAG frameworks
 
+```bash
+pip install langchain-core    # for LangChain
+pip install llama-index-core  # for LlamaIndex
+```
+
 ```python
 from trueglyph.integrations import TrueGlyphLoader, TrueGlyphReader
 
@@ -157,7 +162,7 @@ Pages below `min_trust` are skipped (or kept with `keep_untrusted=True`). Each d
 | Where | How |
 |---|---|
 | Claude Code plugin | `/plugin marketplace add jishnucz/TrueGlyph`, then `/plugin install trueglyph@trueglyph` (MCP server + skill) |
-| VS Code, Cursor | download `trueglyph-0.1.0.vsix` from [Releases](https://github.com/jishnucz/TrueGlyph/releases), then `code --install-extension trueglyph-0.1.0.vsix`. Right-click a PDF → *Check PDF*; select text → *Check Selected Text*; registers the MCP server for Copilot agent mode |
+| VS Code, Cursor | download the `.vsix` from [Releases](https://github.com/jishnucz/TrueGlyph/releases), then `code --install-extension trueglyph-*.vsix`. Right-click a PDF → *Check PDF*; select text → *Check Selected Text*; registers the MCP server for Copilot agent mode |
 | Agent skill (Claude, OpenClaw/ClawHub, Codex) | `skills/read-pdf-faithfully/SKILL.md`: when to use TrueGlyph and how to act on trust levels |
 | Browser | `pip install gradio && python space/app.py`: drop a PDF and compare plain extraction with TrueGlyph page by page |
 
@@ -210,11 +215,11 @@ page is checked depends on what exists for its language:
 | Level | Languages | What is checked |
 |---|---|---|
 | **Script rules** | any language in any of the 30 scripts below, and anything else | lost and unmapped glyphs, vowel signs out of place, glyph codes, reversed lines, broken font mappings, split CJK, wrap breaks, ... |
-| **+ word lists** | 103 languages (40 with frequencies from wordfreq, 63 from the dictionaries in Tesseract's models) | garbled and run-together words, wrong OCR model, split and hyphenated words, which extractor read best |
-| **+ OCR** | the 120+ languages Tesseract reads; missing models are downloaded once | scanned pages, broken text layers |
+| **+ word lists** | 103 languages (39 with frequencies from wordfreq, 64 from the dictionaries in Tesseract's models) | garbled and run-together words, wrong OCR model, split and hyphenated words, which extractor read best |
+| **+ OCR** | the 110 languages Tesseract reads; missing models are downloaded once | scanned pages, broken text layers |
 
-The language is found automatically (character-trigram profiles pick the nearest word lists; the right one for 95 of
-105 clean UDHR texts, the misses being close relatives such as Croatian and Bosnian). A language with no word list is
+The language is found automatically (character-trigram profiles pick the nearest word lists; the right one for 94 of
+103 clean UDHR texts, the misses being close relatives such as Croatian and Bosnian). A language with no word list is
 not mistaken for damage: its pages are rated `medium` with `unknown_language`, checked by script rules. Measured on
 clean text in all 388 UDHR languages: **no page rated `low`** (before this check: 258).
 
@@ -298,7 +303,8 @@ right-to-left languages.
 | medium | 15 | 0.925 | 27% |
 | low | 64 | 0.545 | 81% |
 
-All 24 badly damaged readings were flagged; 56 of 57 damaged readings were flagged.
+All 24 badly damaged readings were flagged; 56 of 57 damaged readings were flagged. Of 63 intact readings (≥ 0.90),
+23 were also flagged `medium`, mostly for small real defects (0.90–0.99) or CJK/Thai/Lao line-break warnings.
 
 ### English: 24 recent arXiv papers (628 pages)
 
@@ -319,7 +325,7 @@ and the best reading is kept.
 - **Languages without a word list** (most of the world's ~7,000, and Chinese, Japanese, Korean, Tibetan) are
   checked by script rules only and rated at most `medium`: garbled text in such a language is still caught when its
   word shapes or script structure are broken, but subtle damage that only a dictionary would notice is not. The
-  Tesseract dictionaries (63 languages) have no frequencies and include fragments, so they flag damage but do not
+  Tesseract dictionaries (64 languages) have no frequencies and include fragments, so they flag damage but do not
   rank readings; for a few (Sanskrit, Kyrgyz, Yoruba, Cebuano, Tigrinya) they cover only a quarter to a third of
   clean text, so only heavy damage is flagged there.
 - **Trust levels are calibrated heuristics, not probabilities.** Measured honesty is shown above.
@@ -367,9 +373,9 @@ python bench/calibrate.py          # signal behaviour on clean text in 388 langu
 
 | Evidence | Source |
 |---|---|
-| docling's own check for broken text layers "look[s] at Latin letters only, so text in other scripts cannot be flagged" | [docling PR #4654](https://github.com/docling-project/docling/pull/4654) |
-| Open extraction bugs for Vietnamese, Thai, Hindi (words split at vowel signs) and vertical Japanese (a space between every character) | [docling #3170](https://github.com/docling-project/docling/issues/3170), [#4672](https://github.com/docling-project/docling/issues/4672) |
-| A government problem statement: thousands of pages a day "in both English and Malayalam, sometimes in bilingual hybrids" | Smart India Hackathon 2025, SIH25080 (Kochi Metro) |
+| Two of docling's four text-quality checks "look at Latin letters only, so text in other scripts cannot be flagged by them" | [docling PR #4654](https://github.com/docling-project/docling/pull/4654) |
+| Open extraction bugs: Vietnamese diacritics split, vertical Japanese (opened by a docling maintainer), Arabic في replaced by #, mixed Arabic-English | [docling #3170](https://github.com/docling-project/docling/issues/3170), [#4672](https://github.com/docling-project/docling/issues/4672), [#3802](https://github.com/docling-project/docling/issues/3802), [#3462](https://github.com/docling-project/docling/issues/3462) |
+| A government problem statement: thousands of pages a day "in both English and Malayalam, sometimes in bilingual hybrids" | [Smart India Hackathon 2025, SIH25080](https://www.scribd.com/document/912761306/SIH-2025-Problem-Statements) (Kochi Metro) |
 | Measured here: the same text through four extractors, 24 scripts | [Results](#results) |
 
 TrueGlyph came out of a search for an unmet need in the AI-agent ecosystem across more than 60 candidate areas. This
@@ -385,5 +391,5 @@ really says. Pull requests are welcome; run `pytest` first. Each new check needs
 ## License
 
 MIT. The bundled word lists in `src/trueglyph/wordlists/` come from the Tesseract OCR models (Apache-2.0), and the
-language profiles there are partly derived from wordfreq's data (CC BY-SA 4.0); see the NOTICE file there. Benchmark PDFs are derived from the Universal Declaration of Human Rights (public domain / UN)
-and OHCHR publications.
+language profiles there are partly derived from wordfreq's data (CC BY-SA 4.0); see the NOTICE file there.
+Benchmark PDFs are derived from the Universal Declaration of Human Rights (public domain / UN) and OHCHR publications.
