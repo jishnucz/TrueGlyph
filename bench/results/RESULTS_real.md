@@ -10,7 +10,7 @@
 | pdfminer+repair | 0.378 | 0.000 | 9/29 |
 | docling-parse+repair | 0.371 | 0.000 | 9/29 |
 | pypdf+repair | 0.378 | 0.000 | 9/29 |
-| trueglyph | 0.781 | 0.083 | 14/29 |
+| trueglyph | 0.782 | 0.083 | 14/29 |
 
 Best single engine: **pymupdf**. Per document:
 
@@ -31,10 +31,10 @@ Best single engine: **pymupdf**. Per document:
 | ohchr_hnd | 0.000 | 0.000 | 0.000 | 0.000 | **0.957** | high |
 | ohchr_jpn | 0.985 | 0.985 | 0.985 | 0.985 | **0.989** | high |
 | ohchr_khm | 0.000 | 0.000 | 0.000 | 0.000 | **0.837** | low |
-| ohchr_kjv | 0.183 | 0.183 | 0.183 | 0.183 | **0.572** | low |
+| ohchr_kjv | 0.183 | 0.183 | 0.183 | 0.183 | **0.595** | low |
 | ohchr_kkn | 0.986 | 0.986 | 0.986 | 0.986 | **0.986** | high |
 | ohchr_mjs | 0.000 | 0.000 | 0.000 | 0.000 | **0.259** | low |
-| ohchr_mrt | 0.549 | 0.505 | 0.374 | 0.507 | **0.945** | medium |
+| ohchr_mrt | 0.549 | 0.505 | 0.374 | 0.507 | **0.947** | high |
 | ohchr_nep | 0.000 | 0.000 | 0.000 | 0.000 | **0.585** | low |
 | ohchr_nol | 0.742 | 0.749 | 0.653 | 0.742 | **0.733** | medium |
 | ohchr_pnj1 | 0.015 | 0.015 | 0.015 | 0.015 | **0.749** | low |

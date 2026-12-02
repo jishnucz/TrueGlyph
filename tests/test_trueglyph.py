@@ -285,3 +285,30 @@ def test_ocr_models_are_found_in_the_working_directory(tmp_path, monkeypatch):
     monkeypatch.delenv("TRUEGLYPH_TESSDATA", raising=False)
     monkeypatch.chdir(tmp_path)
     assert Tesseract().tessdata == tmp_path / ".tessdata"
+
+
+def test_bundled_word_lists_cover_languages_without_wordfreq():
+    from trueglyph import lexicon
+    marathi = "सर्व मानवी व्यक्ति जन्मतःच स्वतंत्र आहेत व त्यांना समान प्रतिष्ठा व समान अधिकार आहेत. " * 4
+    assert lexicon.supported("mr") and lexicon.validity(marathi, "mr") > 0.8
+    # Malayalam chillu letters match in either encoding
+    assert lexicon.zipf("അവന്‍", "ml") == lexicon.zipf("അവൻ", "ml") > 0
+    # clean Marathi read confidently by OCR is now 'high', not held back for lack of a word list
+    assert assess(marathi, ocr_confidence=93.0).trust == "high"
+
+
+def test_model_contest_tries_the_guess_first_and_stops_at_a_clear_winner(monkeypatch):
+    from trueglyph.guard import Reader
+    r = Reader(ocr=False)
+    tried = []
+    monkeypatch.setattr(r.tess, "models", lambda: {"eng", "tha", "mya", "khm"})
+    monkeypatch.setattr(r, "_crop_score", lambda path, i, m: tried.append(m) or {"khm": 0.54, "mya": 0.3}.get(m, 0.1))
+    assert r._model_contest("x.pdf", 0, "Khmer") == ("khm", 0.54) and tried == ["khm"]
+    tried.clear()  # no clear winner: every model is tried and the best kept
+    monkeypatch.setattr(r, "_crop_score", lambda path, i, m: tried.append(m) or {"mya": 0.45}.get(m, 0.1))
+    assert r._model_contest("x.pdf", 0, None) == ("mya", 0.45) and len(tried) == 4
+
+
+def test_split_word_repair_never_joins_across_a_sentence_end():
+    text = "ਇਹ ਗੱਲ ਸਹੀ ਹੈ। ਇਸ ਲਈ ਸਭ ਨੂੰ ਪਤਾ ਹੈ। " * 3
+    assert "।ਇਸ" not in repair(text, "pa").text

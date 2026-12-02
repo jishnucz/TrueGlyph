@@ -22,6 +22,8 @@ OSD_SCRIPTS = {"Latin": "Latin", "Cyrillic": "Cyrillic", "Greek": "Greek", "Arab
                "Ethiopic": "Ethiopic", "Georgian": "Georgian", "Armenian": "Armenian"}
 # a text layer with these problems may not even be in the right script (legacy fonts map glyphs to Latin codes)
 GARBLE = {"lost_glyphs", "few_known_words", "mixed_script_garble", "vowel_clash", "symbol_garble"}
+# Measured on real scans: right models scored 0.48-0.95, wrong ones at most 0.34; above this the contest stops
+CONTEST_SURE = 0.5
 CONTEST_ACCEPT = 0.35  # quality-weighted OCR score a detected script must reach to skip the contest
 SHREDDED = 0.5  # share of fragment lines above which a page is re-read as one block
 OSD_TRUSTED = 5.0  # below this Tesseract's script detection is a guess (measured: Sinhala detected as Arabic, 2.4)
@@ -256,9 +258,13 @@ class Reader:
         for the rest of the document."""
         if self.lang and self.lang in LANG_TO_OCR:
             return LANG_TO_OCR[self.lang]
-        if prior and prior.letters >= 20 and prior.trust in ("low", "none") and self._script_believable(prior):
-            return SCRIPTS[prior.script].ocr  # the text layer is damaged but its script is right
         doc_key = ("ocr_models", path)
+        # The page's own (damaged) text shows its script - unless it is a Latin-looking layer that is fine: then it
+        # may be a typed title over a scan in another script (measured: English title over a Bengali page).
+        if prior and prior.letters >= 20 and self._script_believable(prior) and                 (prior.trust in ("low", "none") or prior.script not in SIMPLE_SCRIPTS):
+            models = SCRIPTS[prior.script].ocr
+            self._cache.setdefault(doc_key, models)  # pages without a usable layer then follow the document
+            return models
         if doc_key in self._cache:
             return self._cache[doc_key]
         script, conf = self._detect_script(path, i)
@@ -273,7 +279,7 @@ class Reader:
                 models = SCRIPTS[script].ocr
         if models is None:
             self.log(f"page {i + 1}: script unclear ({script}, {conf:.1f}); trying every installed model")
-            models, top = self._model_contest(path, i)
+            models, top = self._model_contest(path, i, script)
             if top < CONTEST_ACCEPT and detected:
                 # no model reads the page well (an Urdu Nastaliq scan): a noisy winner in another script is worse
                 # than the confident detection
@@ -332,19 +338,21 @@ class Reader:
                     best, top = m, score
         return best
 
-    def _model_contest(self, path, i) -> tuple[str, float]:
+    def _model_contest(self, path, i, guess: str | None = None) -> tuple[str, float]:
         """OCR a strip of the page with each installed script model. Raw OCR confidence alone is biased (the Thai
         model is confident on scripts it does not know), so each candidate is scored by confidence x TrueGlyph's
-        own quality score of what it read."""
+        own quality score of what it read. The guessed script goes first, and a clear winner ends the contest."""
         have = self.tess.models()
         best = ("eng", -1.0)
-        for s in SCRIPTS.values():
+        for s in sorted(SCRIPTS.values(), key=lambda s: s.name != guess):
             # every model of the script: 'ara' cannot read an Urdu Nastaliq scan that 'urd' can
             for model in [m for m in (s.ocr or "").split("+") if m in have]:
                 score = self._crop_score(path, i, model)
                 self.log(f"    {model:8} quality-weighted OCR score {score:.3f}")
                 if score > best[1]:
                     best = (s.ocr, score)
+                if score >= CONTEST_SURE:
+                    return best
         return best
 
     def _detect_script(self, path, i) -> tuple[str | None, float]:

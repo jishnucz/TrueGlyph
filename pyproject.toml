@@ -40,4 +40,4 @@ where = ["src"]
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-trueglyph = ["data/*.pdf"]
+trueglyph = ["data/*.pdf", "wordlists/*.xz", "wordlists/NOTICE"]

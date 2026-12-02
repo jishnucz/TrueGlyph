@@ -158,15 +158,19 @@ def quality(m: dict, issues: list) -> float:
     """A 0..1 number to rank alternative readings of the same page (higher is better). Not a probability."""
     if m.get("letters", 0) < 20:
         return 0.0
+    # Only word lists with frequencies rank readings: the bundled dictionaries also hold word fragments, so a reading
+    # full of split words scored higher than the intact one (Kannada: 0.565 vs 0.531 known, and no split detected).
+    # The bundled lists still drive detection (issues, trust).
+    ranked = lexicon.has_frequencies(m.get("lang_used"))
     pen = (m.get("junk_per_k", 0) / 20 + m.get("presentation_share", 0) * 3 + m.get("orphan_mark_share", 0) * 6
            + m.get("doubled_sign_per_k", 0) / 40 + m.get("vowel_clash_per_k", 0) / 20
            + m.get("cluster_errors_per_k", 0) / 20
            + m.get("prebase_misorder_per_k", 0) / 30 + m.get("mixed_script_token_share", 0) * 4
            + m.get("cjk_short_line_share", 0) + m.get("cjk_spaced_per_k", 0) / 400
-           + m.get("wrap_breaks_per_k", 0) / 150 + m.get("split_word_rate", 0) * 4
+           + m.get("wrap_breaks_per_k", 0) / 150 + (m.get("split_word_rate", 0) * 4 if ranked else 0)
            + max(0.0, m.get("lexicon_validity_reversed", 0) - m.get("lexicon_validity", 0)) * 2)
     q = max(0.0, 1.0 - pen)
-    if "lexicon_validity" in m:
+    if "lexicon_validity" in m and ranked:
         q *= 0.5 + 0.5 * min(1.0, m["lexicon_validity"] / CLEAN_COVERAGE.get(m.get("lang_used", ""), 0.9))
     if "ocr_confidence" in m:
         q *= 0.5 + 0.5 * m["ocr_confidence"] / 100

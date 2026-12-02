@@ -7,7 +7,7 @@
 | docling-parse | 0.814 | 0.000 | 16/30 |
 | pypdf | 0.673 | 0.000 | 13/30 |
 | pymupdf+repair | 0.970 | 0.627 | 28/30 |
-| pdfminer+repair | 0.830 | 0.285 | 16/30 |
+| pdfminer+repair | 0.831 | 0.274 | 16/30 |
 | docling-parse+repair | 0.890 | 0.245 | 21/30 |
 | pypdf+repair | 0.853 | 0.328 | 18/30 |
 | trueglyph | 0.978 | 0.714 | 29/30 |
@@ -30,15 +30,15 @@ Best single engine: **pymupdf**. Per document:
 | hye | 1.000 | 0.965 | 1.000 | 0.965 | **1.000** | high |
 | jpn | 0.993 | 0.862 | 0.993 | 0.862 | **1.000** | high |
 | jpn_vert | 0.006 | 0.000 | 0.006 | 0.011 | **0.980** | high |
-| kan | 0.933 | 0.287 | 0.862 | 0.354 | **0.992** | high |
+| kan | 0.933 | 0.287 | 0.862 | 0.354 | **0.985** | high |
 | kat | 0.993 | 0.993 | 0.993 | 0.993 | **0.993** | high |
 | khm | 0.961 | 0.556 | 0.938 | 0.548 | **0.985** | medium |
 | kor | 0.956 | 0.956 | 0.956 | 0.956 | **0.956** | high |
 | lao | 0.997 | 0.865 | 0.868 | 0.975 | **0.999** | high |
-| mal | 0.447 | 0.225 | 0.714 | 0.225 | **0.714** | high |
-| mar | 0.774 | 0.534 | 0.609 | 0.582 | **0.995** | low |
+| mal | 0.447 | 0.225 | 0.714 | 0.225 | **0.714** | medium |
+| mar | 0.774 | 0.534 | 0.609 | 0.582 | **0.995** | high |
 | mya | 0.964 | 0.606 | 0.824 | 0.609 | **0.998** | high |
-| nep | 0.930 | 0.600 | 0.835 | 0.625 | **0.973** | medium |
+| nep | 0.930 | 0.600 | 0.835 | 0.625 | **0.973** | high |
 | pan | 0.925 | 0.654 | 0.654 | 0.756 | **1.000** | high |
 | pes | 0.929 | 0.098 | 0.935 | 0.209 | **0.942** | high |
 | rus | 0.995 | 0.995 | 0.995 | 0.995 | **0.995** | high |
@@ -51,19 +51,18 @@ Best single engine: **pymupdf**. Per document:
 
 | Trust assigned | Readings | Mean true quality | Lowest | Share below 0.90 |
 |---|---|---|---|---|
-| high | 42 | 0.978 | 0.714 | 5% |
-| medium | 13 | 0.952 | 0.651 | 15% |
-| low | 65 | 0.549 | 0.000 | 82% |
+| high | 41 | 0.985 | 0.862 | 2% |
+| medium | 15 | 0.925 | 0.609 | 27% |
+| low | 64 | 0.545 | 0.000 | 81% |
 
 ### Does the trust level flag damaged readings? (no reference text used)
 
-- Damaged readings (quality < 0.9): 57; flagged as not-high: **55** (96%)
+- Damaged readings (quality < 0.9): 57; flagged as not-high: **56** (98%)
 - Badly damaged (quality < 0.5): 24; flagged: **24**
 - Intact readings (quality ≥ 0.9): 63; wrongly flagged: **23** (37%)
 
 Missed damaged readings:
 - kan / docling-parse: quality 0.862, trust high
-- mal / docling-parse: quality 0.714, trust high
 
 Intact readings flagged anyway:
 - amh / pdfminer: quality 0.989, trust low

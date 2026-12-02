@@ -1,7 +1,12 @@
-"""Optional word lists (wordfreq). Used to judge whether extracted tokens are real words and to accept repairs only
-when they turn non-words into words. Without wordfreq, TrueGlyph falls back to script rules alone."""
+"""Word lists, used to judge whether extracted tokens are real words and to accept repairs only when they turn
+non-words into words. wordfreq (optional) has frequencies for ~40 languages; for 13 more (Marathi, Nepali, Malayalam,
+Kannada, Telugu, Sinhala, Gujarati, Punjabi, Odia, Assamese, Amharic, Georgian, Armenian) TrueGlyph bundles the
+dictionaries of Tesseract's models (see wordlists/NOTICE). Other languages are checked by script rules alone."""
+import lzma
 import re
+import unicodedata
 from functools import lru_cache
+from pathlib import Path
 
 try:
     import wordfreq
@@ -14,13 +19,38 @@ _NO_TOKENIZER = {"ja", "zh", "ko"}
 TOKEN = re.compile(r"[^\W\d_](?:[\ẁ-ͯऀ-෿฀-໿က-႟ក-៿]*)", re.U)
 
 
+_BUNDLED = Path(__file__).parent / "wordlists"
+# Malayalam chillu letters have two encodings (atomic ൻ, or ന + virama + ZWJ); zero-width joiners vary by source
+_CHILLU = str.maketrans({"ൺ": "ണ്", "ൻ": "ന്", "ർ": "ര്",
+                         "ൽ": "ല്", "ൾ": "ള്", "ൿ": "ക്",
+                         "‌": None, "‍": None})
+BUNDLED_ZIPF = 3.0  # the bundled lists have no frequencies: a listed word counts as an ordinary word
+
+
+def canon(word: str) -> str:
+    """The form bundled lists are stored in (bench/wordlists.py writes them with this function)."""
+    return unicodedata.normalize("NFC", word).translate(_CHILLU)
+
+
+@lru_cache(maxsize=None)
+def _bundled(lang: str) -> frozenset:
+    f = _BUNDLED / f"{lang}.txt.xz"
+    return frozenset(lzma.decompress(f.read_bytes()).decode("utf-8").split()) if f.exists() else frozenset()
+
+
 def supported(lang: str | None) -> bool:
-    return bool(lang) and lang in _LANGS and lang not in _NO_TOKENIZER
+    return bool(lang) and lang not in _NO_TOKENIZER and (lang in _LANGS or (_BUNDLED / f"{lang}.txt.xz").exists())
+
+
+def has_frequencies(lang: str | None) -> bool:
+    return lang in _LANGS
 
 
 @lru_cache(maxsize=200_000)
 def zipf(word: str, lang: str) -> float:
     """Zipf frequency (0 = unknown, 3 = about once per million words, 7 = 'the')."""
+    if lang not in _LANGS:
+        return BUNDLED_ZIPF if canon(word) in _bundled(lang) else 0.0
     try:
         return wordfreq.zipf_frequency(word, lang, wordlist="best")
     except Exception:

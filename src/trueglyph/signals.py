@@ -51,7 +51,11 @@ class T:
 CLEAN_COVERAGE = {"en": 1.0, "de": 1.0, "fr": 1.0, "es": 1.0, "it": 1.0, "nl": .99, "pl": 1.0, "tr": .76, "id": .97,
                   "vi": 1.0, "ru": 1.0, "uk": .98, "bg": .92, "el": .93, "he": .96, "ar": .99, "fa": .93, "ur": .95,
                   "hi": .93, "bn": .95, "ta": .48, "mk": .99, "cs": .99, "hu": .73, "fi": .97, "sv": .98, "da": .86,
-                  "nb": .99, "ro": .95, "ca": 1.0, "lt": .87, "sk": .84, "sl": .94, "fil": .91, "is": .85}
+                  "nb": .99, "ro": .95, "ca": 1.0, "lt": .87, "sk": .84, "sl": .94, "fil": .91, "is": .85,
+                  # bundled Tesseract dictionaries (lexicon.py), measured on clean UDHR text
+                  "mr": .88, "ne": .86, "ml": .56, "kn": .59, "gu": .88, "pa": .93, "am": .95, "ka": .94, "hy": .92,
+                  # no clean text at hand: set low like Kannada/Malayalam, so they flag garble but never clean text
+                  "te": .6, "si": .6, "or": .6, "as": .6}
 
 
 INDIC = {"Devanagari", "Bengali", "Gurmukhi", "Gujarati", "Oriya", "Tamil", "Telugu", "Kannada", "Malayalam",

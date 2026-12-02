@@ -201,7 +201,7 @@ tools; 11 are scans without a text layer and several use pre-Unicode fonts.
 |---|---|---|
 | pypdf / pdfminer / docling-parse / PyMuPDF | 0.34–0.35 | 8/29 |
 | the same, plus TrueGlyph's repairs | 0.37–0.38 | 9/29 |
-| **TrueGlyph** (repair + extractor choice + OCR) | **0.781** | **14/29** |
+| **TrueGlyph** (repair + extractor choice + OCR) | **0.782** | **14/29** |
 
 | Document | Best plain extractor | **TrueGlyph** | Trust | How |
 |---|---|---|---|---|
@@ -210,7 +210,7 @@ tools; 11 are scans without a text layer and several use pre-Unicode fonts.
 | Hebrew (dingbat font) | 0.000 | **0.976** | high | OCR |
 | Georgian (legacy font) | 0.002 | **0.958** | high | OCR |
 | Hindi | 0.000 | **0.957** | high | OCR |
-| Marathi | 0.549 | **0.945** | medium | OCR (no Marathi word list, so not `high`) |
+| Marathi | 0.549 | **0.947** | high | OCR, checked against the bundled Marathi word list |
 | Khmer (legacy font) | 0.000 | **0.837** | low | OCR with the Khmer model, chosen by contest |
 | Bengali (typed title over a scanned page) | 0.000 | **0.795** | high | OCR under the title |
 | Thai (scan) | 0.000 | **0.778** | medium | OCR |
@@ -245,11 +245,11 @@ right-to-left languages.
 
 | Trust assigned (120 raw readings) | Readings | Mean true quality | Actually damaged (< 0.90) |
 |---|---|---|---|
-| high | 42 | 0.978 | 5% |
-| medium | 13 | 0.952 | 15% |
-| low | 65 | 0.549 | 82% |
+| high | 41 | 0.985 | 2% |
+| medium | 15 | 0.925 | 27% |
+| low | 64 | 0.545 | 81% |
 
-All 24 badly damaged readings were flagged; 55 of 57 damaged readings were flagged.
+All 24 badly damaged readings were flagged; 56 of 57 damaged readings were flagged.
 
 ### English: 24 recent arXiv papers (628 pages)
 
@@ -262,13 +262,18 @@ second.
 ## Limitations
 
 - **OCR quality is Tesseract's.** TrueGlyph reports OCR confidence and marks unsure pages `low`; it does not hide
-  OCR errors. Urdu in Nastaliq and very low-resolution scans are not recovered.
-- **Languages without a word list** (Marathi, Nepali, Malayalam, Kannada, Thai, Khmer, Burmese, Sinhala…) are
-  checked by script rules only (`checks: structural` in the result), so some damage can pass: Malayalam and Kannada
-  words split after a virama are not detected (Malayalam is the worst synthetic document, 0.714).
+  OCR errors. Two scans are beyond it, and were tested with every available Tesseract model, other page
+  segmentations and image upscaling: Urdu printed in Nastaliq, and Malayalam scanned at about 60 dpi in the old
+  script. Both stay `low`: flagged, not recovered.
+- **Word lists.** Words are checked with frequency lists (wordfreq) for about 40 languages and with dictionaries
+  taken from Tesseract's models for 13 more (Marathi, Nepali, Malayalam, Kannada, Telugu, Sinhala, Gujarati,
+  Punjabi, Odia, Assamese, Amharic, Georgian, Armenian). Those dictionaries have no frequencies and include word
+  fragments, so they flag garbled text and split words but do not rank readings. Thai, Lao, Khmer, Burmese,
+  Chinese and Japanese are written without spaces and are checked by script rules only (`checks: structural`).
 - **Trust levels are calibrated heuristics, not probabilities.** Measured honesty is shown above.
 - **Speed:** text-layer pages take milliseconds to a fraction of a second. OCR with Tesseract's best models takes
-  seconds per page (pages run in parallel); choosing the OCR model by contest adds a one-off cost per document.
+  seconds per page (pages run in parallel). When the script of a scan is unclear, a model contest adds a one-off
+  cost per document; it tries the likeliest script first and stops at a clear winner.
 - **Not a layout tool:** TrueGlyph checks and fixes text, not reading order of columns, tables or figures.
 - Benchmark references are not perfect: some UDHR translations differ from the UN PDFs (Tamil, Armenian), and real
   PDFs include headers and page numbers, so compare readers with each other rather than with 1.0.
@@ -290,7 +295,7 @@ number that does not exist (`trueglyph: error: report.pdf has 3 page(s); there i
 ```bash
 git clone https://github.com/OWNER/trueglyph && cd trueglyph
 pip install -e ".[dev]"            # editable install with pytest
-pytest                             # 43 tests, including an end-to-end MCP session and OCR when Tesseract is present
+pytest                             # 46 tests, including an end-to-end MCP session and OCR when Tesseract is present
 ```
 
 Reproduce the benchmark:

@@ -207,6 +207,9 @@ def reverse_rtl(r: Repaired, lang: str | None):
         r.note("reversed_visual_order_lines", len(lines))
 
 
+SPLIT_PUNCT = ".,;:!?()\"'«»“”।॥"  # + Indic danda / double danda (sentence ends)
+
+
 def merge_split_words(r: Repaired, lang: str | None):
     """Join two adjacent fragments when at least one is not a word and the joined form is a known word."""
     if not lexicon.supported(lang):
@@ -218,7 +221,7 @@ def merge_split_words(r: Repaired, lang: str | None):
         for t in toks:
             if out and out[-1] and t:
                 a, b = out[-1], t
-                core_a, core_b = a.strip(".,;:!?()\"'«»“”"), b.strip(".,;:!?()\"'«»“”")
+                core_a, core_b = a.strip(SPLIT_PUNCT), b.strip(SPLIT_PUNCT)
                 if core_a == a and core_b and core_b[0] == b[0] and (core_a + core_b).strip():
                     za, zb = lexicon.zipf(core_a.lower(), lang), lexicon.zipf(core_b.lower(), lang)
                     zj = lexicon.zipf((core_a + core_b).lower(), lang)

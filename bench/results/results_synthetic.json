@@ -15,7 +15,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.3
   },
   {
    "doc": "arb",
@@ -32,7 +32,7 @@
    "trueglyph_engines": [
     "docling-parse"
    ],
-   "seconds": 0.1
+   "seconds": 0.5
   },
   {
    "doc": "ben",
@@ -49,7 +49,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.4
   },
   {
    "doc": "cmn_hans",
@@ -66,7 +66,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "cmn_hant_vert",
@@ -83,7 +83,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.3
   },
   {
    "doc": "deu",
@@ -100,7 +100,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "ell",
@@ -117,7 +117,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "eng",
@@ -134,14 +134,14 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "doc": "guj",
    "pymupdf": 0.9279,
    "pymupdf+repair": 0.9947,
    "pdfminer": 0.7254,
-   "pdfminer+repair": 0.8406,
+   "pdfminer+repair": 0.8506,
    "docling-parse": 0.6514,
    "docling-parse+repair": 0.6791,
    "pypdf": 0.8028,
@@ -151,7 +151,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.3
   },
   {
    "doc": "heb",
@@ -168,7 +168,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.3
   },
   {
    "doc": "hin",
@@ -185,7 +185,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.5
   },
   {
    "doc": "hye",
@@ -202,7 +202,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "jpn",
@@ -219,7 +219,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "jpn_vert",
@@ -238,24 +238,24 @@
     "pymupdf",
     "pypdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.3
   },
   {
    "doc": "kan",
    "pymupdf": 0.933,
-   "pymupdf+repair": 0.9924,
+   "pymupdf+repair": 0.9848,
    "pdfminer": 0.2869,
-   "pdfminer+repair": 0.2851,
+   "pdfminer+repair": 0.2735,
    "docling-parse": 0.862,
-   "docling-parse+repair": 0.862,
+   "docling-parse+repair": 0.8753,
    "pypdf": 0.3544,
-   "pypdf+repair": 0.3445,
-   "trueglyph": 0.9924,
+   "pypdf+repair": 0.3351,
+   "trueglyph": 0.9848,
    "trueglyph_trust": "high",
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.4
   },
   {
    "doc": "kat",
@@ -272,7 +272,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "khm",
@@ -289,7 +289,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.3
   },
   {
    "doc": "kor",
@@ -306,7 +306,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "doc": "lao",
@@ -323,7 +323,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.3
   },
   {
    "doc": "mal",
@@ -336,11 +336,11 @@
    "pypdf": 0.2248,
    "pypdf+repair": 0.3281,
    "trueglyph": 0.7138,
-   "trueglyph_trust": "high",
+   "trueglyph_trust": "medium",
    "trueglyph_engines": [
     "docling-parse"
    ],
-   "seconds": 0.1
+   "seconds": 0.6
   },
   {
    "doc": "mar",
@@ -353,11 +353,11 @@
    "pypdf": 0.5824,
    "pypdf+repair": 0.6505,
    "trueglyph": 0.9945,
-   "trueglyph_trust": "low",
+   "trueglyph_trust": "high",
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.5
   },
   {
    "doc": "mya",
@@ -374,7 +374,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.4
   },
   {
    "doc": "nep",
@@ -387,20 +387,20 @@
    "pypdf": 0.6248,
    "pypdf+repair": 0.7459,
    "trueglyph": 0.9733,
-   "trueglyph_trust": "medium",
+   "trueglyph_trust": "high",
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.4
   },
   {
    "doc": "pan",
    "pymupdf": 0.9251,
    "pymupdf+repair": 1.0,
    "pdfminer": 0.654,
-   "pdfminer+repair": 0.8414,
+   "pdfminer+repair": 0.8744,
    "docling-parse": 0.6538,
-   "docling-parse+repair": 0.6995,
+   "docling-parse+repair": 0.6981,
    "pypdf": 0.7564,
    "pypdf+repair": 0.8957,
    "trueglyph": 1.0,
@@ -408,7 +408,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.5
   },
   {
    "doc": "pes",
@@ -425,7 +425,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.6
   },
   {
    "doc": "rus",
@@ -442,7 +442,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.2
   },
   {
    "doc": "tam",
@@ -459,7 +459,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.5
   },
   {
    "doc": "tha",
@@ -476,7 +476,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.1
+   "seconds": 0.3
   },
   {
    "doc": "urd",
@@ -493,7 +493,7 @@
    "trueglyph_engines": [
     "pypdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.5
   },
   {
    "doc": "vie",
@@ -722,7 +722,7 @@
    "doc": "guj",
    "engine": "docling-parse",
    "quality": 0.6514,
-   "trust": "medium"
+   "trust": "low"
   },
   {
    "doc": "guj",
@@ -986,7 +986,7 @@
    "doc": "mal",
    "engine": "docling-parse",
    "quality": 0.7138,
-   "trust": "high"
+   "trust": "medium"
   },
   {
    "doc": "mal",
@@ -1010,7 +1010,7 @@
    "doc": "mar",
    "engine": "docling-parse",
    "quality": 0.6091,
-   "trust": "low"
+   "trust": "medium"
   },
   {
    "doc": "mar",
@@ -1058,7 +1058,7 @@
    "doc": "nep",
    "engine": "docling-parse",
    "quality": 0.8353,
-   "trust": "low"
+   "trust": "medium"
   },
   {
    "doc": "nep",
