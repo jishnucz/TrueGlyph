@@ -13,7 +13,7 @@
   "mcpServers": {
     "trueglyph": {
       "command": "uvx",
-      "args": ["--from", "trueglyph[all]", "trueglyph-mcp"]
+      "args": ["--from", "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph", "trueglyph-mcp"]
     }
   },
   "skills": "./skills",

@@ -47,6 +47,10 @@ trueglyph read report.pdf         # check your own PDF
 
 `pip install trueglyph` (PyMuPDF only) also works, with fewer checks and no MCP server. Python 3.10 or newer.
 
+> **Until the PyPI release is out**, install straight from GitHub (needs git):
+> `pip install "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph"`, or download the wheel from
+> [Releases](https://github.com/jishnucz/TrueGlyph/releases) and `pip install "trueglyph-0.1.0-py3-none-any.whl[all]"`.
+
 **Scanned pages need Tesseract** (optional; without it, scanned pages are reported as `none` instead of read):
 
 | System | Install |
@@ -121,6 +125,8 @@ agent what each trust level means.
 ```bash
 claude mcp add trueglyph -- uvx --from "trueglyph[all]" trueglyph-mcp   # Claude Code; nothing to install first
 claude mcp add trueglyph -- trueglyph-mcp                               # if you pip-installed it
+# before the PyPI release, point uvx at GitHub instead:
+claude mcp add trueglyph -- uvx --from "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph" trueglyph-mcp
 ```
 
 Claude Desktop, Cursor and other MCP clients (`mcpServers` config):
