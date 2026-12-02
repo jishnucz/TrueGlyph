@@ -4,6 +4,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from .languages import of_script
+
 # Unicode character-name prefixes -> script. Order matters only for multi-word prefixes listed first.
 _PREFIXES = [
     ("CJK UNIFIED IDEOGRAPH", "Han"), ("CJK COMPATIBILITY IDEOGRAPH", "Han"), ("HIRAGANA", "Kana"),
@@ -13,7 +15,8 @@ _PREFIXES = [
     ("THAI", "Thai"), ("LAO", "Lao"), ("KHMER", "Khmer"), ("MYANMAR", "Myanmar"), ("TIBETAN", "Tibetan"),
     ("ARABIC", "Arabic"), ("HEBREW", "Hebrew"), ("SYRIAC", "Syriac"), ("THAANA", "Thaana"),
     ("ETHIOPIC", "Ethiopic"), ("GEORGIAN", "Georgian"), ("ARMENIAN", "Armenian"), ("GREEK", "Greek"),
-    ("CYRILLIC", "Cyrillic"), ("LATIN", "Latin"), ("FULLWIDTH LATIN", "Latin"),
+    ("CYRILLIC", "Cyrillic"), ("LATIN", "Latin"), ("FULLWIDTH LATIN", "Latin"), ("CHEROKEE", "Cherokee"),
+    ("CANADIAN SYLLABICS", "Canadian_Aboriginal"),
 ]
 
 
@@ -44,42 +47,46 @@ class Script:
 
 
 SCRIPTS = {s.name: s for s in [
-    Script("Latin", languages=("en", "de", "fr", "es", "vi", "pt", "it", "nl", "pl", "tr", "id", "sw"),
+    Script("Latin", languages=of_script("Latin"),
            ocr="eng"),
-    Script("Cyrillic", languages=("ru", "uk", "bg", "sr", "mk"), ocr="rus"),
-    Script("Greek", languages=("el",), ocr="ell"),
-    Script("Armenian", languages=("hy",), ocr="hye"),
-    Script("Georgian", languages=("ka",), ocr="kat"),
-    Script("Ethiopic", languages=("am",), ocr="amh"),
-    Script("Hebrew", rtl=True, languages=("he",), ocr="heb"),
-    Script("Arabic", rtl=True, languages=("ar", "fa", "ur"), ocr="ara+urd+fas"),
-    Script("Devanagari", prebase="िॎ", virama="्", languages=("hi", "mr", "ne"),
+    Script("Cyrillic", languages=of_script("Cyrillic"), ocr="rus"),
+    Script("Greek", languages=of_script("Greek"), ocr="ell"),
+    Script("Armenian", languages=of_script("Armenian"), ocr="hye"),
+    Script("Georgian", languages=of_script("Georgian"), ocr="kat"),
+    Script("Ethiopic", languages=of_script("Ethiopic"), ocr="amh"),
+    Script("Hebrew", languages=of_script("Hebrew"), rtl=True, ocr="heb"),
+    Script("Arabic", languages=of_script("Arabic"), rtl=True, ocr="ara+urd+fas"),
+    Script("Devanagari", languages=of_script("Devanagari"), prebase="िॎ", virama="्",
            ocr="hin+mar+nep", consonants=((0x0915, 0x0939), (0x0958, 0x095F), (0x0978, 0x097F))),
-    Script("Bengali", prebase="িেৈ", virama="্", languages=("bn", "as"), ocr="ben+asm",
+    Script("Bengali", languages=of_script("Bengali"), prebase="িেৈ", virama="্", ocr="ben+asm",
            consonants=((0x0995, 0x09B9), (0x09CE, 0x09CE), (0x09DC, 0x09DF), (0x09F0, 0x09F1))),
-    Script("Gurmukhi", prebase="ਿ", virama="੍", languages=("pa",), ocr="pan",
+    Script("Gurmukhi", languages=of_script("Gurmukhi"), prebase="ਿ", virama="੍", ocr="pan",
            consonants=((0x0A15, 0x0A39), (0x0A59, 0x0A5E))),
-    Script("Gujarati", prebase="િ", virama="્", languages=("gu",), ocr="guj",
+    Script("Gujarati", languages=of_script("Gujarati"), prebase="િ", virama="્", ocr="guj",
            consonants=((0x0A95, 0x0AB9),)),
-    Script("Oriya", prebase="େୈ", virama="୍", languages=("or",), ocr="ori",
+    Script("Oriya", languages=of_script("Oriya"), prebase="େୈ", virama="୍", ocr="ori",
            consonants=((0x0B15, 0x0B39), (0x0B5C, 0x0B5F), (0x0B71, 0x0B71))),
-    Script("Tamil", prebase="ெேை", virama="்", languages=("ta",), ocr="tam",
+    Script("Tamil", languages=of_script("Tamil"), prebase="ெேை", virama="்", ocr="tam",
            consonants=((0x0B95, 0x0BB9),)),
-    Script("Telugu", virama="్", languages=("te",), ocr="tel", consonants=((0x0C15, 0x0C39),)),
-    Script("Kannada", virama="್", languages=("kn",), ocr="kan", consonants=((0x0C95, 0x0CB9),)),
-    Script("Malayalam", prebase="െേൈ", virama="്", languages=("ml",), ocr="mal",
+    Script("Telugu", languages=of_script("Telugu"), virama="్", ocr="tel", consonants=((0x0C15, 0x0C39),)),
+    Script("Kannada", languages=of_script("Kannada"), virama="್", ocr="kan", consonants=((0x0C95, 0x0CB9),)),
+    Script("Malayalam", languages=of_script("Malayalam"), prebase="െേൈ", virama="്", ocr="mal",
            consonants=((0x0D15, 0x0D3A),)),
-    Script("Sinhala", prebase="ෙේෛ", virama="්", languages=("si",), ocr="sin",
+    Script("Sinhala", languages=of_script("Sinhala"), prebase="ෙේෛ", virama="්", ocr="sin",
            consonants=((0x0D9A, 0x0DC6),)),
-    Script("Thai", spaced=False, languages=("th",), ocr="tha"),
-    Script("Lao", spaced=False, languages=("lo",), ocr="lao"),
-    Script("Khmer", spaced=False, languages=("km",), ocr="khm"),
-    Script("Myanmar", spaced=False, languages=("my",), ocr="mya"),
-    Script("Tibetan", spaced=False),
-    Script("Han", spaced=False, languages=("zh", "ja"), ocr="chi_sim+chi_tra+jpn",
+    Script("Thai", languages=of_script("Thai"), spaced=False, ocr="tha"),
+    Script("Lao", languages=of_script("Lao"), spaced=False, ocr="lao"),
+    Script("Khmer", languages=of_script("Khmer"), spaced=False, ocr="khm"),
+    Script("Myanmar", languages=of_script("Myanmar"), spaced=False, ocr="mya"),
+    Script("Tibetan", languages=of_script("Tibetan"), spaced=False, ocr="bod"),
+    Script("Syriac", languages=of_script("Syriac"), rtl=True, ocr="syr"),
+    Script("Thaana", languages=of_script("Thaana"), rtl=True, ocr="div"),
+    Script("Cherokee", languages=of_script("Cherokee"), ocr="chr"),
+    Script("Canadian_Aboriginal", languages=of_script("Canadian_Aboriginal"), ocr="iku"),
+    Script("Han", languages=of_script("Han") + ("ja",), spaced=False, ocr="chi_sim+chi_tra+jpn",
            ocr_vertical="jpn_vert+chi_sim_vert"),
-    Script("Kana", spaced=False, languages=("ja",), ocr="jpn", ocr_vertical="jpn_vert"),
-    Script("Hangul", languages=("ko",), ocr="kor", ocr_vertical="kor_vert"),
+    Script("Kana", languages=of_script("Kana"), spaced=False, ocr="jpn", ocr_vertical="jpn_vert"),
+    Script("Hangul", languages=of_script("Hangul"), ocr="kor", ocr_vertical="kor_vert"),
     Script("Other"),
 ]}
 

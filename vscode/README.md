@@ -21,8 +21,6 @@ text.
 
 ```bash
 pip install "trueglyph[all]"
-# not on PyPI yet? install from GitHub:
-pip install "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph"
 ```
 
 For scanned pages, install [Tesseract](https://github.com/tesseract-ocr/tesseract) and its script models.

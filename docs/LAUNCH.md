@@ -22,10 +22,6 @@ setup in an account only you can open; until then that job fails (PyPI) or is sk
 
 Secrets and variables live in the repo under *Settings -> Secrets and variables -> Actions*.
 
-After PyPI is live, switch `.claude-plugin/plugin.json` and `skills/read-pdf-faithfully/SKILL.md` from the
-`git+https://...` form back to plain `trueglyph[all]` (faster), and drop the "until the PyPI release" note in the
-README.
-
 New version: bump `version` in `pyproject.toml`, `server.json` (twice) and `vscode/package.json`, then publish a
 GitHub release `vX.Y.Z`.
 

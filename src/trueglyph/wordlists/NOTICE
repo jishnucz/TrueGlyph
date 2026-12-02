@@ -1,5 +1,12 @@
-The word lists in this folder are extracted from the dictionaries (lstm-word-dawg) of the Tesseract OCR models in
-https://github.com/tesseract-ocr/tessdata_best, licensed under the Apache License 2.0
+The word lists in this folder (<language>.txt.xz) are extracted from the dictionaries (lstm-word-dawg) of the
+Tesseract OCR models in https://github.com/tesseract-ocr/tessdata_best and https://github.com/tesseract-ocr/tessdata_fast
+(the two hold identical dictionaries), licensed under the Apache License 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). They were extracted with Tesseract's combine_tessdata and
-dawg2wordlist tools by bench/wordlists.py and are used unchanged apart from Unicode normalisation (NFC; Malayalam chillu letters in one encoding; zero-width
-joiners removed), sorting and removing duplicates.
+dawg2wordlist tools by bench/wordlists.py and changed only by Unicode normalisation (NFC; Malayalam chillu letters in
+one encoding; Urdu/Persian hamza on yeh in one encoding; zero-width joiners removed), keeping entries made of letters
+and marks, sorting, removing duplicates and, for lists above 250,000 entries, keeping the shortest 250,000.
+
+profiles.json.xz holds character-trigram statistics (300 weights per language) computed by bench/wordlists.py from
+those word lists and, for the languages wordfreq covers, from wordfreq's word frequencies
+(https://github.com/rspeer/wordfreq; data under the Creative Commons Attribution-ShareAlike 4.0 license,
+https://creativecommons.org/licenses/by-sa/4.0/). The profiles in this file are shared under the same license.

@@ -6,6 +6,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from . import lexicon
+from .languages import normalize
 from .scripts import SCRIPTS, Script, is_consonant, script_of
 from .signals import (CJK, CJK_COMPAT, HIDDEN, LIGATURE, PRESENTATION, PUNCT_END, T, _is_mark, hyphen_breaks, letter_spaced,
                       measure, repeated_marks, split_glued)
@@ -239,6 +240,7 @@ def repair(text: str, lang: str | None = None) -> Repaired:
     """Repair only what was detected: each repair runs when its own signal fires on this page (thresholds from
     calibration on clean text in 388 languages, where these signals stay at or near zero)."""
     r = Repaired(unicodedata.normalize("NFC", text))
+    lang = normalize(lang)
     remove_control(r)
     presentation_forms(r)
     ligatures_and_hidden(r)

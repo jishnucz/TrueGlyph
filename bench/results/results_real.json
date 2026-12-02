@@ -15,7 +15,7 @@
    "trueglyph_engines": [
     "tesseract:amh"
    ],
-   "seconds": 8.3
+   "seconds": 5.3
   },
   {
    "doc": "ohchr_arm",
@@ -32,7 +32,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 10.2
+   "seconds": 5.1
   },
   {
    "doc": "ohchr_bms",
@@ -49,7 +49,7 @@
    "trueglyph_engines": [
     "tesseract:mya"
    ],
-   "seconds": 46.4
+   "seconds": 22.7
   },
   {
    "doc": "ohchr_bng",
@@ -66,7 +66,7 @@
    "trueglyph_engines": [
     "tesseract:ben+asm"
    ],
-   "seconds": 10.1
+   "seconds": 4.7
   },
   {
    "doc": "ohchr_chn",
@@ -83,7 +83,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.5
+   "seconds": 0.3
   },
   {
    "doc": "ohchr_eng",
@@ -100,7 +100,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 7.0
+   "seconds": 3.0
   },
   {
    "doc": "ohchr_frn",
@@ -117,7 +117,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 7.9
+   "seconds": 4.2
   },
   {
    "doc": "ohchr_geo",
@@ -134,7 +134,7 @@
    "trueglyph_engines": [
     "tesseract:kat"
    ],
-   "seconds": 15.6
+   "seconds": 8.4
   },
   {
    "doc": "ohchr_ger",
@@ -151,7 +151,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 11.4
+   "seconds": 6.1
   },
   {
    "doc": "ohchr_gjr",
@@ -168,7 +168,7 @@
    "trueglyph_engines": [
     "tesseract:guj"
    ],
-   "seconds": 8.5
+   "seconds": 5.9
   },
   {
    "doc": "ohchr_grk",
@@ -185,7 +185,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 6.8
+   "seconds": 5.1
   },
   {
    "doc": "ohchr_hbr",
@@ -202,7 +202,7 @@
    "trueglyph_engines": [
     "tesseract:heb"
    ],
-   "seconds": 5.2
+   "seconds": 4.6
   },
   {
    "doc": "ohchr_hnd",
@@ -219,7 +219,7 @@
    "trueglyph_engines": [
     "tesseract:hin+mar+nep"
    ],
-   "seconds": 7.4
+   "seconds": 6.2
   },
   {
    "doc": "ohchr_jpn",
@@ -237,7 +237,7 @@
     "docling-parse",
     "pymupdf"
    ],
-   "seconds": 0.5
+   "seconds": 0.3
   },
   {
    "doc": "ohchr_khm",
@@ -254,7 +254,7 @@
    "trueglyph_engines": [
     "tesseract:khm"
    ],
-   "seconds": 13.0
+   "seconds": 9.2
   },
   {
    "doc": "ohchr_kjv",
@@ -271,7 +271,7 @@
    "trueglyph_engines": [
     "tesseract:kan"
    ],
-   "seconds": 4.8
+   "seconds": 10.8
   },
   {
    "doc": "ohchr_kkn",
@@ -288,7 +288,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.3
+   "seconds": 0.5
   },
   {
    "doc": "ohchr_mjs",
@@ -306,7 +306,7 @@
     "pymupdf",
     "tesseract:mal"
    ],
-   "seconds": 13.5
+   "seconds": 31.9
   },
   {
    "doc": "ohchr_mrt",
@@ -323,7 +323,7 @@
    "trueglyph_engines": [
     "tesseract:hin+mar+nep"
    ],
-   "seconds": 6.7
+   "seconds": 16.6
   },
   {
    "doc": "ohchr_nep",
@@ -340,7 +340,7 @@
    "trueglyph_engines": [
     "tesseract:hin+mar+nep"
    ],
-   "seconds": 8.6
+   "seconds": 19.5
   },
   {
    "doc": "ohchr_nol",
@@ -357,7 +357,7 @@
    "trueglyph_engines": [
     "tesseract:lao"
    ],
-   "seconds": 20.6
+   "seconds": 4.8
   },
   {
    "doc": "ohchr_pnj1",
@@ -374,7 +374,7 @@
    "trueglyph_engines": [
     "tesseract:pan"
    ],
-   "seconds": 15.4
+   "seconds": 6.6
   },
   {
    "doc": "ohchr_prs",
@@ -392,7 +392,7 @@
     "pymupdf",
     "tesseract:ara+urd+fas"
    ],
-   "seconds": 13.3
+   "seconds": 7.5
   },
   {
    "doc": "ohchr_rus",
@@ -409,7 +409,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 11.2
+   "seconds": 3.6
   },
   {
    "doc": "ohchr_spn",
@@ -426,7 +426,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 5.2
+   "seconds": 4.2
   },
   {
    "doc": "ohchr_tam",
@@ -443,7 +443,7 @@
    "trueglyph_engines": [
     "tesseract:tam"
    ],
-   "seconds": 16.1
+   "seconds": 15.1
   },
   {
    "doc": "ohchr_thj",
@@ -460,7 +460,7 @@
    "trueglyph_engines": [
     "tesseract:tha"
    ],
-   "seconds": 6.7
+   "seconds": 4.9
   },
   {
    "doc": "ohchr_urd",
@@ -477,7 +477,7 @@
    "trueglyph_engines": [
     "tesseract:ara+urd+fas"
    ],
-   "seconds": 6.8
+   "seconds": 5.0
   },
   {
    "doc": "ohchr_vie",
@@ -494,7 +494,7 @@
    "trueglyph_engines": [
     "tesseract:vie"
    ],
-   "seconds": 5.2
+   "seconds": 7.8
   }
  ],
  "detection": [

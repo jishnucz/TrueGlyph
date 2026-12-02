@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.jishnucz/trueglyph -->
 
-[![CI](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml/badge.svg)](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jishnucz/TrueGlyph/blob/main/LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+[![PyPI](https://img.shields.io/pypi/v/trueglyph.svg)](https://pypi.org/project/trueglyph/) [![CI](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml/badge.svg)](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jishnucz/TrueGlyph/blob/main/LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
 **Know when the text you pulled out of a PDF is wrong — in any script — and get the right text instead.**
 
@@ -34,7 +34,7 @@ Japanese (vertical)
 ```
 
 **Contents:** [Quick start](#quick-start) · [Trust levels](#trust-levels) · [Use it from your tools](#use-it-from-your-tools)
-· [How it works](#how-it-works) · [Results](#results) · [Limitations](#limitations) ·
+· [How it works](#how-it-works) · [Languages](#languages) · [Results](#results) · [Limitations](#limitations) ·
 [Configuration](#configuration) · [Development](#development) · [Contributing](#contributing)
 
 ## Quick start
@@ -42,19 +42,18 @@ Japanese (vertical)
 Python 3.10 or newer.
 
 ```bash
-pip install "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph"   # PyMuPDF + other extractors, word lists, MCP server
+pip install "trueglyph[all]"      # PyMuPDF + the other extractors, word lists and the MCP server
 trueglyph demo                    # see the problem and the fix, no files needed
 trueglyph read report.pdf         # check your own PDF
 ```
 
-Once the PyPI release is out this becomes `pip install "trueglyph[all]"`. Without git, download the wheel from
-[Releases](https://github.com/jishnucz/TrueGlyph/releases) and run `pip install "trueglyph-0.1.0-py3-none-any.whl[all]"`.
-Installing without `[all]` gives PyMuPDF only: fewer checks and no MCP server.
+`pip install trueglyph` (PyMuPDF only) also works, with fewer checks and no MCP server. The latest development
+version: `pip install "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph"`.
 
 Nothing to install at all, with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uvx --from "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph" trueglyph demo
+uvx --from "trueglyph[all]" trueglyph demo
 ```
 
 **Scanned pages need Tesseract** (optional; without it, scanned pages are reported as `none` instead of read):
@@ -65,9 +64,9 @@ uvx --from "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph" trueglyp
 | macOS | `brew install tesseract tesseract-lang` |
 | Debian / Ubuntu | `sudo apt install tesseract-ocr tesseract-ocr-hin tesseract-ocr-tha ...` (one package per language) |
 
-For the best accuracy, download the models for your scripts from
-[tessdata_best](https://github.com/tesseract-ocr/tessdata_best) into a `.tessdata` folder in your working directory,
-or point `TRUEGLYPH_TESSDATA` at them.
+You do not need to install language packs: when a page needs a model Tesseract lacks (Hindi, Thai, Syriac...),
+TrueGlyph downloads it once from [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) into a per-user cache.
+Only models it has decided to use are fetched; set `TRUEGLYPH_NO_DOWNLOAD=1` to turn this off (offline machines).
 
 ## Trust levels
 
@@ -131,17 +130,15 @@ agent what each trust level means.
 ```bash
 claude mcp add trueglyph -- trueglyph-mcp     # Claude Code, if you pip-installed it
 # nothing installed? let uvx fetch it:
-claude mcp add trueglyph -- uvx --from "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph" trueglyph-mcp
+claude mcp add trueglyph -- uvx --from "trueglyph[all]" trueglyph-mcp
 ```
 
 Claude Desktop, Cursor and other MCP clients (`mcpServers` config):
 
 ```json
-{ "trueglyph": { "command": "uvx",
-                 "args": ["--from", "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph", "trueglyph-mcp"] } }
+{ "trueglyph": { "command": "uvx", "args": ["--from", "trueglyph[all]", "trueglyph-mcp"] } }
 ```
 
-After the PyPI release, `"trueglyph[all]"` alone is enough in place of the `git+` form.
 
 ### RAG frameworks
 
@@ -199,10 +196,44 @@ For each page TrueGlyph:
 | `hyphen_breaks`, `glued_words`, `letter_spaced`: `infor- mation`, `Achainofthought`, `S U M M A R Y` | all extractors | join or split into known words only; compounds in German, Dutch or Finnish are never split |
 | `ligatures`, `hidden_chars`: ﬁ ﬂ, soft hyphens, zero-width characters | many tools | expand / remove |
 | `few_known_words`, `ocr_low_confidence`: garbled text or the wrong OCR model | legacy fonts, OCR | try other models; report |
+| `unknown_language` (`medium`, not damage): the text matches no word list | a language without a list | none needed; pass `--lang` if you know it |
 | `no_text_layer`, `engine_returned_nothing` | scans; an extractor that fails silently | OCR; use another extractor |
 
 Thresholds come from calibration: on clean text in **388 languages** (`bench/calibrate.py`) the structural signals
 stay at zero.
+
+## Languages
+
+Every script and language works: TrueGlyph's script rules apply to any text, so nothing is refused. How deeply a
+page is checked depends on what exists for its language:
+
+| Level | Languages | What is checked |
+|---|---|---|
+| **Script rules** | any language in any of the 30 scripts below, and anything else | lost and unmapped glyphs, vowel signs out of place, glyph codes, reversed lines, broken font mappings, split CJK, wrap breaks, ... |
+| **+ word lists** | 103 languages (40 with frequencies from wordfreq, 63 from the dictionaries in Tesseract's models) | garbled and run-together words, wrong OCR model, split and hyphenated words, which extractor read best |
+| **+ OCR** | the 120+ languages Tesseract reads; missing models are downloaded once | scanned pages, broken text layers |
+
+The language is found automatically (character-trigram profiles pick the nearest word lists; the right one for 95 of
+105 clean UDHR texts, the misses being close relatives such as Croatian and Bosnian). A language with no word list is
+not mistaken for damage: its pages are rated `medium` with `unknown_language`, checked by script rules. Measured on
+clean text in all 388 UDHR languages: **no page rated `low`** (before this check: 258).
+
+| Script | Languages with word lists (* = script rules only) |
+|---|---|
+| Latin | English, Spanish, French, Portuguese, German, Indonesian, Malay, Vietnamese, Turkish, Italian, Polish, Dutch, Romanian, Swahili, Filipino, Czech, Hungarian, Swedish, Uzbek, Azerbaijani, Yoruba, Cebuano, Javanese, Sundanese, Kurdish, Danish, Finnish, Slovak, Norwegian, Croatian, Bosnian, Serbo-Croatian, Albanian, Lithuanian, Slovenian, Latvian, Estonian, Catalan, Galician, Basque, Afrikaans, Haitian Creole, Quechua, Irish, Welsh, Icelandic, Maltese, Luxembourgish, Breton, Occitan, Corsican, Frisian, Scottish Gaelic, Faroese, Maori, Tongan, Esperanto, Latin |
+| Cyrillic | Russian, Ukrainian, Kazakh, Belarusian, Bulgarian, Serbian, Kyrgyz, Tajik, Mongolian, Macedonian, Tatar* |
+| Arabic | Arabic, Persian, Urdu, Pashto, Sindhi, Uyghur |
+| Hebrew · Syriac · Thaana | Hebrew, Yiddish · Syriac · Dhivehi |
+| Greek · Armenian · Georgian · Ethiopic | Greek, Ancient Greek · Armenian · Georgian · Amharic, Tigrinya |
+| Devanagari · Bengali | Hindi, Marathi, Nepali, Sanskrit · Bengali, Assamese |
+| Gurmukhi · Gujarati · Oriya | Punjabi · Gujarati · Odia |
+| Tamil · Telugu · Kannada · Malayalam · Sinhala | Tamil · Telugu · Kannada · Malayalam · Sinhala |
+| Thai · Lao · Khmer · Myanmar | Thai · Lao · Khmer · Burmese (no spaces between words: text is segmented with the dictionary) |
+| Han · Kana · Hangul | Chinese*, Japanese*, Korean* (script rules for CJK: fragmentation, look-alike characters, wrap breaks) |
+| Tibetan · Cherokee · Canadian Aboriginal | Tibetan*, Dzongkha*, Cherokee* · Inuktitut |
+
+`--lang` / `lang=` takes ISO 639-1 codes (`hi`, `pt-BR`, `no` are understood), or ISO 639-3 where there is none
+(`ceb`, `fil`, `grc`, `syr`, `chr`).
 
 ## Results
 
@@ -274,8 +305,9 @@ All 24 badly damaged readings were flagged; 56 of 57 damaged readings were flagg
 Every paper had words split by line-break hyphenation (about 119 per paper: `imple- mentation`), and PyMuPDF or
 pdfminer left placeholders for unmapped symbols in 21–22 of them. TrueGlyph joins hyphenated words only into real
 words (`well-known`, `k-means` stay as they are) and raises **no false alarms**: reference lists full of names and
-code listings stay `high`; the 4 pages it flags really lost characters. A clean 26-page paper is checked in under a
-second.
+code listings stay `high`; the 4 pages it flags really lost characters. A clean 26-page paper is checked in about two
+seconds; papers where PyMuPDF loses symbols take longer, because the pages are read again with the other extractors
+and the best reading is kept.
 
 ## Limitations
 
@@ -284,12 +316,12 @@ second.
   segmentations, image upscaling and a second OCR engine (EasyOCR: worse on the Urdu, no Malayalam model): Urdu
   printed in Nastaliq, and Malayalam scanned at about 60 dpi in the old script. Both stay `low`: flagged, not
   recovered.
-- **Word lists.** Words are checked with frequency lists (wordfreq) for about 40 languages and with dictionaries
-  taken from Tesseract's models for 17 more: Marathi, Nepali, Malayalam, Kannada, Telugu, Sinhala, Gujarati,
-  Punjabi, Odia, Assamese, Amharic, Georgian and Armenian, plus Thai, Lao, Khmer and Burmese, whose text is first
-  split into dictionary words because they are written without spaces. Those dictionaries have no frequencies and
-  include word fragments, so they flag garbled text and split words but do not rank readings. Chinese, Japanese and
-  Korean are checked by script rules only (`checks: structural`).
+- **Languages without a word list** (most of the world's ~7,000, and Chinese, Japanese, Korean, Tibetan) are
+  checked by script rules only and rated at most `medium`: garbled text in such a language is still caught when its
+  word shapes or script structure are broken, but subtle damage that only a dictionary would notice is not. The
+  Tesseract dictionaries (63 languages) have no frequencies and include fragments, so they flag damage but do not
+  rank readings; for a few (Sanskrit, Kyrgyz, Yoruba, Cebuano, Tigrinya) they cover only a quarter to a third of
+  clean text, so only heavy damage is flagged there.
 - **Trust levels are calibrated heuristics, not probabilities.** Measured honesty is shown above.
 - **Speed:** text-layer pages take milliseconds to a fraction of a second. OCR with Tesseract's best models takes
   seconds per page (pages run in parallel). When the script of a scan is unclear, a model contest adds a one-off
@@ -303,6 +335,8 @@ second.
 | Setting | Purpose |
 |---|---|
 | `TRUEGLYPH_TESSDATA` | folder with Tesseract models (`*.traineddata`); default `./.tessdata`, then Tesseract's own |
+| `TRUEGLYPH_NO_DOWNLOAD` | set to `1` to never download missing OCR models |
+| `TRUEGLYPH_CACHE` | where downloaded models go (default: `%LOCALAPPDATA%\trueglyph` on Windows, `~/.cache/trueglyph` elsewhere) |
 | `TRUEGLYPH_TESSERACT` | path to the `tesseract` executable if it is not on `PATH` |
 | `--lang` / `lang=` | ISO 639-1 language hint: picks the OCR model and word list directly |
 | `--no-ocr` / `ocr=False` | never run OCR (scanned pages then come back as `none`) |
@@ -315,7 +349,7 @@ number that does not exist (`trueglyph: error: report.pdf has 3 page(s); there i
 ```bash
 git clone https://github.com/jishnucz/TrueGlyph && cd TrueGlyph
 pip install -e ".[dev]"            # editable install with pytest
-pytest                             # 47 tests, including an end-to-end MCP session and OCR when Tesseract is present
+pytest                             # 53 tests, including an end-to-end MCP session and OCR when Tesseract is present
 ```
 
 Reproduce the benchmark:
@@ -350,6 +384,6 @@ really says. Pull requests are welcome; run `pytest` first. Each new check needs
 
 ## License
 
-MIT. The bundled word lists in `src/trueglyph/wordlists/` come from the Tesseract OCR models (Apache-2.0; see the
-NOTICE file there). Benchmark PDFs are derived from the Universal Declaration of Human Rights (public domain / UN)
+MIT. The bundled word lists in `src/trueglyph/wordlists/` come from the Tesseract OCR models (Apache-2.0), and the
+language profiles there are partly derived from wordfreq's data (CC BY-SA 4.0); see the NOTICE file there. Benchmark PDFs are derived from the Universal Declaration of Human Rights (public domain / UN)
 and OHCHR publications.

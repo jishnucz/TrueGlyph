@@ -102,10 +102,21 @@ def issues_from(s: Signals) -> list[Issue]:
         script = SCRIPTS.get(s.profile.main)
         other_lang = script and any(not lexicon.supported(l) for l in script.languages)
         sure_ocr = m.get("ocr_confidence", 0) >= T.ocr_confidence[1]
-        add("few_known_words", rel < T.known_words[1],
+        # Few known words alone do not show damage: most of the world's languages have no word list, and their
+        # clean text scores low against the nearest one (measured: 239 of 388 clean UDHR translations, Asturian
+        # against Spanish, Kapampangan against Filipino). They count when something else says the text is this
+        # language or is damaged: a language hint, OCR, a severe structural issue, word shapes no orthography has
+        # (garble_shape_share: clean <= 0.05, technical English <= 0.23, legacy-font garble >= 0.30), or a script whose language is certain.
+        evidence = (m.get("lang_hinted") or "ocr_confidence" in m or s.lang in lexicon.SEGMENTED
+                    or m.get("garble_shape_share", 0) >= T.garble_shape
+                    or any(i.severity == "severe" for i in out))
+        add("few_known_words", rel < T.known_words[1] and evidence,
             "severe" if rel < T.known_words[0] and not (other_lang and sure_ocr) else "moderate", rel,
             f"Far fewer real {s.lang} words than correct text has: garbled, the wrong OCR model, or a language "
             "without a word list.", repairable=False)
+        add("unknown_language", rel < T.known_words[1] and not evidence, "moderate", rel,
+            f"The text does not match any word list (nearest: {s.lang}): a language TrueGlyph has no list for, "
+            "or unusual text. Checked by script rules only; pass the language if you know it.", repairable=False)
     if "ocr_confidence" in m:
         c = m["ocr_confidence"]
         add("ocr_low_confidence", c < T.ocr_confidence[1], "severe" if c < T.ocr_confidence[0] else "moderate",

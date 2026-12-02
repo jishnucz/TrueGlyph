@@ -83,7 +83,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.1
   },
   {
    "doc": "deu",
@@ -100,7 +100,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.1
   },
   {
    "doc": "ell",
@@ -117,7 +117,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.1
   },
   {
    "doc": "eng",
@@ -151,7 +151,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.4
+   "seconds": 0.2
   },
   {
    "doc": "heb",
@@ -168,7 +168,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.4
+   "seconds": 0.2
   },
   {
    "doc": "hin",
@@ -185,7 +185,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.4
+   "seconds": 0.2
   },
   {
    "doc": "hye",
@@ -202,7 +202,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.1
   },
   {
    "doc": "jpn",
@@ -219,7 +219,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.1
   },
   {
    "doc": "jpn_vert",
@@ -238,7 +238,7 @@
     "pymupdf",
     "pypdf"
    ],
-   "seconds": 0.3
+   "seconds": 0.2
   },
   {
    "doc": "kan",
@@ -272,7 +272,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.1
   },
   {
    "doc": "khm",
@@ -323,7 +323,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.4
+   "seconds": 0.2
   },
   {
    "doc": "mal",
@@ -357,7 +357,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.3
+   "seconds": 0.2
   },
   {
    "doc": "mya",
@@ -374,7 +374,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.4
+   "seconds": 0.3
   },
   {
    "doc": "nep",
@@ -391,7 +391,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.3
+   "seconds": 0.2
   },
   {
    "doc": "pan",
@@ -408,7 +408,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.3
+   "seconds": 0.2
   },
   {
    "doc": "pes",
@@ -425,7 +425,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.3
+   "seconds": 0.2
   },
   {
    "doc": "rus",
@@ -442,7 +442,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.2
+   "seconds": 0.1
   },
   {
    "doc": "tam",
@@ -476,7 +476,7 @@
    "trueglyph_engines": [
     "pymupdf"
    ],
-   "seconds": 0.3
+   "seconds": 0.2
   },
   {
    "doc": "urd",
@@ -493,7 +493,7 @@
    "trueglyph_engines": [
     "pypdf"
    ],
-   "seconds": 0.3
+   "seconds": 0.2
   },
   {
    "doc": "vie",

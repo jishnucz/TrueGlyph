@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 from . import lexicon
 from .engines import PageInfo
+from .languages import normalize
 from .scripts import SCRIPTS, ScriptProfile, is_consonant, profile, script_of
 
 PRESENTATION = re.compile("[יִ-﷿ﹰ-﻿]")          # Arabic/Hebrew presentation forms
@@ -43,6 +44,7 @@ class T:
     glued_words = 0.003        # long unknown tokens that split into known words, per token
     letter_spaced = 0.002      # letter-spaced words (S U M M A R Y) that are known words, per token
     known_words = (0.5, 0.75)  # severe / moderate below these fractions of the language's clean-text coverage
+    garble_shape = 0.25        # share of words shaped like legacy-font garble (see garble_shape)
     ocr_confidence = (60, 75)  # severe / moderate below these mean OCR word confidences
 
 
@@ -57,7 +59,15 @@ CLEAN_COVERAGE = {"en": 1.0, "de": 1.0, "fr": 1.0, "es": 1.0, "it": 1.0, "nl": .
                   # no clean text at hand: set low like Kannada/Malayalam, so they flag garble but never clean text
                   "te": .6, "si": .6, "or": .6, "as": .6,
                   # scripts without spaces: share of letters covered by dictionary words of 3+ characters
-                  "th": .89, "lo": .97, "km": .98, "my": .97}
+                  "th": .89, "lo": .97, "km": .98, "my": .97,
+                  # added with the full language table: lowest coverage on clean UDHR text in the list's script
+                  "af": 1.0, "az": .85, "be": .83, "br": .68, "bs": .95, "ceb": .34, "co": .94, "cy": .97, "dv": .82,
+                  "eo": .7, "et": .91, "eu": .65, "fo": .87, "ga": .83, "gd": .96, "gl": .94, "hr": .64, "ht": .91,
+                  "jv": .96, "kk": .65, "ky": .34, "la": .79, "lb": .97, "lv": .89, "mi": .97, "mn": .96, "mt": .98,
+                  "ps": 1.0, "pt": .99, "qu": .59, "sa": .24, "sq": 1.0, "sr": .94, "su": .97, "sw": .92, "tg": .95,
+                  "ti": .25, "to": .89, "ug": .83, "uz": .57, "yi": .61, "yo": .3,
+                  # no clean text at hand: conservative
+                  "fy": .6, "grc": .6, "iu": .6, "ku": .6, "ms": .6, "oc": .6, "sd": .6, "sh": .6, "syr": .6}
 
 
 INDIC = {"Devanagari", "Bengali", "Gurmukhi", "Gujarati", "Oriya", "Tamil", "Telugu", "Kannada", "Malayalam",
@@ -131,9 +141,12 @@ class Signals:
 
 def measure(text: str, page: PageInfo | None = None, lang: str | None = None) -> Signals:
     text = unicodedata.normalize("NFC", text)
+    lang = normalize(lang)
     prof = profile(text)
     s = SCRIPTS.get(prof.main, SCRIPTS["Other"])
     m: dict = {"letters": prof.letters, "main_script": prof.main, "script_share": round(prof.share, 3)}
+    if lang:
+        m["lang_hinted"] = True
     if page is not None:
         m["page_images"], m["page_drawings"] = page.images, page.drawings
     per_k = 1000 / max(prof.letters, 1)
@@ -144,6 +157,7 @@ def measure(text: str, page: PageInfo | None = None, lang: str | None = None) ->
     visible = [c for c in text if not c.isspace()]
     symbols = sum(1 for c in visible if unicodedata.category(c) in ("So", "Co"))
     m["symbol_share"] = symbols / max(len(visible), 1)
+    m["garble_shape_share"] = garble_shape(text)
     m["symbols"] = symbols
     m["ligatures_per_k"] = len(LIGATURE.findall(text)) * per_k
     m["cjk_compat_per_k"] = len(CJK_COMPAT.findall(text)) * per_k
@@ -209,6 +223,7 @@ def measure(text: str, page: PageInfo | None = None, lang: str | None = None) ->
         v = lexicon.validity(text, lang)
         if v is not None:
             m["lexicon_validity"], m["lang_used"] = v, lang
+            m["lang_similarity"] = round(lexicon.similarity(text[:3000], lang), 3)
             if s.rtl:  # visual-order extraction reverses each line; reversed text then has far fewer real words
                 rev = "\n".join(l[::-1] for l in text.splitlines())
                 m["lexicon_validity_reversed"] = lexicon.validity(rev, lang) or 0.0
@@ -220,6 +235,29 @@ def measure(text: str, page: PageInfo | None = None, lang: str | None = None) ->
             m["glued_word_rate"] = sum(1 for t in set(lexicon.tokens(text)) if split_glued(t, lang)) / n_tok
             m["letter_spaced_rate"] = len(letter_spaced(text, lang)) / n_tok
     return Signals(prof, lang if lexicon.supported(lang) else None, m)
+
+
+# inside a word these never occur in real orthographies; ':' (vowel length), '´' and quote-like letters do
+_GARBLE_CATS = {"Nd", "Sm", "Sc", "So", "Ps", "Pe"}
+
+
+def garble_shape(text: str) -> float:
+    """Share of words shaped like legacy-font garble: a capital after a small letter inside the word
+    ('esckþIRbkas') or a digit, bracket, comma or symbol between its letters (',fh,fhjcekb', 'cbylbcc7'). Measured:
+    clean UDHR text in 310 Latin-script languages <= 0.05; technical English (S2E, AdaQ, ProbFaS, Qwen3) <= 0.23
+    on 614 arXiv pages; legacy-font readings 0.30-0.98."""
+    words = [w.strip(".,;:!?()[]{}\"'«»“”„<>") for w in text.split()]
+    words = [w for w in words if sum(c.isalpha() for c in w) >= 2]
+    if not words:
+        return 0.0
+    odd = 0
+    for w in words:
+        if w.isalpha() and (w.islower() or w.istitle() or w.isupper()):  # ordinary words: the common case, fast
+            continue
+        flip = any(a.islower() and b.isupper() for a, b in zip(w, w[1:]))
+        inner = any(unicodedata.category(c) in _GARBLE_CATS or c in ",;" for c in w[1:-1])
+        odd += flip or inner
+    return odd / len(words)
 
 
 def _split_rate(text: str, lang: str) -> float:

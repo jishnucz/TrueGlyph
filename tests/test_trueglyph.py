@@ -321,3 +321,57 @@ def test_scripts_without_spaces_are_checked_by_segmenting_with_the_dictionary():
     letters = list(thai)
     random.Random(1).shuffle(letters)
     assert lexicon.validity(thai, "th") > 0.8 > 0.4 > lexicon.validity("".join(letters), "th")
+
+
+# --- every language: a language without a word list is not 'damaged'; one with a list is identified ---------------
+ASTURIAN = ("Visto que la llibertá, la xusticia y la paz en mundu sofítense na reconocencia de la dignidá intrínseca y "
+            "de los drechos iguales y inayenables de tolos miembros que formen la familia humana; Visto que desconocer o "
+            "facer de menos los drechos humanos foi la causa d'actos xabaces y dañibles pa la conciencia de la "
+            "humanidá, y que se proclamó, comu aspiración cimera del home, el llogru d'un mundu")
+CZECH = ("že uznání přirozené důstojnosti a rovných a nezcizitelných práv členů lidské rodiny je základem svobody, "
+         "spravedlnosti a míru ve světě, že zneuznání lidských práv a pohrdání jimi vedlo k barbarským činům, "
+         "urážejícím svědomí lidstva, a že vybudování světa, ve kterém lidé, zbavení strachu a nouze, se budou těšit "
+         "svobodě projevu a přesvědčení, bylo prohlášeno za nejvyšší cíl lidu")
+KHMER_LEGACY = ("nHEcgGMBI TsSn³rYmmYy sþIGMBIsiTi§mnusS nigesrIPaBCamUldæan- TaMgLay EdlrdæCasmaCik)anebþCaJcitþGnuvtþbBaØtþi "
+                "énFmμnuBaØshRbCaCati[)ansMerc. esckþIRbkasenH TTYlsÁal;esckþIéføfñÚrCab;BIkMeNIt nigsiTi§esμIPaBKña "
+                "nigsiT§iminGaclk; dUr epÞr b¤dkhUt)anrbs;mnusSCati TaMgGs; edayKμankarEbgEck. ry³eBleRcInqñaM")
+
+
+def test_language_without_a_word_list_is_not_called_damaged():
+    pytest.importorskip("wordfreq")
+    a = assess(ASTURIAN)
+    assert a.trust == "medium" and [i.code for i in a.issues] == ["unknown_language"]
+    assert assess(ASTURIAN, lang="ast").trust != "low"  # a hint without a list changes nothing
+
+
+def test_language_with_a_word_list_is_identified_among_many():
+    pytest.importorskip("wordfreq")
+    a = assess(CZECH)
+    assert a.lang == "cs" and a.trust == "high"
+
+
+def test_legacy_font_garble_is_still_flagged_in_any_language():
+    a = assess(KHMER_LEGACY)
+    assert a.trust == "low" and "few_known_words" in [i.code for i in a.issues]
+
+
+def test_language_hints_are_normalised():
+    from trueglyph.languages import normalize
+    assert [normalize(c) for c in ("pt-BR", "NO", "tl", "zh_CN", "xx")] == ["pt", "nb", "fil", "zh", "xx"]
+
+
+def test_words_keep_their_vowel_marks():
+    from trueglyph.lexicon import tokens
+    assert tokens("مُحَمَّد שָׁלוֹם ދިވެހި") == ["مُحَمَّد", "שָׁלוֹם", "ދިވެހި"]
+
+
+def test_missing_ocr_models_are_fetched_safely(tmp_path, monkeypatch):
+    from trueglyph import engines
+    monkeypatch.setattr(engines, "MODEL_CACHE", tmp_path)
+    assert not engines._cached_model("../../etc/passwd")      # never reaches the URL or the file system
+    monkeypatch.setenv("TRUEGLYPH_NO_DOWNLOAD", "1")
+    assert not engines._cached_model("syr") and not list(tmp_path.iterdir())
+    src = tmp_path / "installed"
+    src.mkdir()
+    (src / "abc.traineddata").write_bytes(b"x" * 200_000)
+    assert engines._cached_model("abc", src) and (tmp_path / "abc.traineddata").exists()  # copied, not fetched

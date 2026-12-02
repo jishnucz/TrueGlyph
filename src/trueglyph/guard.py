@@ -11,6 +11,7 @@ from pathlib import Path
 from .assess import LEVELS, Assessment, Issue, assess
 from .engines import PageInfo, PyMuPDF, Tesseract, available_text_engines
 from .repair import repair
+from .languages import LANGUAGES, normalize
 from .scripts import SCRIPTS
 
 # Tesseract OSD script names -> TrueGlyph script names
@@ -19,7 +20,9 @@ OSD_SCRIPTS = {"Latin": "Latin", "Cyrillic": "Cyrillic", "Greek": "Greek", "Arab
                "Oriya": "Oriya", "Tamil": "Tamil", "Telugu": "Telugu", "Kannada": "Kannada",
                "Malayalam": "Malayalam", "Sinhala": "Sinhala", "Thai": "Thai", "Lao": "Lao", "Khmer": "Khmer",
                "Myanmar": "Myanmar", "Han": "Han", "Japanese": "Kana", "Hangul": "Hangul", "Korean": "Hangul",
-               "Ethiopic": "Ethiopic", "Georgian": "Georgian", "Armenian": "Armenian"}
+               "Ethiopic": "Ethiopic", "Georgian": "Georgian", "Armenian": "Armenian", "Tibetan": "Tibetan",
+               "Syriac": "Syriac", "Thaana": "Thaana", "Cherokee": "Cherokee",
+               "Canadian_Aboriginal": "Canadian_Aboriginal", "Vietnamese": "Latin", "Fraktur": "Latin"}
 # a text layer with these problems may not even be in the right script (legacy fonts map glyphs to Latin codes)
 GARBLE = {"lost_glyphs", "few_known_words", "mixed_script_garble", "vowel_clash", "symbol_garble"}
 # Measured on real scans: right models scored 0.48-0.95, wrong ones at most 0.34; above this the contest stops
@@ -28,12 +31,7 @@ CONTEST_ACCEPT = 0.35  # quality-weighted OCR score a detected script must reach
 SHREDDED = 0.5  # share of fragment lines above which a page is re-read as one block
 OSD_TRUSTED = 5.0  # below this Tesseract's script detection is a guess (measured: Sinhala detected as Arabic, 2.4)
 SIMPLE_SCRIPTS = {"Latin", "Cyrillic", "Greek", "Armenian", "Georgian", "Hangul", "None"}
-LANG_TO_OCR = {"hi": "hin", "mr": "mar", "ne": "nep", "bn": "ben", "pa": "pan", "gu": "guj", "or": "ori",
-               "ta": "tam", "te": "tel", "kn": "kan", "ml": "mal", "si": "sin", "th": "tha", "lo": "lao",
-               "km": "khm", "my": "mya", "ar": "ara", "ur": "urd", "fa": "fas", "he": "heb", "ja": "jpn",
-               "zh": "chi_sim+chi_tra", "ko": "kor", "ru": "rus", "uk": "ukr", "el": "ell", "am": "amh",
-               "ka": "kat", "hy": "hye", "vi": "vie", "en": "eng", "de": "deu", "fr": "fra", "es": "spa",
-               "pt": "por", "it": "ita", "nl": "nld", "pl": "pol", "tr": "tur", "id": "ind", "sw": "swa"}
+LANG_TO_OCR = {code: lang.ocr for code, lang in LANGUAGES.items() if lang.ocr}
 
 
 @dataclass
@@ -103,7 +101,7 @@ class Reader:
         self.engines = engines or available_text_engines()
         self.tess = Tesseract()
         self.ocr = ocr and self.tess.available()
-        self.lang = lang
+        self.lang = normalize(lang)
         self.log = log or (lambda msg: None)
         self._cache: dict = {}
 
@@ -346,7 +344,10 @@ class Reader:
         best = ("eng", -1.0)
         for s in sorted(SCRIPTS.values(), key=lambda s: s.name != guess):
             # every model of the script: 'ara' cannot read an Urdu Nastaliq scan that 'urd' can
-            for model in [m for m in (s.ocr or "").split("+") if m in have]:
+            models = [m for m in (s.ocr or "").split("+") if m in have]
+            if not models and s.name == guess and s.ocr:  # the guessed script is not installed: fetch its model
+                models = s.ocr.split("+")[:1]
+            for model in models:
                 score = self._crop_score(path, i, model)
                 self.log(f"    {model:8} quality-weighted OCR score {score:.3f}")
                 if score > best[1]:

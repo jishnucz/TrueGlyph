@@ -2,7 +2,7 @@
   "name": "trueglyph",
   "displayName": "TrueGlyph: trustworthy PDF text for AI agents",
   "description": "Checks whether text extracted from a PDF can be trusted, in every script (Hindi, Tamil, Thai, Arabic, Urdu, Hebrew, vertical Japanese...), repairs it, falls back to OCR, and gives Copilot agent mode the same tools over MCP.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "trueglyph",
   "license": "MIT",
   "engines": { "vscode": "^1.101.0" },

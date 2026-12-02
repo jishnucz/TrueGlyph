@@ -20,7 +20,7 @@ trueglyph read FILE.pdf --lang hi --json  # optional language hint (ISO 639-1)
 ```
 
 If the TrueGlyph MCP server is connected, call `read_pdf(path)` instead. If `trueglyph` is not installed, run it
-without installing: `uvx --from "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph" trueglyph read FILE.pdf --json` (or `pip install "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph"`).
+without installing: `uvx --from "trueglyph[all]" trueglyph read FILE.pdf --json` (or `pip install "trueglyph[all]"`).
 
 ## Using the result
 

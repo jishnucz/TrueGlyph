@@ -1,5 +1,6 @@
 """Text extraction engines, page by page. Every engine is optional: TrueGlyph uses whatever is installed."""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -155,19 +156,37 @@ class Tesseract(Engine):
     def available(self):
         return bool(self.exe)
 
-    def models(self) -> set[str]:
-        """Installed models: from the configured folder, else ask Tesseract (Linux/macOS packages install them
-        under /usr/share/tesseract-ocr/... which is not next to the executable)."""
+    def _installed(self) -> tuple[set[str], Path | None]:
+        """Models Tesseract already has, and their folder: the configured folder, else ask Tesseract (Linux/macOS
+        packages install them under /usr/share/tesseract-ocr/... which is not next to the executable)."""
         if self.tessdata:
-            return {p.stem for p in Path(self.tessdata).glob("*.traineddata")}
-        if not hasattr(self, "_models"):
+            return {p.stem for p in Path(self.tessdata).glob("*.traineddata")}, Path(self.tessdata)
+        if not hasattr(self, "_system"):
+            self._system = (set(), None)
             try:
                 out = subprocess.run([self.exe, "--list-langs"], capture_output=True, timeout=60)
                 lines = out.stdout.decode("utf-8", "replace").splitlines()
-                self._models = {l.strip() for l in lines[1:] if l.strip() and " " not in l.strip()}
+                folder = re.search(r'"(.+)"', lines[0]) if lines else None
+                self._system = ({l.strip() for l in lines[1:] if l.strip() and " " not in l.strip()},
+                                Path(folder.group(1)) if folder else None)
             except Exception:
-                self._models = set()
-        return self._models
+                pass
+        return self._system
+
+    def models(self) -> set[str]:
+        """Models usable without downloading: installed ones plus those downloaded before."""
+        return self._installed()[0] | {p.stem for p in MODEL_CACHE.glob("*.traineddata")}
+
+    def _resolve(self, langs: str) -> tuple[str, Path | None]:
+        """The models to run and the folder that holds all of them. A model Tesseract lacks is downloaded once
+        into the cache (TrueGlyph's checks chose it: the page's script, a confident script detection, or the
+        caller's language); without it the page would be read with a model for another script."""
+        wanted = [l for l in langs.split("+") if l]
+        installed, folder = self._installed()
+        if all(l in installed for l in wanted):
+            return "+".join(wanted), (Path(self.tessdata) if self.tessdata else None)
+        ok = [l for l in wanted if _cached_model(l, folder if l in installed else None)]
+        return ("+".join(ok), MODEL_CACHE) if ok else ("eng", Path(self.tessdata) if self.tessdata else None)
 
     def page(self, path: str, index: int, langs: str, vertical: bool = False, dpi: int | None = None,
              clip: tuple | None = None, psm: str | None = None) -> tuple[str, float]:
@@ -178,8 +197,7 @@ class Tesseract(Engine):
     def tsv(self, path, index, langs, vertical=False, dpi=None, clip=None, psm=None) -> str:
         """Tesseract's raw TSV output (word boxes and confidences) for one page or clip."""
         import pymupdf
-        have = self.models()
-        langs = "+".join(l for l in langs.split("+") if l in have) or "eng"
+        langs, folder = self._resolve(langs)
         with pymupdf.open(path) as doc, tempfile.TemporaryDirectory() as tmp:
             img = Path(tmp) / "page.png"
             page = doc[index]
@@ -191,9 +209,47 @@ class Tesseract(Engine):
             page.get_pixmap(dpi=dpi or self.DPI, clip=rect).save(img)
             cmd = [self.exe, str(img), "stdout", "-l", langs, "--psm", psm or ("5" if vertical else "3"),
                    "-c", "tessedit_create_tsv=1"]
-            if self.tessdata:
-                cmd += ["--tessdata-dir", str(self.tessdata)]
+            if folder:
+                cmd += ["--tessdata-dir", str(folder)]
             return subprocess.run(cmd, capture_output=True, timeout=300).stdout.decode("utf-8", errors="replace")
+
+
+MODEL_CACHE = Path(os.environ.get("TRUEGLYPH_CACHE") or Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".cache")
+                   / "trueglyph") / "tessdata"
+MODEL_URL = "https://github.com/tesseract-ocr/tessdata_best/raw/main/{}.traineddata"
+
+
+def _cached_model(name: str, installed_in: Path | None = None) -> bool:
+    """Make sure MODEL_CACHE holds the model: copied from where Tesseract has it, else downloaded (unless
+    TRUEGLYPH_NO_DOWNLOAD is set). Returns whether it is there."""
+    target = MODEL_CACHE / f"{name}.traineddata"
+    if target.exists():
+        return True
+    if not re.fullmatch(r"[a-z]{3}(_[a-z]+)*", name):  # only real model names reach the URL or the file system
+        return False
+    MODEL_CACHE.mkdir(parents=True, exist_ok=True)
+    part = target.with_suffix(".part")
+    try:
+        if installed_in and (installed_in / target.name).exists():
+            shutil.copyfile(installed_in / target.name, part)
+        elif os.environ.get("TRUEGLYPH_NO_DOWNLOAD"):
+            return False
+        else:
+            import sys
+            import urllib.request
+            print(f"trueglyph: downloading the Tesseract model '{name}' (once) into {MODEL_CACHE}", file=sys.stderr)
+            with urllib.request.urlopen(MODEL_URL.format(name), timeout=300) as r:
+                part.write_bytes(r.read())
+        if part.stat().st_size < 100_000:  # an error page, not a model
+            part.unlink()
+            return False
+        part.replace(target)
+        return True
+    except Exception as e:
+        import sys
+        print(f"trueglyph: could not get the Tesseract model '{name}': {e}", file=sys.stderr)
+        part.unlink(missing_ok=True)
+        return False
 
 
 def _unspaced(ch: str) -> bool:
