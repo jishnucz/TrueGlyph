@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trueglyph"
-version = "0.2.0"
-description = "Tells AI agents when text extracted from a PDF cannot be trusted - for every script, not just Latin - and repairs it."
+version = "0.2.1"
+description = "Check multilingual PDF text for extraction errors with per-page trust ratings, repairs and optional OCR."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

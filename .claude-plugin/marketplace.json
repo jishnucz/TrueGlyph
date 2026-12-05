@@ -1,6 +1,6 @@
 {
   "name": "trueglyph",
-  "description": "TrueGlyph: faithful PDF text in every script for AI agents.",
+  "description": "TrueGlyph checks multilingual PDF text for extraction errors.",
   "owner": {
     "name": "TrueGlyph"
   },
@@ -8,7 +8,7 @@
     {
       "name": "trueglyph",
       "source": "./",
-      "description": "Faithful PDF text in every script: per-page trust levels, repairs and OCR fallback."
+      "description": "Check multilingual PDF text with per-page trust ratings, repairs and optional OCR."
     }
   ]
 }

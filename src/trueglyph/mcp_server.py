@@ -20,11 +20,12 @@ from .assess import assess
 from .guard import Reader
 from .repair import repair
 
-GUIDE = ("Trust levels: high = use the text; medium = usable, but verify exact quotes; low = do not quote or index "
-         "this page, the text is damaged; none = the page has no usable text (OCR unavailable or failed).")
+GUIDE = ("High means the checks that ran detected no issue. Medium means review the reported warnings. "
+         "Verify exact quotes against the PDF even at high trust. Do not quote or index low-trust pages or pages "
+         "with no usable text. The checks field indicates whether word-list checks ran.")
 
-mcp = Server("trueglyph", instructions="Use read_pdf to read PDFs faithfully in any script, and check_text to "
-             "verify text from other extractors. " + GUIDE)
+mcp = Server("trueglyph", instructions="Use read_pdf to extract PDF text and check for damage. Use check_text to "
+             "assess text from other extractors. " + GUIDE)
 
 
 @mcp.tool()

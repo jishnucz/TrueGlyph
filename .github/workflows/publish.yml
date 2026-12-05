@@ -47,6 +47,8 @@ jobs:
 
   vscode:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: vscode
@@ -55,11 +57,23 @@ jobs:
       OVSX_PAT: ${{ secrets.OVSX_PAT }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci || npm install
       - run: npx tsc -p . && npx vsce package --no-dependencies -o trueglyph.vsix
+      - name: Attach extension to GitHub release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')
+          if ! grep -Fxq 'trueglyph.vsix' <<< "$assets"; then
+            gh release upload "$RELEASE_TAG" trueglyph.vsix
+          fi
       - name: VS Code Marketplace
         if: env.VSCE_PAT != ''
         run: npx vsce publish --packagePath trueglyph.vsix -p "$VSCE_PAT"

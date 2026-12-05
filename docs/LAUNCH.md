@@ -1,103 +1,44 @@
-# Launch kit
+# Publishing and outreach
 
-The GitHub repo is live. Publishing everywhere else is automated by `.github/workflows/publish.yml`, which runs when
-a GitHub release is published (or by hand: **Actions -> publish -> Run workflow**). Each target needs a one-time
-setup in an account only you can open; until then that job fails (PyPI) or is skipped (the others).
+## Where to publish
 
-## 1. Publishing checklist
+| Channel | Purpose | Status or setup |
+| --- | --- | --- |
+| [GitHub](https://github.com/jishnucz/TrueGlyph) and [PyPI](https://pypi.org/project/trueglyph/) | Source, issues, benchmarks, and Python installation | Both live. A published GitHub release triggers the PyPI publish job. |
+| [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.jishnucz%2Ftrueglyph) | Agent-tool discovery | Listed. The registry workflow publishes a new listing after its PyPI package is available. |
+| [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces-overview) | Let people try the four-script sample in their browser | The app lives in `space/`. To deploy with the release workflow, set the `HF_SPACE` repository variable and the `HF_TOKEN` repository secret. |
+| [GitHub Releases](https://github.com/jishnucz/TrueGlyph/releases) | Share an installable VS Code extension | Release builds attach a VSIX. VS Code Marketplace and Open VSX are optional channels when the matching publisher token is configured. |
 
-| # | Where | One-time setup (you) | Then |
-|---|---|---|---|
-| 1 | **GitHub** | done: https://github.com/jishnucz/TrueGlyph | CI on every push |
-| 2 | **PyPI** | Log in at pypi.org -> *Your account -> Publishing -> Add a new pending publisher*: project `trueglyph`, owner `jishnucz`, repository `TrueGlyph`, workflow `publish.yml`, environment `pypi`. No token. | automatic |
-| 3 | **MCP Registry** | nothing (GitHub OIDC proves the `io.github.jishnucz` namespace; `server.json` is validated) | automatic, after PyPI |
-| 4 | **VS Code Marketplace** | Create publisher `trueglyph` at marketplace.visualstudio.com/manage (or change `publisher` in `vscode/package.json`); Azure DevOps token with *Marketplace: Manage* -> repo secret `VSCE_PAT` | automatic |
-| 5 | **Open VSX** (Cursor, VSCodium, Windsurf) | open-vsx.org account, namespace `trueglyph`, token -> repo secret `OVSX_PAT` | automatic |
-| 6 | **Hugging Face Space** | write token -> repo secret `HF_TOKEN`; repo variable `HF_SPACE` = `your-hf-username/trueglyph` | automatic, after PyPI |
-| 7 | **Claude Code** | nothing: `/plugin marketplace add jishnucz/TrueGlyph` then `/plugin install trueglyph@trueglyph` | - |
-| 8 | **ClawHub (OpenClaw)** | `clawhub publish skills/read-pdf-faithfully` from your ClawHub account | - |
-| 9 | **Hugging Face dataset** | upload the benchmark (`bench/data/synthetic` + results) | `bench/` scripts rebuild it |
-| 10 | **Awesome lists** | PRs to awesome-mcp-servers, awesome-rag, awesome-document-understanding, awesome-indic-nlp | one-line descriptions below |
-| 11 | **Upstream maintainers** | post the issue drafts below (docling, pypdf, pdfminer.six) | drafts below |
+Keep the README as the source of truth for results. Give people the demo first and ask for a shareable PDF with an
+extraction problem they can reproduce. An example from their own workflow is more useful than a star count.
 
-Secrets and variables live in the repo under *Settings -> Secrets and variables -> Actions*.
+## Release checklist
 
-New version: bump `version` in `pyproject.toml`, `server.json` (twice) and `vscode/package.json`, then publish a
-GitHub release `vX.Y.Z`.
+1. Update the versions in `pyproject.toml`, `src/trueglyph/__init__.py`, both entries in `server.json`, and the
+   Claude plugin and VS Code manifests. Update the VS Code lockfile's package version too.
+2. Run tests, build the wheel and VSIX, and confirm that CI on the release commit passes.
+3. Publish a GitHub release tagged `vX.Y.Z`. Check the PyPI package, MCP listing and attached VSIX after publish.
+4. If a Space is configured, confirm that **Try sample PDF** works in a signed-out browser before sharing its link.
 
-## 2. One-line descriptions
+## Show HN draft
 
-- **Short**: Tells AI agents when PDF text can't be trusted — in every script — and fixes it.
-- **Awesome lists**: *TrueGlyph* — detects and repairs silently corrupted PDF text (Indic, Thai, Arabic, Hebrew,
-  vertical CJK…), per-page trust levels, OCR fallback; CLI, Python, MCP, LangChain/LlamaIndex loaders.
+**Show HN: TrueGlyph checks multilingual PDF text before you index it**
 
-## 3. Show HN draft
+A PDF can look fine on screen while its text layer drops Hindi vowel signs, puts a space between Japanese
+characters, or returns Urdu glyph forms that break search. I built TrueGlyph to make those errors visible before
+a RAG pipeline or an AI agent ingests the text. It runs locally and reports what it found and what it repaired
+for each page.
 
-> **Show HN: TrueGlyph – your PDF loader is silently corrupting non-English text**
->
-> I measured four popular PDF extractors (pypdf, pdfminer.six, docling-parse, PyMuPDF) on the same document in 24
-> scripts. None of them raises an error, but for many scripts the text they return is damaged: Hindi vowel signs in
-> drawing order, Malayalam letters doubled, Arabic returned as presentation-form glyph codes, Hebrew reversed,
-> vertical Japanese with a space between every character. pypdf — the default in many RAG loaders — kept 11% of
-> the Urdu words; every extractor scored 0.00 on vertical Japanese and Chinese.
->
-> TrueGlyph checks each page for damage without needing the original text (it looks for patterns that correctly
-> encoded text in that script never contains — calibrated on 388 languages), repairs what can be repaired, compares
-> extractors, falls back to OCR with the right script model, and returns a trust level per page so an agent knows
-> what it may quote. On the benchmark: mean quality 0.978 vs 0.875 for the best single extractor; every badly
-> damaged reading flagged.
->
-> It runs locally, no API keys: CLI, Python, an MCP server (Claude Code, Copilot agent mode, OpenClaw…) and
-> LangChain/LlamaIndex loaders. The benchmark is reproducible from the repo. Limitations are in the README — e.g.
-> Malayalam/Kannada word splits are not detected yet, and OCR quality is Tesseract's.
+On 30 generated multilingual PDFs, the mean text-overlap score went from 0.673 with pypdf to 0.978 with
+TrueGlyph, both with OCR off. On 29 real UN PDFs, the scores were 0.349 and 0.378 without OCR. With Tesseract
+enabled, TrueGlyph reached 0.782 on that real set. The README links to the method and limitations.
 
-## 4. Reddit (r/LocalLLaMA, r/LanguageTechnology, r/Rag) draft
+Try the bundled document with `python -m pip install "trueglyph[lexicon]" pypdf` and then
+`trueglyph demo --no-ocr`. If you have a public or synthetic PDF whose text comes out wrong, I'd like to know
+the language, affected page and what the text should say.
 
-> **If your RAG pipeline ingests Hindi/Tamil/Thai/Arabic/Japanese PDFs, check what your loader actually returns**
->
-> [one image: the per-document table from the README]
->
-> Same text, four extractors, 24 scripts: words split at vowel signs, doubled vowel signs, Arabic glyph codes,
-> reversed Hebrew, vertical CJK one character per line — no errors raised. I built an open-source checker that
-> flags and repairs this per page (trust level for agents), with OCR fallback. Benchmark + code: <link>.
-> Feedback from native readers of these scripts is very welcome — especially on the failure cases.
+[Project, demo and benchmark](https://github.com/jishnucz/TrueGlyph) |
+[Report a sample PDF](https://github.com/jishnucz/TrueGlyph/issues/new?template=pdf-text.yml)
 
-## 5. LinkedIn draft
-
-> AI agents increasingly read documents for us — contracts, government notices, research. For billions of people
-> those documents are not in English, and the tools that turn PDFs into text quietly corrupt many scripts. I
-> measured it (24 scripts, 4 popular extractors, 32 real UN documents) and built TrueGlyph: it tells an agent, page
-> by page, whether the text can be trusted, repairs it, and falls back to OCR. Open source, runs locally. <link>
-
-## 6. Upstream issue drafts
-
-**docling** (follow-up to PR #4654, which notes its checks look at Latin letters only):
-
-> Title: Script-aware text-layer checks — measurements on 24 scripts
->
-> Following #4654 (checks "look at Latin letters only"), I measured docling-parse on the same UDHR text in 24
-> scripts (Chromium-generated PDFs). Word-level quality: Tamil 0.245, Gujarati 0.651, Punjabi 0.654, Marathi 0.609,
-> Thai 0.880 (character pairs), vertical Japanese 0.006, vertical Chinese 0.000; main causes: whitespace inserted
-> after a virama / before vowel signs, and spaces between vertical CJK characters. Reference-free signals that
-> detect these (calibrated on clean text in 388 languages) and the benchmark are here: <link>. Happy to contribute
-> the checks to `text_quality.py` if useful.
-
-**pypdf**:
-
-> Title: Arabic/Persian/Urdu extracted as presentation forms; Devanagari pre-base vowels in visual order
->
-> On Chromium-generated PDFs, `extract_text()` returns Arabic presentation-form code points (U+FE70–FEFF) for 55–60%
-> of letters (Urdu word F1 0.106), and Devanagari/Bengali/Gujarati pre-base vowel signs before their consonant.
-> Reproduction PDFs and a script: <link>. Mapping presentation forms through NFKC restores Urdu to 0.969.
-
-**pdfminer.six**:
-
-> Title: Hebrew/Arabic text returned in visual order; `(cid:N)` placeholders not flagged
->
-> Hebrew comes out reversed (word F1 0.019; reversing lines restores 1.000) and Arabic as presentation forms.
-> Reproduction: <link>.
-
-## 7. After launch
-
-- Answer every issue in the first week; ask native readers to submit failing PDFs (they become benchmark cases).
-- A short paper for ICDAR (document analysis) or an ACL/LREC demo track: benchmark + reference-free signals.
+Use the project's GitHub link or a working Space as the submission URL. Follow the
+[Show HN guidelines](https://news.ycombinator.com/showhn.html).

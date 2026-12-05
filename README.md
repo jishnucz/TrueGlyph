@@ -2,20 +2,22 @@
 
 <!-- mcp-name: io.github.jishnucz/trueglyph -->
 
+![10-second TrueGlyph CLI demo comparing plain PDF extraction with repaired text and page trust ratings for Hindi, Urdu, Thai and vertical Japanese](docs/demo.gif)
+
 [![PyPI](https://img.shields.io/pypi/v/trueglyph.svg)](https://pypi.org/project/trueglyph/) [![CI](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml/badge.svg)](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jishnucz/TrueGlyph/blob/main/LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
-**Know when the text you pulled out of a PDF is wrong — in any script — and get the right text instead.**
+**Check multilingual PDF text before you index, search or quote it.**
 
-AI agents and RAG pipelines read PDFs with extractors such as pypdf, PyMuPDF, pdfminer or docling. For English that
-mostly works. For Hindi, Bengali, Tamil, Thai, Khmer, Burmese, Arabic, Urdu, Persian, Hebrew, Chinese or vertical
-Japanese, those tools often return **damaged text without any error**: vowel signs in the wrong order, letters
-doubled, words split, glyph codes instead of letters, right-to-left lines reversed, or nothing at all from a scanned
-page. Even English PDFs come out with words broken by hyphenation and symbols lost. The agent then indexes, quotes
-and reasons over text that is wrong, and nobody notices.
+PDF extractors can return damaged text without raising an error. A font mapping can turn Urdu into presentation
+forms, break vertical Japanese into individual characters, or lose vowel signs in Hindi. Even an English PDF
+can come out with words split across lines and symbols missing.
 
-TrueGlyph checks every page, repairs what it safely can, switches extractor or falls back to OCR when it must, and
-gives each page a **trust level** so your code or agent knows what it may use. It runs locally: no API keys, no
-cloud, no LLM.
+TrueGlyph runs locally, tries repairs and reports **a trust rating, the issues found and the repairs made for each
+page**. Use it to screen PDF text in a RAG pipeline, inspect an agent's input, or check text you already extracted.
+It can compare extractors and use Tesseract for OCR.
+
+<details>
+<summary>Read the demo output</summary>
 
 ```text
 $ trueglyph demo
@@ -33,27 +35,34 @@ Japanese (vertical)
   TrueGlyph [OK  ] 〈前文〉人類社会のすべての構成員の固有の尊厳と平等で
 ```
 
-**Contents:** [Quick start](#quick-start) · [Trust levels](#trust-levels) · [Use it from your tools](#use-it-from-your-tools)
-· [How it works](#how-it-works) · [Languages](#languages) · [Results](#results) · [Limitations](#limitations) ·
-[Configuration](#configuration) · [Development](#development) · [Contributing](#contributing)
+</details>
+
+[Quick start](#quick-start) · [Tool comparison](#how-trueglyph-fits-with-other-pdf-tools) · [Trust levels](#trust-levels)
+· [Python, CLI and MCP](#use-it-from-your-tools) · [Languages](#languages) · [Benchmarks](#results) · [Report a PDF](#contributing)
 
 ## Quick start
 
-Python 3.10 or newer.
+Try the bundled PDF with Python 3.10 or newer. The demo needs no sample upload or Tesseract installation.
 
 ```bash
-pip install "trueglyph[all]"      # PyMuPDF + the other extractors, word lists and the MCP server
-trueglyph demo                    # see the problem and the fix, no files needed
-trueglyph read report.pdf         # check your own PDF
+python -m pip install "trueglyph[lexicon]" pypdf
+trueglyph demo --no-ocr
+trueglyph read report.pdf --json
 ```
 
-`pip install trueglyph` (PyMuPDF only) also works, with fewer checks and no MCP server. The latest development
-version: `pip install "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph"`.
-
-Nothing to install at all, with [uv](https://docs.astral.sh/uv/):
+For a smaller install, use `python -m pip install trueglyph`. It includes PyMuPDF and the bundled dictionaries.
+Add `[engines]` for alternative extractors, `[lexicon]` for `wordfreq` dictionaries or `[mcp]` for the agent server.
+`[all]` includes those extras. See [PyPI](https://pypi.org/project/trueglyph/) for the published version, or
+install the GitHub branch to try unreleased changes.
 
 ```bash
-uvx --from "trueglyph[all]" trueglyph demo
+python -m pip install "trueglyph[all] @ git+https://github.com/jishnucz/TrueGlyph.git"
+```
+
+With [uv](https://docs.astral.sh/uv/) already installed, run the demo in an isolated tool environment.
+
+```bash
+uvx --from "trueglyph[all]" trueglyph demo --no-ocr
 ```
 
 **Scanned pages need Tesseract** (optional; without it, scanned pages are reported as `none` instead of read):
@@ -68,14 +77,28 @@ You do not need to install language packs: when a page needs a model Tesseract l
 TrueGlyph downloads it once from [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) into a per-user cache.
 Only models it has decided to use are fetched; set `TRUEGLYPH_NO_DOWNLOAD=1` to turn this off (offline machines).
 
+## How TrueGlyph fits with other PDF tools
+
+| Tool | What to use it for |
+|---|---|
+| **TrueGlyph** | Check whether extracted PDF text shows signs of damage. Get a per-page report, apply repairs, and retry extraction or OCR when appropriate. |
+| [pypdf](https://pypdf.readthedocs.io/en/latest/user/extract-text.html) | Get embedded text or split and merge PDFs. You can pass its text straight to `trueglyph check`. |
+| [PyMuPDF4LLM](https://pymupdf.readthedocs.io/en/latest/pymupdf4llm/index.html) | Produce Markdown and page chunks for RAG, with layout analysis and OCR support. |
+| [Docling](https://docling-project.github.io/docling/) | Convert documents with reading order, tables and OCR. It also exposes [conversion confidence scores](https://docling-project.github.io/docling/concepts/confidence_scores/). |
+| [MinerU](https://github.com/opendatalab/MinerU) | Convert documents with complex layouts, tables or formulas into structured Markdown or JSON. |
+| [OCRmyPDF](https://ocrmypdf.readthedocs.io/en/stable/introduction.html) | Add a searchable text layer to the original scanned PDF. |
+
+The [benchmarks](#results) measure text overlap and damage detection. The Docling baseline is its `docling-parse`
+text extractor. Full document conversion and searchable-PDF output are outside these benchmarks.
+
 ## Trust levels
 
 Every page gets one level. The document's level is its worst page.
 
 | Trust | Meaning | What to do |
 |---|---|---|
-| `high` | no sign of damage | use the text |
-| `medium` | minor issues, or checked by script rules only | usable; double-check exact quotes, names and numbers |
+| `high` | the checks that ran found no issue | use for search and indexing, and verify exact quotes or consequential details against the PDF |
+| `medium` | a warning was raised | usable with review. Double-check exact quotes, names and numbers |
 | `low` | damaged: letters lost, garbled, or OCR unsure | do not quote or index it as exact text; say the page could not be read reliably |
 | `none` | no usable text (scan without OCR, or nothing readable) | do not guess |
 
@@ -122,6 +145,17 @@ assess(chunk_from_any_tool).trust         # check text you already have
 repair(chunk_from_any_tool).text          # and repair it (only what was detected)
 ```
 
+Already using pypdf? Pass its output to `assess` and use the returned issues to decide which pages need review.
+
+```python
+from pypdf import PdfReader
+from trueglyph import assess
+
+for number, page in enumerate(PdfReader("report.pdf").pages, start=1):
+    result = assess(page.extract_text() or "")
+    print(number, result.trust, result.checks, [issue.code for issue in result.issues])
+```
+
 ### AI agents (MCP server)
 
 Two tools: `read_pdf(path, lang?, pages?, ocr?)` and `check_text(text, lang?, repair_text?)`. The server tells the
@@ -136,7 +170,11 @@ claude mcp add trueglyph -- uvx --from "trueglyph[all]" trueglyph-mcp
 Claude Desktop, Cursor and other MCP clients (`mcpServers` config):
 
 ```json
-{ "trueglyph": { "command": "uvx", "args": ["--from", "trueglyph[all]", "trueglyph-mcp"] } }
+{
+  "mcpServers": {
+    "trueglyph": { "command": "uvx", "args": ["--from", "trueglyph[all]", "trueglyph-mcp"] }
+  }
+}
 ```
 
 
@@ -162,20 +200,20 @@ Pages below `min_trust` are skipped (or kept with `keep_untrusted=True`). Each d
 | Where | How |
 |---|---|
 | Claude Code plugin | `/plugin marketplace add jishnucz/TrueGlyph`, then `/plugin install trueglyph@trueglyph` (MCP server + skill) |
-| VS Code, Cursor | download the `.vsix` from [Releases](https://github.com/jishnucz/TrueGlyph/releases), then `code --install-extension trueglyph-*.vsix`. Right-click a PDF → *Check PDF*; select text → *Check Selected Text*; registers the MCP server for Copilot agent mode |
+| VS Code, Cursor | download a `.vsix` when attached to a [release](https://github.com/jishnucz/TrueGlyph/releases), or [build from source](vscode/README.md#build-from-source). Install with `code --install-extension PATH_TO_VSIX`. Right-click a PDF and choose *Check PDF* |
 | Agent skill (Claude, OpenClaw/ClawHub, Codex) | `skills/read-pdf-faithfully/SKILL.md`: when to use TrueGlyph and how to act on trust levels |
-| Browser | `pip install gradio && python space/app.py`: drop a PDF and compare plain extraction with TrueGlyph page by page |
+| Browser | From the source checkout, install with `python -m pip install -e ".[all]" gradio`, run `python space/app.py`, then click **Try sample PDF** or upload your own |
 
 ## How it works
 
 For each page TrueGlyph:
 
-1. **Measures** reference-free signs of damage: patterns that correctly encoded text in that script never
-   contains (a Devanagari vowel sign before its consonant, a Thai tone mark with no letter under it, Arabic
+1. **Measures** reference-free signs of possible damage (a Devanagari vowel sign before its consonant, a Thai
+   tone mark with no letter under it, Arabic
    presentation-form codes, one Chinese character per line, a hyphenated word that is one known word...).
 2. **Repairs** only what it detected, and only in ways that are checked (a split word is joined only if the result
    is a known word). It never hides what is lost: removed placeholders for missing letters keep the page `low`.
-3. **Compares** the extractors and keeps the most faithful reading; for English, the first clean reading is enough.
+3. **Compares** available extractors when needed and keeps the reading ranked highest by its checks.
 4. **Falls back to OCR** when the text layer is missing or unusable. It picks the Tesseract model from the page's
    own script, from Tesseract's script detection when a test read confirms it, or by a contest between models
    scored on what they read. If layout analysis shreds a page (Burmese), the page is read again as one block.
@@ -204,24 +242,26 @@ For each page TrueGlyph:
 | `unknown_language` (`medium`, not damage): the text matches no word list | a language without a list | none needed; pass `--lang` if you know it |
 | `no_text_layer`, `engine_returned_nothing` | scans; an extractor that fails silently | OCR; use another extractor |
 
-Thresholds come from calibration: on clean text in **388 languages** (`bench/calibrate.py`) the structural signals
-stay at zero.
+The thresholds were calibrated on UDHR text (`bench/calibrate.py`). In a rerun on the first 3,000 characters of
+388 reference files, 139 were `high`, 248 were `medium`, and one empty excerpt was `none`. This measures how
+the checks behave on reference text. Extraction and OCR are evaluated on the PDF sets below.
 
 ## Languages
 
-Every script and language works: TrueGlyph's script rules apply to any text, so nothing is refused. How deeply a
-page is checked depends on what exists for its language:
+TrueGlyph accepts Unicode text and runs general checks for issues such as missing-glyph markers. The checks and
+available repairs depend on the script, language, and installed packages.
 
 | Level | Languages | What is checked |
 |---|---|---|
-| **Script rules** | any language in any of the 30 scripts below, and anything else | lost and unmapped glyphs, vowel signs out of place, glyph codes, reversed lines, broken font mappings, split CJK, wrap breaks, ... |
-| **+ word lists** | 103 languages (39 with frequencies from wordfreq, 64 from the dictionaries in Tesseract's models) | garbled and run-together words, wrong OCR model, split and hyphenated words, which extractor read best |
-| **+ OCR** | the 110 languages Tesseract reads; missing models are downloaded once | scanned pages, broken text layers |
+| **Structural checks** | 30 recognized script groups, plus general checks for other scripts | missing glyphs, misplaced vowel signs, presentation forms or fragmented CJK where the corresponding rules apply |
+| **+ word lists** | 64 bundled dictionaries, plus 39 frequency lists with `[lexicon]` | garbled and run-together words, wrong OCR model, split and hyphenated words, which extractor read best |
+| **+ OCR** | 110 language hints mapped to [Tesseract models](https://github.com/tesseract-ocr/tessdata_best) | scanned pages and broken text layers, subject to the models available and scan quality |
 
-The language is found automatically (character-trigram profiles pick the nearest word lists; the right one for 94 of
-103 clean UDHR texts, the misses being close relatives such as Croatian and Bosnian). A language with no word list is
-not mistaken for damage: its pages are rated `medium` with `unknown_language`, checked by script rules. Measured on
-clean text in all 388 UDHR languages: **no page rated `low`** (before this check: 258).
+Character-trigram profiles select likely word lists. In the UDHR calibration they picked the expected language
+for 94 of 103 texts with lists. `checks=structural` in the JSON or Python output means no dictionary check ran.
+A structural-only reading can receive `high` when those checks find no issue. If a sufficiently long passage
+matches a nearby word list poorly and there is little other evidence of damage, it can receive `medium` and
+`unknown_language`.
 
 | Script | Languages with word lists (* = script rules only) |
 |---|---|
@@ -240,22 +280,37 @@ clean text in all 388 UDHR languages: **no page rated `low`** (before this check
 `--lang` / `lang=` takes ISO 639-1 codes (`hi`, `pt-BR`, `no` are understood), or ISO 639-3 where there is none
 (`ceb`, `fil`, `grc`, `syr`, `chr`).
 
-## Results
+In the current GitHub version, run `trueglyph languages` to see the recognized codes, word-list coverage for your
+installation, and the OCR model names those codes request.
 
-Every number here is produced by the benchmark in `bench/` and can be reproduced ([Development](#development)).
-Quality is the share of the text a search index would see intact: word F1 for scripts written with spaces,
-adjacent-character F1 for scripts without (Thai, Lao, Khmer, Burmese, Chinese, Japanese).
+## Comparison with pypdf
+
+[pypdf](https://pypdf.readthedocs.io/en/latest/user/extract-text.html) extracts the PDF's embedded text and also
+supports PDF operations such as splitting and merging. TrueGlyph is a text-quality layer. It can use pypdf as
+one of its extractors, look for damaged characters and words, and retry with another extractor or OCR.
+
+### Results
+
+The text-overlap score is word F1 for scripts written with spaces and adjacent-character-pair F1 for scripts
+such as Chinese and Thai. These metrics can miss errors in reading order and do not verify exact quotes,
+tables, or layout. The pypdf baseline uses `PdfReader(...).pages[i].extract_text()` with default settings.
+See [Development](#development) to run the comparison with the versions you use.
 
 ### Real PDFs: 29 documents from the UN Human Rights Office
 
 The Universal Declaration of Human Rights as published by OHCHR, in PDFs made over decades with about 20 different
 tools; 11 are scans without a text layer and several use pre-Unicode fonts.
 
+The OCR-enabled run reused cached Tesseract output where available. It measures the full pipeline, including
+OCR, against text-only extractors. Translation mismatches in some references also affect the scores.
+
 | Reader | Mean quality | Documents ≥ 0.90 |
 |---|---|---|
-| pypdf / pdfminer / docling-parse / PyMuPDF | 0.34–0.35 | 8/29 |
-| the same, plus TrueGlyph's repairs | 0.37–0.38 | 9/29 |
-| **TrueGlyph** (repair + extractor choice + OCR) | **0.782** | **14/29** |
+| pypdf | 0.349 | 8/29 |
+| PyMuPDF | 0.350 | 8/29 |
+| pypdf + TrueGlyph repairs | 0.378 | 9/29 |
+| TrueGlyph, OCR off | 0.378 | 9/29 |
+| **TrueGlyph, OCR on** | **0.782** | **14/29** |
 
 | Document | Best plain extractor | **TrueGlyph** | Trust | How |
 |---|---|---|---|---|
@@ -284,10 +339,11 @@ Not recovered, and reported as such:
 readings, **80 were flagged**, including all 73 badly damaged ones; the 4 misses are the Armenian translation
 mismatch. 4 of 32 intact readings were flagged `medium` (Japanese with line breaks inside words).
 
-### Synthetic set: known text, 30 documents, 24 scripts
+### Synthetic set of 30 PDFs with known text
 
-The same declaration in 30 languages rendered to PDF by Chromium, including vertical Japanese and Chinese and four
-right-to-left languages.
+This set contains UDHR excerpts rendered to PDF by Chromium across 22 dominant script groups. It includes
+vertical Japanese and Chinese and four right-to-left languages. This run used pypdf 7.2.0, PyMuPDF 2.2,
+pdfminer.six 20260107, docling-parse 7.28.0, and wordfreq 3.1.1. OCR was disabled for all rows.
 
 | Reader | Mean quality | Worst document | Documents ≥ 0.90 |
 |---|---|---|---|
@@ -295,7 +351,12 @@ right-to-left languages.
 | pdfminer | 0.610 | 0.000 | 11/30 |
 | docling-parse | 0.814 | 0.000 | 16/30 |
 | PyMuPDF (best single extractor) | 0.875 | 0.000 | 23/30 |
+| pypdf + TrueGlyph repairs | 0.853 | 0.328 | 18/30 |
+| PyMuPDF + TrueGlyph repairs | 0.970 | 0.627 | 28/30 |
 | **TrueGlyph** | **0.978** | **0.714** | **29/30** |
+
+TrueGlyph scored above pypdf on 22 PDFs and tied on 8. PyMuPDF alone scored better on one Tamil PDF
+(0.985 versus 0.970), and the Malayalam PDF remained the hardest for TrueGlyph (0.714).
 
 | Trust assigned (120 raw readings) | Readings | Mean true quality | Actually damaged (< 0.90) |
 |---|---|---|---|
@@ -322,9 +383,8 @@ and the best reading is kept.
   segmentations, image upscaling and a second OCR engine (EasyOCR: worse on the Urdu, no Malayalam model): Urdu
   printed in Nastaliq, and Malayalam scanned at about 60 dpi in the old script. Both stay `low`: flagged, not
   recovered.
-- **Languages without a word list** (most of the world's ~7,000, and Chinese, Japanese, Korean, Tibetan) are
-  checked by script rules only and rated at most `medium`: garbled text in such a language is still caught when its
-  word shapes or script structure are broken, but subtle damage that only a dictionary would notice is not. The
+- **Languages without a word list** (including Chinese, Japanese, Korean and Tibetan) still get structural
+  checks. Subtle damage can pass these checks, even when the result is `high`. The
   Tesseract dictionaries (64 languages) have no frequencies and include fragments, so they flag damage but do not
   rank readings; for a few (Sanskrit, Kyrgyz, Yoruba, Cebuano, Tigrinya) they cover only a quarter to a third of
   clean text, so only heavy damage is flagged there.
@@ -355,7 +415,7 @@ number that does not exist (`trueglyph: error: report.pdf has 3 page(s); there i
 ```bash
 git clone https://github.com/jishnucz/TrueGlyph && cd TrueGlyph
 pip install -e ".[dev]"            # editable install with pytest
-pytest                             # 53 tests, including an end-to-end MCP session and OCR when Tesseract is present
+pytest                             # includes an end-to-end MCP session and OCR when Tesseract is present
 ```
 
 Reproduce the benchmark:
@@ -363,9 +423,9 @@ Reproduce the benchmark:
 ```bash
 python bench/build.py              # synthetic PDFs (needs Microsoft Edge to render)
 python bench/realset.py            # real PDFs from the UN Human Rights Office
-python bench/extract_all.py && python bench/extract_all.py real
-python bench/run.py                # -> bench/results/RESULTS_synthetic.md
-python bench/run.py real --ocr     # -> bench/results/RESULTS_real.md
+python bench/run.py --output-dir benchmark-synthetic
+python bench/run.py real --output-dir benchmark-real-text
+python bench/run.py real --ocr --output-dir benchmark-real-ocr
 python bench/calibrate.py          # signal behaviour on clean text in 388 languages
 ```
 
@@ -376,20 +436,23 @@ python bench/calibrate.py          # signal behaviour on clean text in 388 langu
 | Two of docling's four text-quality checks "look at Latin letters only, so text in other scripts cannot be flagged by them" | [docling PR #4654](https://github.com/docling-project/docling/pull/4654) |
 | Open extraction bugs: Vietnamese diacritics split, vertical Japanese (opened by a docling maintainer), Arabic في replaced by #, mixed Arabic-English | [docling #3170](https://github.com/docling-project/docling/issues/3170), [#4672](https://github.com/docling-project/docling/issues/4672), [#3802](https://github.com/docling-project/docling/issues/3802), [#3462](https://github.com/docling-project/docling/issues/3462) |
 | A government problem statement: thousands of pages a day "in both English and Malayalam, sometimes in bilingual hybrids" | [Smart India Hackathon 2025, SIH25080](https://www.scribd.com/document/912761306/SIH-2025-Problem-Statements) (Kochi Metro) |
-| Measured here: the same text through four extractors, 24 scripts | [Results](#results) |
+| Measured here: 30 PDFs through four extractors | [Results](#results) |
 
 TrueGlyph came out of a search for an unmet need in the AI-agent ecosystem across more than 60 candidate areas. This
 one was found by testing extractors and measuring where they fail, then confirmed by the independent sources above.
 
 ## Contributing
 
-The most useful contribution is a PDF that TrueGlyph reads wrong or rates wrongly: open an
-[issue](https://github.com/jishnucz/TrueGlyph/issues) with the file (or a link), the language, and what the page
-really says. Pull requests are welcome; run `pytest` first. Each new check needs calibration on clean text
-(`bench/calibrate.py`) so it does not raise false alarms.
+If TrueGlyph misses a problem, [report it on GitHub](https://github.com/jishnucz/TrueGlyph/issues/new?template=pdf-text.yml) with a
+shareable sample PDF, the page number and language, the expected text, and the output of
+`trueglyph read sample.pdf --pages 1 -v` (substitute the affected page number). For a private document, share
+only a redacted or synthetic reproduction. Run `pytest` before submitting a pull request. Use `bench/calibrate.py`
+to measure false alarms introduced by new checks.
 
 ## License
 
-MIT. The bundled word lists in `src/trueglyph/wordlists/` come from the Tesseract OCR models (Apache-2.0), and the
-language profiles there are partly derived from wordfreq's data (CC BY-SA 4.0); see the NOTICE file there.
+TrueGlyph's source is MIT-licensed. Its required [PyMuPDF dependency](https://pymupdf.io/licensing) is available
+under AGPLv3 or a commercial license. The bundled word lists in `src/trueglyph/wordlists/` come from the Tesseract
+OCR models (Apache-2.0). The language profiles are partly derived from wordfreq's data (CC BY-SA 4.0). See the
+NOTICE file in that folder.
 Benchmark PDFs are derived from the Universal Declaration of Human Rights (public domain / UN) and OHCHR publications.

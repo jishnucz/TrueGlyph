@@ -1,0 +1,24 @@
+name: PDF text or trust rating problem
+description: Share a reproducible extraction, repair, OCR, or trust-rating issue.
+title: "PDF text: "
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: PDF and page
+      description: Attach a shareable PDF or link to one, and give the page number and language if known. Use a redacted or synthetic sample for private documents.
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Expected and actual result
+      description: Include a short excerpt, the trust rating you received, and what you think TrueGlyph missed or changed.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Command and environment
+      description: Include the command, output of trueglyph --version, your OS, and whether Tesseract was enabled.
+      placeholder: trueglyph read sample.pdf --pages 1 --json --no-text

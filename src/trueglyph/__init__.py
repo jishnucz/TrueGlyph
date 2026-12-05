@@ -1,5 +1,5 @@
-"""TrueGlyph: tells AI agents when text extracted from a PDF cannot be trusted - in every script - and fixes it."""
-__version__ = "0.2.0"
+"""Check multilingual PDF text for extraction errors and repair what can be recovered."""
+__version__ = "0.2.1"
 
 from .assess import assess  # noqa: E402
 from .guard import Reader, read  # noqa: E402

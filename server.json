@@ -2,21 +2,34 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.jishnucz/trueglyph",
   "title": "TrueGlyph",
-  "description": "Faithful PDF text for agents in every script: per-page trust levels, repairs and OCR fallback.",
+  "description": "Check multilingual PDF text with per-page trust ratings, repairs and optional OCR.",
   "repository": {
     "url": "https://github.com/jishnucz/TrueGlyph",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "trueglyph",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "transport": {
         "type": "stdio"
       },
-      "runtimeHint": "uvx"
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "mcp"
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
     }
   ]
 }

@@ -6,7 +6,7 @@ import sys
 import pymupdf
 import pytest
 
-from trueglyph import assess, read, repair
+from trueglyph import Reader, assess, read, repair
 from trueglyph.engines import PageInfo
 from trueglyph.signals import measure
 
@@ -121,6 +121,32 @@ def test_cli_json(two_page_pdf):
                          capture_output=True, timeout=120)
     data = json.loads(out.stdout.decode("utf-8"))
     assert data["trust"] == "none" and [p["trust"] for p in data["pages"]] == ["high", "none"]
+
+
+def test_reader_reads_updated_pdf(two_page_pdf):
+    reader = Reader(ocr=False)
+    assert "born free" in reader.read(two_page_pdf).text
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((72, 72), "Everyone has the right to education.")
+        doc.save(two_page_pdf)
+    result = reader.read(two_page_pdf)
+    assert len(result.pages) == 1
+    assert "right to education" in result.text
+
+
+def test_read_rejects_an_image_named_pdf(tmp_path):
+    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 50, 50), False)
+    pix.clear_with(255)
+    path = tmp_path / "image.pdf"
+    path.write_bytes(pix.tobytes("png"))
+    with pytest.raises(ValueError, match="not a readable PDF"):
+        read(path, ocr=False)
+
+
+def test_check_reports_unreadable_input(tmp_path):
+    from trueglyph.cli import main
+    with pytest.raises(SystemExit, match="Cannot read"):
+        main(["check", str(tmp_path)])
 
 
 def test_confident_garbage_is_never_trusted():
@@ -298,7 +324,6 @@ def test_bundled_word_lists_cover_languages_without_wordfreq():
 
 
 def test_model_contest_tries_the_guess_first_and_stops_at_a_clear_winner(monkeypatch):
-    from trueglyph.guard import Reader
     r = Reader(ocr=False)
     tried = []
     monkeypatch.setattr(r.tess, "models", lambda: {"eng", "tha", "mya", "khm"})

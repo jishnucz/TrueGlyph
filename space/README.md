@@ -7,8 +7,8 @@ sdk: gradio
 app_file: app.py
 pinned: false
 license: mit
-short_description: Can this PDF's text be trusted? Every script, with OCR fallback.
+short_description: Compare PDF extraction and repairs.
 ---
 
-Upload a PDF and compare, page by page, what a plain extractor returns with what TrueGlyph returns, plus a trust
-level for each page. Source: https://github.com/jishnucz/TrueGlyph
+Click **Try sample PDF** to compare plain extraction and TrueGlyph on a four-script example, or upload your own
+PDF to get a trust rating for each page checked. [Source code](https://github.com/jishnucz/TrueGlyph)

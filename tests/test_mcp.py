@@ -10,14 +10,15 @@ from mcp import ClientSession, StdioServerParameters  # noqa: E402
 from mcp.client.stdio import stdio_client  # noqa: E402
 
 
-async def _session(fn):
-    params = StdioServerParameters(command=sys.executable, args=["-m", "trueglyph.mcp_server"])
+async def _session(fn, args):
+    params = StdioServerParameters(command=sys.executable, args=args)
     async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
         await s.initialize()
         return await fn(s)
 
 
-def test_mcp_tools(tmp_path):
+@pytest.mark.parametrize("args", [["-m", "trueglyph.mcp_server"], ["-m", "trueglyph.cli", "mcp"]])
+def test_mcp_tools(tmp_path, args):
     import pymupdf
     pdf = tmp_path / "a.pdf"
     doc = pymupdf.open()
@@ -30,7 +31,7 @@ def test_mcp_tools(tmp_path):
         check = await s.call_tool("check_text", {"text": "ﺍﻟﺴﻼﻡ ﻋﻠﻴﻜﻢ ﻭﺭﺣﻤﺔ ﺍﻟﻠﻪ", "repair_text": True})
         return tools, json.loads(read.content[0].text), json.loads(check.content[0].text)
 
-    tools, read, check = asyncio.run(_session(run))
+    tools, read, check = asyncio.run(_session(run, args))
     assert {"read_pdf", "check_text"} <= tools
     assert read["trust"] == "high" and "right to education" in read["pages"][0]["text"]
     assert check["trust"] == "low" and check["repaired_trust"] == "high"

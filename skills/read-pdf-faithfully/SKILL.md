@@ -1,6 +1,6 @@
 ---
 name: read-pdf-faithfully
-description: Read PDFs without silently corrupted text, in any script. Use whenever a PDF may contain non-Latin text (Hindi, Bengali, Tamil, Malayalam, Thai, Khmer, Burmese, Arabic, Urdu, Persian, Hebrew, Chinese, Japanese, Korean), scanned pages, or old/unusual fonts - and before quoting, indexing or summarising PDF text. Also use to check text another tool extracted.
+description: Check PDF text for extraction errors. Use with multilingual PDFs, scanned pages, or unusual fonts before quoting, indexing, or summarising extracted text. Also use to assess text another tool extracted.
 metadata: {"openclaw": {"requires": {"bins": ["trueglyph"]}, "install": [{"kind": "pip", "package": "trueglyph[all]"}]}}
 ---
 
@@ -28,7 +28,7 @@ For each page, act on `trust`:
 
 | trust | what to do |
 |---|---|
-| `high` | use the text normally |
+| `high` | the checks that ran detected no issue. Verify exact quotes against the page |
 | `medium` | usable; double-check exact quotes, names and numbers against the page |
 | `low` | do **not** quote, cite or index this page as text; tell the user the page's text is damaged and why (`issues`) |
 | `none` | the page has no usable text (scan without OCR, or OCR failed); say so instead of guessing |

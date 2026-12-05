@@ -103,32 +103,6 @@ class Reader:
         self.ocr = ocr and self.tess.available()
         self.lang = normalize(lang)
         self.log = log or (lambda msg: None)
-        self._cache: dict = {}
-
-    def _pages(self, engine, path) -> list[str]:
-        key = (engine.name, path)
-        if key not in self._cache:
-            try:
-                self._cache[key] = engine.pages(path)
-            except Exception as e:
-                self.log(f"{engine.name} failed: {type(e).__name__}: {e}")
-                self._cache[key] = []
-        return self._cache[key]
-
-    def _page(self, engine, path, i) -> str | None:
-        """Page i from one engine: from a whole-document read if one exists, otherwise just that page (a slow engine
-        parsing a whole paper to re-read one page took 12 s)."""
-        full = self._cache.get((engine.name, path))
-        if full is not None:
-            return full[i] if i < len(full) else None
-        key = (engine.name, path, i)
-        if key not in self._cache:
-            try:
-                self._cache[key] = engine.page(path, i)
-            except Exception as e:
-                self.log(f"{engine.name} failed on page {i + 1}: {type(e).__name__}: {e}")
-                self._cache[key] = None
-        return self._cache[key]
 
     def _evaluate(self, text: str, info: PageInfo | None, ocr_conf: float | None = None
                   ) -> tuple[str, Assessment, dict]:
@@ -155,7 +129,11 @@ class Reader:
                 raise ValueError(f"{path} has {len(infos)} page(s); "
                                  f"{f'there is no page {bad[0]}' if bad else 'no page was selected'}.")
         primary = self.engines[0]
-        base = self._pages(primary, path)
+        try:
+            base = primary.pages(path)
+        except Exception as e:
+            self.log(f"{primary.name} failed: {type(e).__name__}: {e}")
+            base = []
         # pass 1: every page through the text-layer engines (fast)
         work = {}
         for i, info in enumerate(infos):
@@ -172,13 +150,14 @@ class Reader:
         need = [i for i, (b, _) in work.items() if self.ocr and (
             b is None or b[0].trust in ("none", "low") or doubt or (infos[i].images and _letters(b) < 200))]
         if need:
+            document_models: dict[str, str] = {}
             first = need[len(need) // 2]
-            self._ocr_into(work, path, first, infos, doubt)
+            self._ocr_into(work, path, first, document_models, doubt)
             rest = [i for i in need if i != first]
             if rest:
                 from concurrent.futures import ThreadPoolExecutor
                 with ThreadPoolExecutor(max_workers=max(1, min(4, (os.cpu_count() or 2) // 2))) as pool:
-                    list(pool.map(lambda i: self._ocr_into(work, path, i, infos, doubt), rest))
+                    list(pool.map(lambda i: self._ocr_into(work, path, i, document_models, doubt), rest))
         results = []
         for i, (best, tried) in work.items():
             att, text, a = best if best else (Attempt("none", "none", 0.0, {}), "", None)
@@ -189,9 +168,9 @@ class Reader:
                 attempts=[asdict(t) for t in tried]))
         return DocumentResult(path, results)
 
-    def _ocr_into(self, work, path, i, infos, doubt=False):
+    def _ocr_into(self, work, path, i, document_models, doubt=False):
         best, tried = work[i]
-        ocr = self._ocr(path, i, infos[i], best[2] if best else None)
+        ocr = self._ocr(path, i, best[2] if best else None, document_models)
         if ocr:
             text, a, applied, label = ocr
             att = Attempt(label, a.trust, a.score, applied, a.metrics.get("stale_issues", []))
@@ -204,13 +183,22 @@ class Reader:
     def _read_text_layer(self, path, i, info, base, primary):
         """Best reading of page i from the PDF's own text layer, trying the engines in turn."""
         best, tried = None, []
+        extracted = {}
         # how much text does any engine see on this page? An engine that returns (almost) nothing while
         # another one finds text has failed - it must not pass for a blank page.
         def seen():  # only asked when an engine returns almost nothing: running every engine costs seconds
             return max((sum(c.isalpha() for c in t) for t in (page(e) for e in self.engines) if t), default=0)
 
         def page(e):
-            return (base[i] if i < len(base) else None) if e is primary else self._page(e, path, i)
+            if e is primary:
+                return base[i] if i < len(base) else None
+            if e.name not in extracted:
+                try:
+                    extracted[e.name] = e.page(path, i)
+                except Exception as exc:
+                    self.log(f"{e.name} failed on page {i + 1}: {type(exc).__name__}: {exc}")
+                    extracted[e.name] = None
+            return extracted[e.name]
         for engine in self.engines:
             raw = page(engine)
             if raw is None:
@@ -234,10 +222,10 @@ class Reader:
         return best, tried
 
     # ---------------------------------------------------------------- OCR
-    def _ocr(self, path, i, info, prior: Assessment | None):
+    def _ocr(self, path, i, prior: Assessment | None, document_models):
         vertical = bool(prior and (prior.metrics.get("cjk_short_line_share", 0) >= 0.3 or
                                    prior.metrics.get("cjk_spaced_per_k", 0) >= 200))
-        langs = self._ocr_models(path, i, prior)
+        langs = self._ocr_models(path, i, prior, document_models)
         s = next((x for x in SCRIPTS.values() if x.ocr and x.ocr == langs), None)
         if vertical and s and s.ocr_vertical:
             langs = s.ocr_vertical
@@ -249,22 +237,21 @@ class Reader:
         text, a, applied = self._evaluate(text, None, conf)
         return text, a, applied, f"tesseract:{langs}{':vertical' if vertical else ''}"
 
-    def _ocr_models(self, path, i, prior: Assessment | None) -> str:
+    def _ocr_models(self, path, i, prior: Assessment | None, document_models: dict[str, str]) -> str:
         """Which Tesseract models to use. Order: the caller's language hint; the script of the page's own (damaged)
         text; Tesseract's script detection when it is confident; otherwise a contest - OCR a strip of the page
         with every installed script model and keep the one Tesseract is most confident in. The result is reused
         for the rest of the document."""
         if self.lang and self.lang in LANG_TO_OCR:
             return LANG_TO_OCR[self.lang]
-        doc_key = ("ocr_models", path)
         # The page's own (damaged) text shows its script - unless it is a Latin-looking layer that is fine: then it
         # may be a typed title over a scan in another script (measured: English title over a Bengali page).
         if prior and prior.letters >= 20 and self._script_believable(prior) and                 (prior.trust in ("low", "none") or prior.script not in SIMPLE_SCRIPTS):
             models = SCRIPTS[prior.script].ocr
-            self._cache.setdefault(doc_key, models)  # pages without a usable layer then follow the document
+            document_models.setdefault(path, models)  # pages without a usable layer then follow the document
             return models
-        if doc_key in self._cache:
-            return self._cache[doc_key]
+        if path in document_models:
+            return document_models[path]
         script, conf = self._detect_script(path, i)
         models = None
         detected = script and conf >= OSD_TRUSTED and SCRIPTS.get(script) and SCRIPTS[script].ocr
@@ -285,7 +272,7 @@ class Reader:
                 models = SCRIPTS[script].ocr
         if models == SCRIPTS["Latin"].ocr:
             models = self._latin_language(path, i)
-        self._cache[doc_key] = models
+        document_models[path] = models
         return models
 
     @staticmethod
@@ -384,6 +371,8 @@ def _check_pdf(path: str):
     except Exception:
         raise ValueError(f"{path} is not a readable PDF (empty or damaged).") from None
     with doc:
+        if not doc.is_pdf:
+            raise ValueError(f"{path} is not a readable PDF (unsupported file format).")
         if doc.needs_pass:
             raise ValueError(f"{path} is password-protected; remove the password first.")
 

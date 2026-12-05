@@ -14,8 +14,8 @@ page, whether the text can be trusted, repairs it, and falls back to OCR.
 - **TrueGlyph: Check Selected Text**: select text that came from any PDF tool or RAG chunk; TrueGlyph reports
   silent damage and offers to replace it with the repaired version.
 
-Trust levels: **high** use it · **medium** verify exact quotes · **low** do not quote or index · **none** no usable
-text.
+**High** means the checks found no issue. **Medium** means review the warnings. Verify exact quotes against the
+PDF even at high trust. Avoid quoting or indexing pages with **low** or **none** trust.
 
 ## Requirements
 
@@ -24,6 +24,18 @@ pip install "trueglyph[all]"
 ```
 
 For scanned pages, install [Tesseract](https://github.com/tesseract-ocr/tesseract) and its script models.
+
+## Build from source
+
+Run these commands from the repository's `vscode` directory with Node.js 22.
+
+```bash
+npm ci
+npm run compile
+npm run package
+```
+
+Use **Extensions: Install from VSIX...** in the command palette and select the generated `.vsix` file.
 
 ## Settings
 
