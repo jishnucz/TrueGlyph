@@ -43,7 +43,18 @@ jobs:
       - run: |
           curl -sL "https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
           ./mcp-publisher login github-oidc
-          ./mcp-publisher publish
+          # The registry can still see a cached PyPI 404 after the version API has updated.
+          for delay in 15 30 60 120 0; do
+            if output=$(./mcp-publisher publish 2>&1); then
+              printf '%s\n' "$output"
+              exit 0
+            fi
+            printf '%s\n' "$output" >&2
+            if [[ "$delay" == 0 || "$output" != *"PyPI package "* || "$output" != *"was not found (status: 404)"* ]]; then
+              exit 1
+            fi
+            sleep "$delay"
+          done
 
   vscode:
     runs-on: ubuntu-latest
