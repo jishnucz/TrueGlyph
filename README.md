@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.jishnucz/trueglyph -->
 
-![10-second TrueGlyph CLI demo comparing plain PDF extraction with repaired text and page trust ratings for Hindi, Urdu, Thai and vertical Japanese](docs/demo.gif)
+![10-second TrueGlyph CLI demo comparing plain PDF extraction with repaired text and page trust ratings for Hindi, Urdu, Thai and vertical Japanese](https://raw.githubusercontent.com/jishnucz/TrueGlyph/1f47ca48d4f989ac5aee1e67cbcf4b143623580b/docs/demo.gif)
 
 [![PyPI](https://img.shields.io/pypi/v/trueglyph.svg)](https://pypi.org/project/trueglyph/) [![CI](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml/badge.svg)](https://github.com/jishnucz/TrueGlyph/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jishnucz/TrueGlyph/blob/main/LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
@@ -200,7 +200,7 @@ Pages below `min_trust` are skipped (or kept with `keep_untrusted=True`). Each d
 | Where | How |
 |---|---|
 | Claude Code plugin | `/plugin marketplace add jishnucz/TrueGlyph`, then `/plugin install trueglyph@trueglyph` (MCP server + skill) |
-| VS Code, Cursor | download a `.vsix` when attached to a [release](https://github.com/jishnucz/TrueGlyph/releases), or [build from source](vscode/README.md#build-from-source). Install with `code --install-extension PATH_TO_VSIX`. Right-click a PDF and choose *Check PDF* |
+| VS Code, Cursor | download a `.vsix` when attached to a [release](https://github.com/jishnucz/TrueGlyph/releases), or [build from source](https://github.com/jishnucz/TrueGlyph/blob/main/vscode/README.md#build-from-source). Install with `code --install-extension PATH_TO_VSIX`. Right-click a PDF and choose *Check PDF* |
 | Agent skill (Claude, OpenClaw/ClawHub, Codex) | `skills/read-pdf-faithfully/SKILL.md`: when to use TrueGlyph and how to act on trust levels |
 | Browser | From the source checkout, install with `python -m pip install -e ".[all]" gradio`, run `python space/app.py`, then click **Try sample PDF** or upload your own |
 

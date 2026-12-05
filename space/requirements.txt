@@ -1,2 +1,2 @@
-trueglyph[all]
-gradio>=5
+trueglyph[all]==0.2.1
+gradio==6.33.0
