@@ -20,25 +20,15 @@ extraction problem they can reproduce. An example from their own workflow is mor
 3. Publish a GitHub release tagged `vX.Y.Z`. Check the PyPI package, MCP listing and attached VSIX after publish.
 4. If a Space is configured, confirm that **Try sample PDF** works in a signed-out browser before sharing its link.
 
-## Show HN draft
+## Show HN submission notes
 
-**Show HN: TrueGlyph checks multilingual PDF text before you index it**
+Write and submit the post yourself. Hacker News asks members to write their own posts and submit them manually.
+The [Show HN guidelines](https://news.ycombinator.com/showhn.html) explain what people should be able to try, and
+the [Hacker News guidelines](https://news.ycombinator.com/newsguidelines.html) cover authorship and posting.
 
-A PDF can look fine on screen while its text layer drops Hindi vowel signs, puts a space between Japanese
-characters, or returns Urdu glyph forms that break search. I built TrueGlyph to make those errors visible before
-a RAG pipeline or an AI agent ingests the text. It runs locally and reports what it found and what it repaired
-for each page.
-
-On 30 generated multilingual PDFs, the mean text-overlap score went from 0.673 with pypdf to 0.978 with
-TrueGlyph, both with OCR off. On 29 real UN PDFs, the scores were 0.349 and 0.378 without OCR. With Tesseract
-enabled, TrueGlyph reached 0.782 on that real set. The README links to the method and limitations.
-
-Try the bundled document with `python -m pip install "trueglyph[lexicon]" pypdf` and then
-`trueglyph demo --no-ocr`. If you have a public or synthetic PDF whose text comes out wrong, I'd like to know
-the language, affected page and what the text should say.
-
-[Project, demo and benchmark](https://github.com/jishnucz/TrueGlyph) |
-[Report a sample PDF](https://github.com/jishnucz/TrueGlyph/issues/new?template=pdf-text.yml)
-
-Use the project's GitHub link or a working Space as the submission URL. Follow the
-[Show HN guidelines](https://news.ycombinator.com/showhn.html).
+- Link to [the project](https://github.com/jishnucz/TrueGlyph) or a verified working Space.
+- Explain which PDF extraction problem led you to build TrueGlyph and what you learned from one example.
+- The benchmark scored TrueGlyph at 0.978 versus 0.673 for pypdf on 30 generated PDFs with OCR off for both.
+  On 29 real PDFs, TrueGlyph scored 0.378 with OCR off and 0.782 with OCR on. The README explains the scores.
+- Invite people to [share a reproducible PDF](https://github.com/jishnucz/TrueGlyph/issues/new?template=pdf-text.yml),
+  with the affected page, language and expected text.
